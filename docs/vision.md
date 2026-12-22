@@ -14,6 +14,7 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 - **A content scheduler** inside Growth: queue the post and Buffer publishes it.
 - **In v1, five Threads formats:** question, confession or lesson, build-in-public update, screenshot with one line, short opinion. Posts are in English. Slideshows and video come later (decided 2026-12-23).
 - **An overview per product** that shows what's going on with it.
+- **Development and Revenue show real numbers** (decided 2026-12-23): Development reads GitHub through the `gh` login on this Mac, Revenue reads RevenueCat with one key per product. Both only read.
 - **Later: workflows** (autopilots, like n8n) that automate the repeat work, using the AI CLI agents I already pay for.
 - **An inbox** that brings everything needing my decision to one place.
 

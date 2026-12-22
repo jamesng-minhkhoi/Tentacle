@@ -1,6 +1,6 @@
 # Revenue: spec
 
-Status: **NOT_READY: no design, payment providers not listed**
+Status: **READY_WITH_CONDITIONS**: built and tested against a stand-in; not yet tried with a real RevenueCat key
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md)
 
@@ -8,11 +8,17 @@ Status: **NOT_READY: no design, payment providers not listed**
 loading, empty, typical, error with retry. Add stale (with last sync time) wherever data comes from outside.
 
 ## Technical spec
-_Not written yet. Data model, API and integration details get filled in when this feature is picked up for build._
+- **Source:** RevenueCat REST API v2, `GET` only (`src/server/revenuecat.ts`). Eight requests per read; the limit is 25 a minute.
+- **Key:** one V2 secret key per product, because a key opens one RevenueCat project. Stored in macOS Keychain. Needs read access to overview metrics, charts and projects.
+- **Saved:** the last good numbers, as JSON in `setting` under `revenue:<product id>`. Read again when a screen opens and they are over 15 minutes old.
+- **Unknown is never zero:** a chart RevenueCat can't give is left out and says so. A bad key or no connection keeps the last good numbers and marks them as old.
+- **Row format:** RevenueCat documents chart rows loosely. Both shapes it describes are read; anything else is refused, not guessed. **Check this first with a real key.**
+- **Definitions:** days and months are UTC. "vs last month" compares with 30 days ago. Churn is the last whole month. "Other changes" is what RevenueCat's parts don't explain.
+- **Tests:** `tests/fake-revenuecat.ts` stands in (`TENTACLE_FAKE_REVENUECAT_URL`). No test calls RevenueCat.
 
 ## Open questions
-- Providers: Stripe, Lemon Squeezy, App Store, Play?
-- Display currency per product
+- Costs: where do they come from?
+- Other currencies than US dollars?
 
 ## Overview design
 - [Revenue overview](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Revenue)

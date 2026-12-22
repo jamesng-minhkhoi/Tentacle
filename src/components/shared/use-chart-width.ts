@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** The space a chart really has, so its text never stretches. */
-export function useChartWidth(initial: number) {
+export function useChartWidth(initial = 916) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initial);
   useEffect(() => {

@@ -30,5 +30,5 @@ export function ChartPanel({ title, note, children }: { title: string; note?: st
 
 /** Keeps a chart's place while there is nothing to draw. */
 export function ChartEmpty({ children }: { children: ReactNode }) {
-  return <p className="flex min-h-24 grow items-center justify-center px-4 text-center type-caption text-secondary">{children}</p>;
+  return <p className="flex min-h-24 grow items-center justify-center px-4 text-center type-caption text-secondary"><span>{children}</span></p>;
 }

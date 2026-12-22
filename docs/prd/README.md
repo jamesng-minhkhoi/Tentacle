@@ -40,7 +40,7 @@ By product, not by domain.
 | [Quality checks (Evals)](growth/workflows/evals/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (E1), needs workflows first; cost measure is open | [spec](growth/workflows/evals/spec.md) |
 | [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet | [spec](growth/spec.md) |
 | [Development](development/requirements.md) | Now | READY_WITH_CONDITIONS: overview built; agent tasks and last deploy are Later | [spec](development/spec.md) |
-| [Revenue](revenue/requirements.md) | Later | NOT_READY: no design, payment providers not listed | [spec](revenue/spec.md) |
+| [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: built, not yet tried with a real RevenueCat key | [spec](revenue/spec.md) |
 | [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: Connections built, real Buffer account connected | [spec](settings/spec.md) |
 
 ## Decided

@@ -63,6 +63,8 @@
   --chart-alt: #f47230;    /* second product or series */
   --chart-empty: #f1f1f2;  /* heat map cell without posts */
   --chart-grid: #ececee;
+  --chart-total: #9a9aa0;  /* totals in a step chart */
+  --chart-loss: #ec4647;   /* what subtracts in a step chart */
   --brand-linkedin: #0a66c2;
   --border-dashed-button: #cfcfd4;
   /* Asset tiles */

@@ -42,6 +42,8 @@
   --color-chart-4: var(--chart-4);
   --color-chart-label: var(--chart-label);
   --color-chart-alt: var(--chart-alt);
+  --color-chart-total: var(--chart-total);
+  --color-chart-loss: var(--chart-loss);
   --color-chart-empty: var(--chart-empty);
   --color-chart-grid: var(--chart-grid);
   --color-brand-linkedin: var(--brand-linkedin);

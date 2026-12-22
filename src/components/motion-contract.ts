@@ -81,6 +81,8 @@ export const motionContract = {
   Funnel: { motion: "none", why: "Static chart; numbers must not move while being read." },
   Sparkline: { motion: "none", why: "Static chart; numbers must not move while being read." },
   ColumnChart: { motion: "none", why: "Hover and focus values appear at once, so they keep up with the pointer." },
+  ChangeChart: { motion: "none", why: "Static list." },
+  SeriesChart: { motion: "none", why: "Static chart." },
   Timeline: { motion: "none", why: "Static list." },
   TimelineItem: { motion: "none", why: "Static list row." },
   LineChart: { motion: "none", why: "Hover and focus values appear at once, so they keep up with the pointer." },
