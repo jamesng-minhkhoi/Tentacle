@@ -32,7 +32,7 @@ White page, near-black text, soft gray panels with large radii, pill controls, a
 - **L1** 4px grid, from the `--space-*` scale.
 - **L2** Gaps inside a group are at most half the gap between groups.
 - **L3** Panel padding is 24. Page sections are 48 to 64 apart.
-- **L4** Controls are at least 44px tall. Chips are 24px and are not the only way to do anything.
+- **L4** The canvas sets control heights: 44px for the main buttons, 36px and 33px for sidebar rows and pills. No target is smaller than 24px (WCAG 2.2 AA). Decided 2026-12-23; replaces the old 44px minimum.
 
 ## Components
 - **K1 Primary button**: pill, 44 high (52 for a hero action), accent fill, white label, `shadow-accent`. One per screen. Trailing arrow only when it moves you to another screen.

@@ -27,8 +27,8 @@ By product, not by domain.
 
 ## How we work
 1. Discuss and design first. The design canvas and these docs are updated in the same pass as any decision.
-2. Before building, write a plan and get it approved.
-3. Build only when asked.
+2. Build only when asked. Work goes straight to `main`.
+3. A screen that doesn't match the canvas isn't done.
 
 ## Features
 | Feature | When | Status | |

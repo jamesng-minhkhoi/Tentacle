@@ -113,3 +113,13 @@ Order is deliberate: queueing comes before Remix because Remix needs somewhere t
 
 ## Needed from me
 - A Buffer personal API key for phase 0, created now so it has the media upload scope. I paste it into Keychain myself.
+
+## Update 2026-12-23
+Built in one go at the owner's request, instead of phase by phase.
+
+- **Buffer Free limits.** 10 scheduled posts per channel, 150 requests per 15 minutes, 600 per day, and 1,000 per channel per 30 days (about 33 a day). Opening a screen checks Buffer at most every 15 minutes, with one request for waiting and sent posts together.
+- **SQLite driver:** `@libsql/client`. It works in both Node (the app) and Bun (the tests).
+- **Outcome unknown.** The draft is the claim: taking it off the drafts list lets only one request send it. If Buffer's answer is lost, the post stays `sending`. It is looked up in Buffer first, and only sent again when absent and at least a minute old.
+- **Posts made in Buffer itself** also show in the queue, so their slot isn't offered as free. They are removed in Buffer.
+- **Writing.** `claude -p` with no tools, no saved session and a fixed answer format. API keys are removed from its environment, so it can only use the subscription login. It runs only when a button is pressed.
+- **Demo and tests** use a stand-in Buffer (`tests/fake-buffer.ts`, `TENTACLE_FAKE_BUFFER_URL`), limited to this Mac. It never reads the real key.

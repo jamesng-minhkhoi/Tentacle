@@ -12,6 +12,7 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 - **A central space organised by product.** I pick a product first, and everything about it is inside: its growth, development and revenue.
 - **Content generation** inside Growth, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep them in my taste. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
 - **A content scheduler** inside Growth: queue the post and Buffer publishes it.
+- **In v1, five Threads formats:** question, confession or lesson, build-in-public update, screenshot with one line, short opinion. Posts are in English. Slideshows and video come later (decided 2026-12-23).
 - **An overview per product** that shows what's going on with it.
 - **Later: workflows** (autopilots, like n8n) that automate the repeat work, using the AI CLI agents I already pay for.
 - **An inbox** that brings everything needing my decision to one place.
@@ -35,7 +36,7 @@ A product only shows the areas I use for it.
 1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.
 2. **It asks before it acts.** Anything that leaves my machine (a post, reply, deploy, email) waits for approval unless I turned that off for that workflow.
 3. **Plain language, power underneath.** "Every Friday at 9:00", not cron. Technical controls live under Advanced.
-4. **Local first.** Runs on my Mac. Keys and numbers stay on it and never enter git. Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
+4. **Local first.** Runs on my Mac, at `127.0.0.1`, for me only. Writing uses the Claude Code I'm already signed in to, on my own subscription, never a paid API key. Keys and numbers stay on it and never enter git. Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
 5. **Models are swappable.** I can move a workflow to a cheaper model, and Tentacle shows me whether quality held before I do.
 
 6. **Build only what I use.** A feature gets built when I have a real use for it today, not because it completes the picture.
