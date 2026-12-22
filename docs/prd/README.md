@@ -38,9 +38,9 @@ By product, not by domain.
 | [Workflows (Autopilots)](growth/workflows/requirements.md) | Later | NOT_READY: builder design (B2 step list is recommended) and run log are unconfirmed | [spec](growth/workflows/spec.md) |
 | [Approvals](growth/workflows/approvals/requirements.md) | Later | READY_WITH_CONDITIONS: screens need design | [spec](growth/workflows/approvals/spec.md) |
 | [Quality checks (Evals)](growth/workflows/evals/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (E1), needs workflows first; cost measure is open | [spec](growth/workflows/evals/spec.md) |
-| [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet | [spec](growth/spec.md) |
+| [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet. Search is built, its Google, App Store and Cloudflare keys are not connected yet | [spec](growth/spec.md) |
 | [Development](development/requirements.md) | Now | READY_WITH_CONDITIONS: overview built; agent tasks and last deploy are Later | [spec](development/spec.md) |
-| [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: built, not yet tried with a real RevenueCat key | [spec](revenue/spec.md) |
+| [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: connected to a real project; churn and plans not compared yet | [spec](revenue/spec.md) |
 | [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: Connections built, real Buffer account connected | [spec](settings/spec.md) |
 
 ## Performance
@@ -60,7 +60,7 @@ Rules for every feature that reads another service: [performance requirements](p
 - Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
 - Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
 - The sidebar is a folder tree: lines and folder icons show what belongs where, everything is open until I close a folder, and Growth itself opens its overview, so there is no separate Overview row (2026-12-23)
-- Navigation: an area's views are sub pages in the sidebar, never tabs. Growth = Create (Formats, Drafts, Taste, Assets) + Publish (Queue, Calendar, Sent) (2026-12-17)
+- Navigation: an area's views are sub pages in the sidebar, never tabs. Growth = Create (Formats, Drafts, Taste, Assets) + Publish (Queue, Calendar, Sent) + Search (2026-12-17, Search added 2026-12-23)
 - Each product has Assets (the real media posts are made from) and a Voice (how it writes, as part of Taste) (2026-12-17)
 - What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
 - No Moments page. Things worth posting about (a sale, a release, a review) are assets, shown first in Assets and remixed from there (2026-12-17)

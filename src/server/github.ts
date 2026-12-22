@@ -121,3 +121,11 @@ export async function readRepo(repo: string): Promise<RepoData> {
   const [current, prs, spans, runs] = await Promise.all([rightNow(repo), mergedPrs(repo, since), issues(repo, since), builds(repo, now)]);
   return { repo, fetchedAt: now, ...current, ...prs, ...spans, ...runs };
 }
+
+/** When the site last went live. Vercel records every deploy on GitHub, so this needs no Vercel key. */
+export async function lastDeploy(repo: string): Promise<number | null> {
+  type Deploys = { deployments: { nodes: { createdAt: string; latestStatus: { state: string } | null }[] } };
+  const { deployments } = await ask<Deploys>(repo, `query ($owner: String!, $name: String!) { ${inRepo} { deployments(first: 10, environments: ["Production", "production"], orderBy: { field: CREATED_AT, direction: DESC }) { nodes { createdAt latestStatus { state } } } } }`, {});
+  const live = deployments.nodes.find((d) => d.latestStatus?.state === "SUCCESS");
+  return live ? Date.parse(live.createdAt) : null;
+}

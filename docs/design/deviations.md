@@ -4,7 +4,6 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) wins, except for
 
 | Screen | Difference | Why |
 |---|---|---|
-| All | One sidebar everywhere. Connections on the canvas still shows an older one. | One navigation, decided 2026-12-23 |
 | All | Below 1024px the sidebar folds into a top bar with a menu button | Half-screen windows; not drawn on the canvas |
 | New post | Character count and a preview per channel | Owner's decision, 2026-12-23 |
 | Overview, Growth | Charts with no data keep their place and say "Not connected" | Owner's decision, 2026-12-23: never show an invented zero |
@@ -19,3 +18,4 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) wins, except for
 | Formats, Remix | Five text formats for Threads. No slideshow or video | Owner's decision, 2026-12-23 |
 | Development | "New versions" instead of "Releases" when a repo has no GitHub releases, and a "Not labelled" row when PR titles don't say what they are | Real repos differ from the sample; nothing is guessed |
 | Revenue | Churn names the month it covers. Extra rows (Came back, Downgrades, Other changes) appear only when they aren't zero. Plans use RevenueCat's product names | A running month looks better than it is; the steps must add up |
+| Search | A Compare button next to the `llms.txt` check | Comparing uses the Claude subscription, so it only runs when asked |

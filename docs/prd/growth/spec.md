@@ -32,8 +32,29 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - Post metrics are readable with a personal key and refresh daily. Threads reposts, replies and quotes are listed; Threads views are not explicitly listed; follower counts are not documented.
 - Checked with the real account on 2026-12-23: Threads posts do return views, likes, replies, reposts, quotes and shares.
 
+## Search
+Code: `src/server/search/` (reading and drafts), `src/features/search/` (screen). Tests use a stand-in, `tests/fake-search.ts`.
+
+| Source | Signs in with | Reads |
+|---|---|---|
+| Google Search Console | Service account key file, added in Search Console as a restricted user | Clicks per day, searches, pages with their searches |
+| Google Play | The same key file, plus the Play Console bucket name | Monthly install files |
+| App Store Connect | Team key: issuer ID, key ID, `.p8` text, and the vendor number | Daily sales reports, new reviews, keywords per language |
+| App Store rating | No key, Apple's public lookup | US rating and number of ratings |
+| Vercel | No key: its deploys are recorded on GitHub, read through `gh` | Last production deploy |
+| Cloudflare | API token with Workers Scripts: Read, plus the account ID | Last deploy of the site's Worker |
+| The website | No key | Whether it answers, `robots.txt`, `llms.txt`, up to 60 pages from the sitemap |
+
+- Keys are kept per product in macOS Keychain. Nothing is ever written to these services.
+- **Installs** count first downloads only, not updates or downloads again. With two stores connected, only days both have reported are added up.
+- **Fix next**, most useful first: website down, AI crawlers blocked, untrue `llms.txt` lines, then titles people see but don't click, searches just after page one, and keywords that repeat the app's name.
+- **"Pages that answer a question first"** is a rule, not an AI's opinion: the first paragraph under the title is a statement of useful length, not another question or a greeting. See `src/server/search/read-page.ts`.
+- **llms.txt** is compared with the product's own files only when I press Compare, because it uses my Claude subscription. Each finding must quote a line that is really in the file.
+- **A draft** changes one passage in one file of the site's folder, only after I approve it. If the file changed since, nothing is written. Undo puts the passage back. Tentacle doesn't commit or deploy the site.
+- Store text is copied, never sent to a store.
+
 ## Open questions
-- Search: how does each source sign in, and which App Store Connect role is needed for install numbers? Check the official docs before building.
+- Search: which single App Store Connect role can read sales, reviews and app information? Not confirmed. Does Search Console accept a service account as a restricted user for every property? Try both with the real accounts first.
 - Which agent and model generate text while AI agents settings are Later?
 - What puts a post in "awaiting approval" when there are no autopilots? Today I write and queue it myself, so this state may not be needed yet.
 

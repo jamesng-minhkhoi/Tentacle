@@ -9,16 +9,19 @@ import {
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
-  CircleNotchIcon, CurrencyDollarIcon, FolderIcon, SparkleIcon, TrayIcon, TrendUpIcon,
+  CheckIcon as CheckBoldIcon, CircleNotchIcon, CurrencyDollarIcon, ExclamationMarkIcon, FolderIcon, SparkleIcon, TrayIcon, TrendUpIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
 const FolderOpenIcon = (props: ComponentProps<typeof FolderIcon>) => <FolderIcon weight="duotone" {...props} />;
 
+const Tick = (props: ComponentProps<typeof CheckBoldIcon>) => <CheckBoldIcon weight="bold" {...props} />;
+const Exclamation = (props: ComponentProps<typeof ExclamationMarkIcon>) => <ExclamationMarkIcon weight="bold" {...props} />;
+
 const icons = {
   alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,
   calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, circle: CircleIcon,
-  clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, folder: FolderIcon, "folder-open": FolderOpenIcon, home: HomeIcon, menu: HamburgerMenuIcon, inbox: TrayIcon,
+  clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, exclamation: Exclamation, tick: Tick, folder: FolderIcon, "folder-open": FolderOpenIcon, home: HomeIcon, menu: HamburgerMenuIcon, inbox: TrayIcon,
   loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
   play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,
   sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,

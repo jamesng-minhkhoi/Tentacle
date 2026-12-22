@@ -25,6 +25,7 @@ async function toNav(product: Product): Promise<NavProduct> {
       { label: "Queue", href: `${growth}/queue`, count: new Set(queued.map((p) => p.groupId)).size },
       { label: "Calendar", href: `${growth}/calendar` }, { label: "Sent", href: `${growth}/sent` },
     ] },
+    { label: "Search", href: `${growth}/search` },
   ];
   return {
     name: product.name, href: home, iconSrc: icon?.file ? mediaUrl(icon.file) : undefined,

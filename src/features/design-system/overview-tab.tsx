@@ -1,6 +1,6 @@
 "use client";
 import {
-  BarList, ChangeChart, ChannelRow, ChannelSection, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, ConnectionCard, ConnectionList, Dashboard, DashboardRow, FormStack, Funnel, HeatGrid, KeyForm, LineChart, PostRow,
+  BarList, ChangeChart, ChannelRow, ChannelSection, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, ConnectionCard, CheckRow, ConnectionList, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, KeyForm, KeysForm, LineChart, PostRow,
   ProductRow, ProductRows, Section, SeriesChart, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
 } from "@/components/shared";
 import { Button, Field, Input, Stack, toast } from "@/components/ui";
@@ -45,6 +45,10 @@ export function OverviewTab() {
               { label: "Churned", from: 1374, to: 1282, text: "−$92", kind: "subtract" }, { label: "Today", from: 0, to: 1282, text: "$1,282", kind: "total" }]} /></ChartPanel>
             <ChartPanel title="MRR by product" note="SeriesChart"><SeriesChart unit="MRR by product" labels={["Dec 1", "Dec 8", "Dec 15"]} series={[{ name: "Octofy", color: "blue", values: [900, 1100, 1320] }, { name: "Side project", color: "orange", values: [null, 480, 540] }]} /></ChartPanel>
           </DashboardRow>
+          <DashboardRow split="wider">
+            <ChartPanel title="Fix next" note="FixRows, FixRow"><FixRows><FixRow title="Rewrite the title of “How to schedule posts”" reason="Google · shown 4,100 times, clicked 0.6%" action={<Button size="sm">See draft</Button>} /><FixRow title="Bring example.com back online" reason="Website · answers 500" /></FixRows></ChartPanel>
+            <ChartPanel title="Can AI read your site?" note="CheckRow"><ChartRows><CheckRow state="good" title="AI crawlers are allowed in" meta="ChatGPT, Claude" /><CheckRow state="bad" title="Pages load without JavaScript" meta="31 of 42" /><CheckRow state="unknown" title="Is llms.txt still true?" meta="Not compared yet" /></ChartRows></ChartPanel>
+          </DashboardRow>
           <ChartPanel title="Products">
             <ProductRows><ProductRow href="/design-system" name="Side project" revenue="MRR not connected" activity="5 posts this week" points={[1, 1, 2, 2, 3]} color="orange" /></ProductRows>
           </ChartPanel>
@@ -57,6 +61,9 @@ export function OverviewTab() {
           </ConnectionCard>
           <ConnectionCard title="Buffer" description="Rejected key" status={<StatusChip object="connection" state="key rejected" />}>
             <KeyForm label="API key" stored={false} saving={false} error="Buffer didn't accept this key." onSave={async () => false} />
+          </ConnectionCard>
+          <ConnectionCard title="App Store" description="Several values" status={<StatusChip object="connection" state="not connected" />}>
+            <KeysForm fields={[{ name: "id", label: "Key ID" }, { name: "vendor", label: "Vendor number", optional: true }, { name: "key", label: "Private key", secret: true }]} stored={false} saving={false} error={null} onSave={async () => true} />
           </ConnectionCard>
           <ChannelSection title="Which channel belongs to which product" description="New accounts you add in Buffer show up here">
             <ChannelRow service="threads" name="@tentacle" meta="Threads" action={<ChoiceMenu value="a" options={[{ value: "a", label: "Tentacle" }, { value: "none", label: "No product" }]} onChange={() => toast.show("Changed")} />} />

@@ -26,8 +26,8 @@ export function Sparkline({ points, width = 74, color = "blue" }: { points?: num
 const tones = { up: "text-success", down: "text-danger", flat: "text-secondary" };
 
 /** One number, where it is heading, and what changed. `value` null means the number is unknown, never zero. */
-export function TrendStat({ label, value, note, tone = "flat", points }: {
-  label: string; value: string | null; note: string; tone?: keyof typeof tones; points?: number[];
+export function TrendStat({ label, value, note, tone = "flat", points, chart = true }: {
+  label: string; value: string | null; note: string; tone?: keyof typeof tones; points?: number[]; /** Off for a word, such as Up, that has no history to draw. */ chart?: boolean;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5 rounded-lg bg-surface px-4 py-3.5">
@@ -36,7 +36,7 @@ export function TrendStat({ label, value, note, tone = "flat", points }: {
         <div className={`type-heading !leading-[28px] tabular-nums ${value === null ? "text-secondary" : "text-primary"}`}>
           {value === null ? <><span aria-hidden>—</span><span className="sr-only">Unknown</span></> : <SubtleNumber value={value} />}
         </div>
-        <Sparkline points={value === null ? undefined : points} />
+        {chart && <Sparkline points={value === null ? undefined : points} />}
       </div>
       <div className={`type-caption ${tones[tone]}`}>{note}</div>
     </div>

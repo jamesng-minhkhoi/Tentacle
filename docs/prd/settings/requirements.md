@@ -23,6 +23,13 @@ When I set up Tentacle, I want to connect Buffer and assign its channels to my p
 - [ ] Each channel can be assigned to one product or left unassigned
 - [ ] An invalid or revoked key shows as disconnected with a way to replace it
 
+### R3: Connect Search sources (Now)
+When I want Search numbers for a product, I want to add its Google, App Store and Cloudflare keys here, so each product reads its own accounts.
+
+- [x] One card per source and product. The boxes stay closed until I press Set up
+- [x] A key is tried before it is kept. If it fails, the card says why and nothing changes
+- [x] Keys are stored in macOS Keychain and never shown again
+
 ## Non-goals
 - User accounts and roles
 

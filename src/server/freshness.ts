@@ -2,7 +2,9 @@ import "server-only";
 
 const minute = 60_000;
 /** How long saved numbers count as fresh. Matched to how often each source really changes: see docs/prd/performance.md. */
-export const freshFor = { buffer: 60 * minute, github: 60 * minute, revenuecat: 6 * 60 * minute } as const;
+export const freshFor = {
+  buffer: 60 * minute, github: 60 * minute, revenuecat: 6 * 60 * minute, siteUp: 15 * minute, deploys: 60 * minute, search: 24 * 60 * minute,
+} as const;
 /** After a failed read, screens keep the saved numbers this long before asking again. */
 export const retryAfter = 10 * minute;
 

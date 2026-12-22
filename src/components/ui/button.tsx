@@ -16,10 +16,11 @@ const buttonVariants = cva(
         quiet: "text-secondary hover:text-primary hover:bg-surface",
         danger: "bg-danger-bg text-danger hover:opacity-80",
       },
-      size: { md: "h-11", lg: "h-13" },
+      size: { sm: "h-9", md: "h-11", lg: "h-13" },
       iconOnly: { false: "", true: "" },
     },
     compoundVariants: [
+      { size: "sm", iconOnly: false, className: "px-4" },
       { size: "md", iconOnly: false, className: "px-5.5" },
       { size: "lg", iconOnly: false, className: "px-7" },
       { size: "md", iconOnly: true, className: "w-11" },
@@ -33,7 +34,8 @@ type Native = Pick<ComponentProps<"button">, "type" | "disabled" | "onClick" | "
 export type ButtonProps = Native & {
   children: ReactNode;
   variant?: "primary" | "secondary" | "quiet" | "danger";
-  size?: "md" | "lg";
+  /** `sm` is only for rows inside a chart panel. */
+  size?: "sm" | "md" | "lg";
   icon?: IconName;
   trailingIcon?: IconName;
   loading?: boolean;

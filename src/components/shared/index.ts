@@ -11,6 +11,8 @@ export { LineChart, type ChartPoint } from "./chart-line";
 export { ChartEmpty, ChartPanel, Dashboard, DashboardRow } from "./chart-panel";
 export { Sparkline, TrendStat, seriesColors, type SeriesColor } from "./chart-stat";
 export { ChannelRow, ChannelSection, ConnectionCard, ConnectionList, KeyForm } from "./connection-card";
+export { CheckRow, FixRow, FixRows } from "./fix-rows";
+export { KeysForm, type KeyField } from "./keys-form";
 export { ConfirmDialog } from "./confirm-dialog";
 export { FileDrop } from "./file-drop";
 export { FormStack } from "./form-stack";

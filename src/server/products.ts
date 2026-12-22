@@ -32,7 +32,7 @@ async function resolveFolder(input: string): Promise<string> {
 }
 
 /** Reads the start of a file that really lives in the folder. Anything else counts as missing. */
-async function readInside(folder: string, name: string): Promise<string> {
+export async function readInside(folder: string, name: string): Promise<string> {
   try {
     const path = await realpath(join(folder, name));
     if (!path.startsWith(folder + sep) || !(await stat(path)).isFile()) return "";

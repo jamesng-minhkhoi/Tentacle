@@ -24,4 +24,8 @@ export const migrations: string[][] = [
     `CREATE INDEX post_by_product ON post (product_id, state, due_at)`,
     `CREATE TABLE metric_day (post_id TEXT NOT NULL, day TEXT NOT NULL, metrics TEXT NOT NULL, PRIMARY KEY (post_id, day))`,
   ],
+  [
+    `CREATE TABLE search_day (product_id TEXT NOT NULL, source TEXT NOT NULL, metric TEXT NOT NULL, day TEXT NOT NULL, value REAL NOT NULL,
+      PRIMARY KEY (product_id, source, metric, day))`,
+  ],
 ];
