@@ -172,7 +172,7 @@ export function createLayeredConfig(options) {
     {
       name: `${projectName}/${layers.screens.name}`,
       files,
-      ignores: [layers.primitives.glob, layers.shared.glob],
+      ignores: [layers.primitives.glob, layers.shared.glob, ...(layers.screens.ignores ?? [])],
       linterOptions: { noInlineConfig: layers.screens.noInlineConfig ?? true },
       rules: {
         "no-restricted-syntax": ["error", ...createScreenSyntax(layers, dynamicRoots), ...designTokenSyntax],

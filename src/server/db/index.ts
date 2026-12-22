@@ -1,0 +1,50 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createClient, type Client, type InValue } from "@libsql/client";
+import { dataDir } from "../paths";
+import { migrations } from "./schema";
+
+type Holder = { tentacleDb?: { dir: string; ready: Promise<Client> } };
+const holder = globalThis as Holder;
+
+async function open(dir: string): Promise<Client> {
+  const client = createClient({ url: pathToFileURL(join(dir, "tentacle.db")).href });
+  await client.execute("PRAGMA journal_mode = WAL");
+  const version = Number((await client.execute("PRAGMA user_version")).rows[0]?.[0] ?? 0);
+  for (let i = version; i < migrations.length; i++) {
+    await client.batch([...migrations[i], `PRAGMA user_version = ${i + 1}`], "write");
+  }
+  return client;
+}
+
+/** One connection per process. It survives hot reload, and follows TENTACLE_DATA_DIR in tests. */
+export function db(): Promise<Client> {
+  const dir = dataDir();
+  if (holder.tentacleDb?.dir !== dir) {
+    const ready = open(dir);
+    ready.catch(() => { holder.tentacleDb = undefined; });
+    holder.tentacleDb = { dir, ready };
+  }
+  return holder.tentacleDb.ready;
+}
+
+export type Row = Record<string, unknown>;
+
+export async function all(sql: string, args: InValue[] = []): Promise<Row[]> {
+  const { rows } = await (await db()).execute({ sql, args });
+  return rows as unknown as Row[];
+}
+
+export const one = async (sql: string, args: InValue[] = []): Promise<Row | null> => (await all(sql, args))[0] ?? null;
+
+/** Returns how many rows changed, so callers can detect a lost race. */
+export async function run(sql: string, args: InValue[] = []): Promise<number> {
+  return (await (await db()).execute({ sql, args })).rowsAffected;
+}
+
+export const newId = () => randomUUID();
+export const json = <T>(value: unknown): T => JSON.parse(String(value)) as T;
+export const text = (value: unknown) => (value === null || value === undefined ? null : String(value));
+export const num = (value: unknown) => (value === null || value === undefined ? null : Number(value));

@@ -19,7 +19,7 @@ const buttonVariants = cva(
       iconOnly: { false: "", true: "" },
     },
     compoundVariants: [
-      { size: "md", iconOnly: false, className: "px-6" },
+      { size: "md", iconOnly: false, className: "px-5.5" },
       { size: "lg", iconOnly: false, className: "px-7" },
       { size: "md", iconOnly: true, className: "w-11" },
       { size: "lg", iconOnly: true, className: "w-13" },
@@ -27,7 +27,7 @@ const buttonVariants = cva(
   },
 );
 
-type Native = Pick<ComponentProps<"button">, "type" | "disabled" | "onClick" | "name" | "value" | "form" | "ref">;
+type Native = Pick<ComponentProps<"button">, "type" | "disabled" | "onClick" | "name" | "value" | "form" | "ref" | "aria-expanded" | "aria-pressed" | "aria-describedby">;
 
 export type ButtonProps = Native & {
   children: ReactNode;

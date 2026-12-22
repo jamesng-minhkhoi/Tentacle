@@ -58,7 +58,13 @@ export const motionContract = {
   SoftText: { motion: "text-swap-soft" },
   SubtleNumber: { motion: "number-subtle-change" },
 
+  PostThumb: { motion: "none", why: "Static picture of a post." },
+
   // Shared components
+  NavSkeleton: { motion: "none", why: "Composes Skeleton, which owns the pulse motion." },
+  Page: { motion: "none", why: "Layout frame (deliberately no motion)." },
+  PageBody: { motion: "none", why: "Layout frame (deliberately no motion)." },
+  PageLoading: { motion: "none", why: "Composes LoadingState." },
   AppShell: { motion: "none", why: "Persistent navigation shell; inner product skeleton uses SkeletonReveal." },
   ConfirmDialog: { motion: "none", why: "Composes Dialog and Notice, which own open/close motion." },
   List: { motion: "none", why: "List container; loading reveal delegates to SkeletonReveal." },

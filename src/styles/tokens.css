@@ -47,18 +47,39 @@
   --status-info-bg: var(--blue-50);      --status-info-fg: var(--blue-700);
   --status-neutral-bg: var(--gray-100);  --status-neutral-fg: var(--gray-600);
 
-  --font-sans: "Suisse Intl", "Inter Tight", "Helvetica Neue", sans-serif;
+  --text-label-muted: #767676;  /* sidebar group label */
+  --text-ink: #111111;          /* text inside a post preview */
+  --border-dashed: #d4d4d8;
+  --border-dashed-strong: #c9c9ce;
+  --accent-soft-bg: #fff1ee;
+  --accent-soft-fg: #a3260f;
+  --chart-1: #257de0;
+  --chart-2: #6aabf1;
+  --chart-3: #9dc8f7;
+  --chart-4: #cce3fd;
+  --chart-label: #1757ac;
+  --chart-grid: #ececee;
+
+  --font-sans: "Inter Tight", "Helvetica Neue", sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
 
   /* size / line-height / tracking */
   --text-display: 400 60px/1.12 var(--font-sans);  --tracking-display: -0.04em;
   --text-title: 400 36px/1.2 var(--font-sans);     --tracking-title: -0.035em;
-  --text-heading: 400 26px/1.25 var(--font-sans);  --tracking-heading: -0.02em;
+  --text-heading: 400 26px/32px var(--font-sans);  --tracking-heading: -0.02em;
   --text-subheading: 400 18px/1.5 var(--font-sans); --tracking-subheading: -0.015em;
-  --text-body: 400 15px/1.45 var(--font-sans);     --tracking-body: -0.01em;
-  --text-small: 400 13px/1.43 var(--font-sans);    --tracking-small: -0.012em;
+  --text-body: 400 15px/normal var(--font-sans);     --tracking-body: -0.01em;
+  --text-small: 400 13px/normal var(--font-sans);    --tracking-small: -0.01em;
   --text-label: 500 13px/1 var(--font-sans);       --tracking-label: -0.01em;
+
+  /* From the design canvas */
+  --text-brand: 400 22px/normal var(--font-sans);  --tracking-brand: -0.03em;
+  --text-lead: 400 16px/normal var(--font-sans);
+  --text-compact: 400 14px/normal var(--font-sans);
+  --text-caption: 400 12px/normal var(--font-sans);
+  --text-micro: 400 11px/normal var(--font-sans);
+  --tracking-caps: 0.06em;
 
   --radius-xs: 4px;
   --radius-sm: 9px;
@@ -66,9 +87,16 @@
   --radius-lg: 20px;
   --radius-xl: 48px;
   --radius-full: 9999px;
+  --radius-thumb: 12px;   /* post thumbnail in a row */
+  --radius-tile: 16px;    /* textarea, small tile */
+  --radius-card: 18px;    /* toast, picker card */
+  --radius-row: 22px;     /* queue row */
+  --radius-dialog: 24px;  /* dialog, large preview */
 
   --shadow-hairline: 0 0 0 1px #eaeaed, 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.08);
+  --shadow-toast: 0 10px 30px rgb(0 0 0 / 0.14), 0 0 0 1px rgb(0 0 0 / 0.06);
+  --shadow-preview: 0 10px 22px rgb(0 0 0 / 0.18);
   --shadow-accent: 0 0 0 1px var(--accent), 0 3px 6px rgb(0 0 0 / 0.2),
     inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 6px 2px rgb(255 255 255 / 0.24);
 

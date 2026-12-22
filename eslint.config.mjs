@@ -22,6 +22,8 @@ const tentacleLayers = createLayeredConfig({
     screens: {
       name: "screens-and-features",
       noInlineConfig: true,
+      // Post templates are pictures, not screens: next/og needs raw tags and inline styles.
+      ignores: ["src/server/render/**"],
       featureSubpathRegex: "^@/features/[^/]+/",
     },
   },

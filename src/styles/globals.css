@@ -29,7 +29,24 @@
   --color-info: var(--status-info-fg);
   --color-neutral-bg: var(--status-neutral-bg);
   --color-neutral: var(--status-neutral-fg);
-  --color-scrim: rgb(0 0 0 / 0.24);
+  --color-scrim: rgb(0 0 0 / 0.3);
+  --color-label-muted: var(--text-label-muted);
+  --color-ink: var(--text-ink);
+  --color-dashed: var(--border-dashed);
+  --color-dashed-strong: var(--border-dashed-strong);
+  --color-accent-soft: var(--accent-soft-bg);
+  --color-accent-soft-text: var(--accent-soft-fg);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-label: var(--chart-label);
+  --color-chart-grid: var(--chart-grid);
+  --radius-thumb: 12px;
+  --radius-tile: 16px;
+  --radius-card: 18px;
+  --radius-row: 22px;
+  --radius-dialog: 24px;
 }
 
 @utility type-display { font: var(--text-display); letter-spacing: var(--tracking-display); }
@@ -39,12 +56,18 @@
 @utility type-body { font: var(--text-body); letter-spacing: var(--tracking-body); }
 @utility type-small { font: var(--text-small); letter-spacing: var(--tracking-small); }
 @utility type-label { font: var(--text-label); letter-spacing: var(--tracking-label); }
+@utility type-brand { font: var(--text-brand); letter-spacing: var(--tracking-brand); }
+@utility type-lead { font: var(--text-lead); letter-spacing: var(--tracking-body); }
+@utility type-compact { font: var(--text-compact); letter-spacing: var(--tracking-body); }
+@utility type-caption { font: var(--text-caption); letter-spacing: var(--tracking-body); }
+@utility type-micro { font: var(--text-micro); letter-spacing: var(--tracking-body); }
+@utility type-caps { font: var(--text-micro); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 @utility focus-ring {
   &:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 }
 
 :root {
-  --font-sans: "Suisse Intl", var(--font-inter-tight), "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
 }
 

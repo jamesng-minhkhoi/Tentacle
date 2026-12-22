@@ -25,7 +25,7 @@ export function PageHeader({ title = "", description, actions, loading }: PageHe
         skeleton={<PageHeaderSkeleton hasDescription={Boolean(description)} hasActions={Boolean(actions)} />}
       >
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <Heading level={1}>{title}</Heading>
             {description && <Text tone="secondary">{description}</Text>}
           </div>

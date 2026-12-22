@@ -39,5 +39,8 @@ Screens and features are built only from our components. ESLint enforces this vi
 
 # How we work
 
-- Do not build (product code) until the user asks for it. Plan first and get the plan approved.
+- Work on `main` only: commit and push straight to it. No branches, no worktrees, no pull requests.
+- The [design canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) is the contract. A screen that does not match it is not done. Approved exceptions go in `docs/design/deviations.md`.
+- Where the canvas and older written rules disagree, the canvas wins.
+- Runs only on the owner's Mac, on `127.0.0.1`. Writing goes through the installed Claude Code CLI on the owner's subscription, never a paid API key.
 - Any product or scope decision updates `docs/vision.md`, the affected `docs/prd/**` requirements and spec, and the design canvas in the same pass.

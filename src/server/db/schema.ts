@@ -1,0 +1,27 @@
+/** Append-only list: each entry runs once, in order. Never edit an entry that has shipped. */
+export const migrations: string[][] = [
+  [
+    `CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+    `CREATE TABLE product (id TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, folder_path TEXT NOT NULL,
+      site_url TEXT, repo_url TEXT, areas TEXT NOT NULL, icon_asset_id TEXT, created_at INTEGER NOT NULL, removed_at INTEGER)`,
+    `CREATE TABLE channel (id TEXT PRIMARY KEY, organization_id TEXT NOT NULL, service TEXT NOT NULL, name TEXT NOT NULL,
+      display_name TEXT NOT NULL, avatar_url TEXT, product_id TEXT, timezone TEXT NOT NULL, schedule TEXT NOT NULL,
+      disconnected INTEGER NOT NULL DEFAULT 0, queue_paused INTEGER NOT NULL DEFAULT 0, removed_at INTEGER)`,
+    `CREATE TABLE asset (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL, file TEXT, mime TEXT,
+      width INTEGER, height INTEGER, text TEXT, source TEXT NOT NULL, used_count INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL, removed_at INTEGER)`,
+    `CREATE TABLE memory_item (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, part TEXT NOT NULL, text TEXT NOT NULL,
+      evidence TEXT NOT NULL, created_at INTEGER NOT NULL, removed_at INTEGER)`,
+    `CREATE TABLE format (id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, example TEXT NOT NULL, why TEXT NOT NULL,
+      has_image INTEGER NOT NULL, source TEXT NOT NULL, created_at INTEGER NOT NULL, removed_at INTEGER)`,
+    `CREATE TABLE remix_session (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, format_id TEXT NOT NULL, asset_id TEXT,
+      rounds TEXT NOT NULL, learned TEXT NOT NULL, draft_id TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)`,
+    `CREATE TABLE draft (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, title TEXT NOT NULL, caption TEXT NOT NULL, media TEXT NOT NULL,
+      channel_ids TEXT NOT NULL, format_name TEXT, remix_id TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, removed_at INTEGER)`,
+    `CREATE TABLE post (id TEXT PRIMARY KEY, group_id TEXT NOT NULL, product_id TEXT NOT NULL, channel_id TEXT NOT NULL,
+      title TEXT NOT NULL, caption TEXT NOT NULL, media TEXT NOT NULL, format_name TEXT, state TEXT NOT NULL, buffer_post_id TEXT UNIQUE,
+      due_at INTEGER, sent_at INTEGER, error TEXT, url TEXT, metrics TEXT NOT NULL DEFAULT '{}', metrics_at INTEGER, created_at INTEGER NOT NULL)`,
+    `CREATE INDEX post_by_product ON post (product_id, state, due_at)`,
+    `CREATE TABLE metric_day (post_id TEXT NOT NULL, day TEXT NOT NULL, metrics TEXT NOT NULL, PRIMARY KEY (post_id, day))`,
+  ],
+];

@@ -1,0 +1,75 @@
+import "server-only";
+import type { Draft, Post, PostState } from "@/lib/types";
+import { all, json, num, one, run, text, type Row } from ".";
+
+const toDraft = (r: Row): Draft => ({
+  id: String(r.id), productId: String(r.product_id), title: String(r.title), caption: String(r.caption), media: json(r.media),
+  channelIds: json(r.channel_ids), formatName: text(r.format_name), remixId: text(r.remix_id),
+  createdAt: Number(r.created_at), updatedAt: Number(r.updated_at),
+});
+
+export const listDrafts = async (productId: string) =>
+  (await all("SELECT * FROM draft WHERE product_id = ? AND removed_at IS NULL ORDER BY updated_at DESC", [productId])).map(toDraft);
+
+export async function getDraft(id: string) {
+  const row = await one("SELECT * FROM draft WHERE id = ?", [id]);
+  return row && toDraft(row);
+}
+
+export const saveDraft = (d: Draft) =>
+  run(
+    `INSERT INTO draft (id, product_id, title, caption, media, channel_ids, format_name, remix_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET title=excluded.title, caption=excluded.caption, media=excluded.media, channel_ids=excluded.channel_ids,
+     format_name=excluded.format_name, updated_at=excluded.updated_at`,
+    [d.id, d.productId, d.title, d.caption, JSON.stringify(d.media), JSON.stringify(d.channelIds), d.formatName, d.remixId, d.createdAt, d.updatedAt],
+  );
+
+export const setDraftRemoved = (id: string, removed: boolean) =>
+  run("UPDATE draft SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);
+
+const toPost = (r: Row): Post => ({
+  id: String(r.id), groupId: String(r.group_id), productId: String(r.product_id), channelId: String(r.channel_id), title: String(r.title),
+  caption: String(r.caption), media: json(r.media), formatName: text(r.format_name), state: String(r.state) as PostState,
+  bufferPostId: text(r.buffer_post_id), dueAt: num(r.due_at), sentAt: num(r.sent_at), error: text(r.error), url: text(r.url),
+  metrics: json(r.metrics), metricsAt: num(r.metrics_at), createdAt: Number(r.created_at),
+});
+
+export const listPosts = async (productId: string, states: PostState[]) =>
+  (await all(
+    `SELECT * FROM post WHERE product_id = ? AND state IN (${states.map(() => "?").join(",")}) ORDER BY COALESCE(sent_at, due_at, created_at)`,
+    [productId, ...states],
+  )).map(toPost);
+
+export const listAllPosts = async () => (await all("SELECT * FROM post ORDER BY COALESCE(sent_at, due_at, created_at)")).map(toPost);
+
+export async function getPost(id: string) {
+  const row = await one("SELECT * FROM post WHERE id = ?", [id]);
+  return row && toPost(row);
+}
+
+export const listGroup = async (groupId: string) => (await all("SELECT * FROM post WHERE group_id = ?", [groupId])).map(toPost);
+
+export const insertPost = (p: Post) =>
+  run(
+    `INSERT INTO post (id, group_id, product_id, channel_id, title, caption, media, format_name, state, buffer_post_id, due_at, sent_at, error, url, metrics, metrics_at, created_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [p.id, p.groupId, p.productId, p.channelId, p.title, p.caption, JSON.stringify(p.media), p.formatName, p.state, p.bufferPostId, p.dueAt,
+      p.sentAt, p.error, p.url, JSON.stringify(p.metrics), p.metricsAt, p.createdAt],
+  );
+
+export type PostPatch = Partial<Pick<Post, "title" | "caption" | "media" | "state" | "bufferPostId" | "dueAt" | "sentAt" | "error" | "url" | "metrics" | "metricsAt">>;
+const columns: Record<keyof PostPatch, string> = {
+  title: "title", caption: "caption", media: "media", state: "state", bufferPostId: "buffer_post_id", dueAt: "due_at", sentAt: "sent_at",
+  error: "error", url: "url", metrics: "metrics", metricsAt: "metrics_at",
+};
+
+/** With `from`, only updates while the post is still in one of those states. Returns false when it lost the race. */
+export async function patchPost(id: string, patch: PostPatch, from?: PostState[]): Promise<boolean> {
+  const keys = Object.keys(patch) as (keyof PostPatch)[];
+  const values = keys.map((k) => (k === "media" || k === "metrics" ? JSON.stringify(patch[k]) : (patch[k] as string | number | null)));
+  const guard = from ? ` AND state IN (${from.map(() => "?").join(",")})` : "";
+  return (await run(`UPDATE post SET ${keys.map((k) => `${columns[k]} = ?`).join(", ")} WHERE id = ?${guard}`, [...values, id, ...(from ?? [])])) > 0;
+}
+
+export const saveMetricDay = (postId: string, day: string, metrics: Post["metrics"]) =>
+  run("INSERT INTO metric_day (post_id, day, metrics) VALUES (?,?,?) ON CONFLICT(post_id, day) DO UPDATE SET metrics = excluded.metrics", [postId, day, JSON.stringify(metrics)]);

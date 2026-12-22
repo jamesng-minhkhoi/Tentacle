@@ -4,7 +4,7 @@
  */
 import {
   ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckIcon, ChevronDownIcon, CircleIcon, ClockIcon,
-  CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HomeIcon,
+  CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HamburgerMenuIcon, HomeIcon,
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
@@ -14,7 +14,7 @@ import {
 const icons = {
   alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,
   calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, circle: CircleIcon,
-  clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, home: HomeIcon, inbox: TrayIcon,
+  clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, home: HomeIcon, menu: HamburgerMenuIcon, inbox: TrayIcon,
   loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
   play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,
   sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,
