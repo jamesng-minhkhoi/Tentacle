@@ -1,7 +1,7 @@
 "use client";
 import {
-  BarList, ChannelRow, ChannelSection, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ConnectionCard, ConnectionList, Dashboard, DashboardRow, FormStack, Funnel, HeatGrid, KeyForm, LineChart, PostRow,
-  ProductRow, ProductRows, Section, SidebarButton, StatusChip, TrendStat,
+  BarList, ChannelRow, ChannelSection, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, ConnectionCard, ConnectionList, Dashboard, DashboardRow, FormStack, Funnel, HeatGrid, KeyForm, LineChart, PostRow,
+  ProductRow, ProductRows, Section, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
 } from "@/components/shared";
 import { Button, Field, Input, Stack, toast } from "@/components/ui";
 
@@ -34,6 +34,10 @@ export function OverviewTab() {
               <ChartRows><PostRow text="I run 4 products alone" title="I run 4 products alone" meta="Today 18:30" /></ChartRows>
               <ChartEmpty>Nothing in the queue</ChartEmpty>
             </ChartPanel>
+          </DashboardRow>
+          <DashboardRow split="wider">
+            <ChartPanel title="PRs merged per week" note="ColumnChart"><ColumnChart unit="PRs merged per week" columns={[6, 9, 7, 12, 10, 15, 13, 18, 16, 21, 17, 23].map((value, i) => ({ label: `Week ${i + 1}`, value }))} /></ChartPanel>
+            <ChartPanel title="What shipped" note="Timeline"><Timeline><TimelineItem title="Format bank" meta="Today · v0.4" /><TimelineItem title="Buffer connection" meta="Dec 14 · v0.3" /></Timeline></ChartPanel>
           </DashboardRow>
           <ChartPanel title="Products">
             <ProductRows><ProductRow href="/design-system" name="Side project" revenue="MRR not connected" activity="5 posts this week" points={[1, 1, 2, 2, 3]} color="orange" /></ProductRows>

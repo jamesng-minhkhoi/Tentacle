@@ -1,7 +1,15 @@
 import { Suspense } from "react";
 import { PageLoading } from "@/components/shared";
-import { AreaPage } from "@/features/products";
+import { DevelopmentOverview } from "@/features/development";
+import { productPage } from "@/features/products";
 
-export default function DevelopmentPage({ params }: { params: Promise<{ product: string }> }) {
-  return <Suspense fallback={<PageLoading />}><AreaPage params={params} area="development" /></Suspense>;
+type Props = { params: Promise<{ product: string }>; searchParams: Promise<{ days?: string | string[] }> };
+
+async function Content({ params, searchParams }: Props) {
+  const product = await productPage(params);
+  return <DevelopmentOverview product={product} days={(await searchParams).days} />;
+}
+
+export default function DevelopmentPage(props: Props) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

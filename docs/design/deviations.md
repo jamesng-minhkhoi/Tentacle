@@ -17,3 +17,4 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) wins, except for
 | Sent | One extra line with views and likes | Asked for in v1 |
 | Formats | Previews are white text cards. "Add posts you love" takes one post at a time | Threads formats are text |
 | Formats, Remix | Five text formats for Threads. No slideshow or video | Owner's decision, 2026-12-23 |
+| Development | "New versions" instead of "Releases" when a repo has no GitHub releases, and a "Not labelled" row when PR titles don't say what they are | Real repos differ from the sample; nothing is guessed |

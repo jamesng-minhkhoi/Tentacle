@@ -1,7 +1,9 @@
 import type { MediaItem, Post } from "@/lib/types";
 import type { Snapshot } from "@/server/activity";
+import { dayKey, type Trend } from "@/lib/days";
 
-export type Trend = { text: string; tone: "up" | "down" | "flat" };
+export { countTrend, dayKey, dayKeys, dayLabel, plural, series, type Trend } from "@/lib/days";
+
 export type Point = { label: string; value: number };
 export type Ranked = { name: string; average: number; posts: number; media?: MediaItem; caption: string };
 export type TimeCell = { average: number | null; posts: number };
@@ -10,21 +12,6 @@ export type Piece = { id: string; title: string; caption: string; media: MediaIt
 
 /** Below this, an average is luck and the screen must not call it a pattern. */
 export const enoughPosts = 5;
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const keyOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const dayKey = (at: number) => keyOf(new Date(at));
-
-/** `count` day keys, oldest first, ending `back` days before `now`. Steps by calendar day, so clock changes are safe. */
-export function dayKeys(now: number, count: number, back = 0): string[] {
-  const end = new Date(now);
-  return Array.from({ length: count }, (_, i) => keyOf(new Date(end.getFullYear(), end.getMonth(), end.getDate() - back - (count - 1 - i))));
-}
-
-export function dayLabel(key: string) {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
 
 const trimmed = (n: number) => n.toFixed(1).replace(/\.0$/, "");
 
@@ -35,7 +22,6 @@ export function compact(n: number) {
 }
 
 export const full = (n: number) => (n >= 10_000 ? compact(n) : Math.round(n).toLocaleString("en-US"));
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * Views gained per day. The first number known for a post counts on the day it went out,
@@ -105,23 +91,12 @@ export function averageViews(pieces: Piece[], keys: string[]): number | null {
   return known.length ? known.reduce((a, b) => a + b, 0) / known.length : null;
 }
 
-/** Values for `count` periods of `size` days, oldest first. */
-export const series = (now: number, count: number, size: number, value: (keys: string[]) => number) =>
-  Array.from({ length: count }, (_, i) => value(dayKeys(now, size, (count - 1 - i) * size)));
-
 export function percentTrend(current: number | null, before: number | null, than: string): Trend {
   if (current === null) return { text: "No numbers from Buffer yet", tone: "flat" };
   if (!before) return { text: `Nothing to compare ${than}`, tone: "flat" };
   const change = Math.round(((current - before) / before) * 100);
   if (change === 0) return { text: `Same as ${than}`, tone: "flat" };
   return { text: `${change > 0 ? "+" : "−"}${Math.abs(change)}% vs ${than}`, tone: change > 0 ? "up" : "down" };
-}
-
-export function countTrend(current: number, before: number, than: string): Trend {
-  if (current === before) return { text: `Same as ${than}`, tone: "flat" };
-  return current > before
-    ? { text: `${current - before} more than ${than}`, tone: "up" }
-    : { text: `${before - current} fewer than ${than}`, tone: "down" };
 }
 
 /** Formats with enough posts come first, so one lucky post can't top the list. */

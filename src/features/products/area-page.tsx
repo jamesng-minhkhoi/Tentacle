@@ -10,18 +10,12 @@ export async function productPage(params: Promise<{ product: string }>): Promise
   return await getProductBySlug((await params).product) ?? notFound();
 }
 
-const areas = {
-  development: { title: "Development", text: "Commits, checks and deploys will show up here once they can be connected." },
-  revenue: { title: "Revenue", text: "MRR, paying users and costs will show up here once they can be connected." },
-};
-
-export async function AreaPage({ params, area }: { params: Promise<{ product: string }>; area: keyof typeof areas }) {
+export async function RevenueOverview({ params }: { params: Promise<{ product: string }> }) {
   const product = await productPage(params);
-  const { title, text } = areas[area];
   return (
     <Page>
-      <PageHeader title={title} description={product.name} />
-      <ChartPanel title="Not connected yet"><ChartEmpty>{text}</ChartEmpty></ChartPanel>
+      <PageHeader title="Revenue" description={product.name} />
+      <ChartPanel title="Not connected yet"><ChartEmpty>MRR, paying users and costs will show up here once they can be connected.</ChartEmpty></ChartPanel>
     </Page>
   );
 }

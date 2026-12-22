@@ -33,15 +33,15 @@ By product, not by domain.
 ## Features
 | Feature | When | Status | |
 |---|---|---|---|
-| [Products](products/requirements.md) | Now | NOT_READY: designed, build plan awaiting approval | [spec](products/spec.md) |
+| [Products](products/requirements.md) | Now | READY_WITH_CONDITIONS: built, in use for Petio | [spec](products/spec.md) |
 | [Home](home/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (A1 Inbox-first), depends on approvals + workflows | [spec](home/spec.md) |
 | [Workflows (Autopilots)](growth/workflows/requirements.md) | Later | NOT_READY: builder design (B2 step list is recommended) and run log are unconfirmed | [spec](growth/workflows/spec.md) |
 | [Approvals](growth/workflows/approvals/requirements.md) | Later | READY_WITH_CONDITIONS: screens need design | [spec](growth/workflows/approvals/spec.md) |
 | [Quality checks (Evals)](growth/workflows/evals/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (E1), needs workflows first; cost measure is open | [spec](growth/workflows/evals/spec.md) |
-| [Growth](growth/requirements.md) | Now | NOT_READY: designed, build plan awaiting approval, Buffer API not tried with a real key | [spec](growth/spec.md) |
-| [Development](development/requirements.md) | Later | NOT_READY: no design yet | [spec](development/spec.md) |
+| [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet | [spec](growth/spec.md) |
+| [Development](development/requirements.md) | Now | READY_WITH_CONDITIONS: overview built; agent tasks and last deploy are Later | [spec](development/spec.md) |
 | [Revenue](revenue/requirements.md) | Later | NOT_READY: no design, payment providers not listed | [spec](revenue/spec.md) |
-| [Settings](settings/requirements.md) | Now | NOT_READY: Connections designed, build plan awaiting approval | [spec](settings/spec.md) |
+| [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: Connections built, real Buffer account connected | [spec](settings/spec.md) |
 
 ## Decided
 - Local first: launchd daemon + localhost web UI (2026-12-08)

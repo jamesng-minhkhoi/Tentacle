@@ -1,6 +1,6 @@
 # Settings: spec
 
-Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried with a real Buffer account yet
+Status: **READY_WITH_CONDITIONS**: built and in use with a real Buffer account
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md)
 

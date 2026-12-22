@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useChartWidth } from "./use-chart-width";
 
 export type ChartPoint = { label: string; value: number };
 
@@ -23,18 +24,6 @@ function describe(points: ChartPoint[], unit: string) {
   return `${unit} from ${points[0].label} to ${last.label}. Highest ${short(peak.value)} on ${peak.label}, latest ${short(last.value)}. Use the arrow keys to read each day.`;
 }
 
-function useWidth(initial: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(initial);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.floor(entry.contentRect.width))));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
-
 function Readout({ point, at, before }: { point: ChartPoint; at: number; before: boolean }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute top-0 rounded-sm bg-canvas px-2.5 py-1.5 whitespace-nowrap type-caption shadow-[var(--shadow-float)] ${before ? "-translate-x-[calc(100%+10px)]" : "translate-x-2.5"}`} style={{ left: at }}>
@@ -49,7 +38,7 @@ const keySteps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, Home: -
 export function LineChart({ points, unit, height = 150, lines = 3, empty, initialWidth = 916 }: {
   points: ChartPoint[]; unit: string; height?: number; lines?: number; empty?: string; initialWidth?: number;
 }) {
-  const [frame, width] = useWidth(initialWidth);
+  const [frame, width] = useChartWidth(initialWidth);
   const [active, setActive] = useState<number | null>(null);
   const bottom = height - 22;
   const plot = width - left - right;

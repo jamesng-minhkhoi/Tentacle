@@ -1,6 +1,6 @@
 # Growth: spec
 
-Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried with a real Buffer account yet
+Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No real post has been sent from Tentacle yet
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md) · [Design](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp)
 
@@ -29,9 +29,9 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - Posts can be created, edited and deleted. No idempotency key is documented, so retries must check for the post first.
 - Personal-key rate limits start at 150 requests per 15 min and 600 per day (Free plan).
 - Post metrics are readable with a personal key and refresh daily. Threads reposts, replies and quotes are listed; Threads views are not explicitly listed; follower counts are not documented.
+- Checked with the real account on 2026-12-23: Threads posts do return views, likes, replies, reposts, quotes and shares.
 
 ## Open questions
-- Which metrics does Buffer actually return for my Threads posts, and are views among them? Phase 0 test.
 - Which agent and model generate text while AI agents settings are Later?
 - What puts a post in "awaiting approval" when there are no autopilots? Today I write and queue it myself, so this state may not be needed yet.
 

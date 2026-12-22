@@ -7,7 +7,7 @@ Status: **Draft, awaiting approval.** Nothing here is built until I approve it a
 ## What v1 is
 On my Mac, for one product at a time: connect Buffer, keep the product's assets and voice, remix a Threads post by picking 1 of 3, and queue it. Then see what's going out and what worked.
 
-Not in v1: workflows, Home inbox, Development, Revenue, SEO, video, TikTok slideshows, AI-generated images, a background daemon.
+Not in v1: workflows, Home inbox, Revenue, SEO, video, TikTok slideshows, AI-generated images, a background daemon.
 
 ## Shape
 

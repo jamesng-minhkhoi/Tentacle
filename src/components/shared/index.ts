@@ -2,6 +2,7 @@ export { AssetCard, AssetGrid } from "./asset-card";
 export { AppShell, AppShellLoading, NavSkeleton, type NavArea, type NavPage, type NavProduct } from "./app-shell";
 export { CaptionBox, ComposerField, ComposerFooter, MediaStrip, PostPreview } from "./composer-parts";
 export { BarList, ChartRows, Funnel, type Bar, type FunnelStep } from "./chart-bars";
+export { ColumnChart, Timeline, TimelineItem } from "./chart-columns";
 export { HeatGrid, type HeatCell } from "./chart-heat";
 export { LineChart, type ChartPoint } from "./chart-line";
 export { ChartEmpty, ChartPanel, Dashboard, DashboardRow } from "./chart-panel";
