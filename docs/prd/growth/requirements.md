@@ -1,6 +1,6 @@
 # Growth: requirements
 
-Phase: **Now** (Create and Publish; SEO and Workflows are Later)
+Phase: **Now** (Create and Publish; Search is Next; Workflows are Later)
 Scope: **per product.** Lives inside a product; its data and settings belong to that product.
 
 Content generation is the key feature here and has its own folder: [content-generation/](content-generation/requirements.md).
@@ -42,16 +42,21 @@ When I open Growth, I want the week's posts and its gaps, so I know what to writ
 - [ ] Everything is scoped to the current product's channels
 - [ ] If Buffer can't be reached, the last known posts are shown marked as stale
 
-### R4: SEO (Later)
-When I work on a product's search visibility, I want its topics and articles in one place, so I know what to write next.
+### R4: Search (Next: designed 2026-12-23, not built)
+When I want more people to find a product, I want its Google, app store and AI-answer numbers in one place with a short list of what to fix, so I don't export files and compare them by hand.
 
-- [ ] Shows this product's target topics and the articles drafted or published for each
-- [ ] A topic can be sent to content generation
+- [ ] Shows clicks from Google, store installs, store rating and whether the website is up
+- [ ] "Fix next" lists the few changes with the most to gain, each with its reason and source
+- [ ] Every fix opens as a draft with before and after. Website changes are prepared in the site's folder on this Mac; store text is ready to copy. Nothing goes live without my approval
+- [ ] Checks whether AI crawlers can read the site, whether pages answer a question first, and whether `llms.txt` claims something the product doesn't do
+- [ ] A source that isn't connected says so, and never shows zero
+
+Sources, all read-only: Google Search Console, App Store Connect, Google Play Console, Cloudflare and Vercel. AI answers have no official numbers, so Tentacle checks the site and doesn't estimate mentions.
 
 ## Non-goals
 - Autopilots / workflows, for now
 - Comments and DMs
-- A separate analytics product: numbers are limited to what Buffer reports for posts, shown on the Growth overview
+- A separate analytics product: post numbers are limited to what Buffer reports, and Search to its sources above
 - Ad buying
 
 ## Success metrics
