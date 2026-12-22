@@ -51,7 +51,7 @@ When I want more people to find a product, I want its Google, app store and AI-a
 - [ ] Checks whether AI crawlers can read the site, whether pages answer a question first, and whether `llms.txt` claims something the product doesn't do
 - [ ] A source that isn't connected says so, and never shows zero
 
-Sources, all read-only: Google Search Console, App Store Connect, Google Play Console, Cloudflare and Vercel. AI answers have no official numbers, so Tentacle checks the site and doesn't estimate mentions.
+Sources, all read-only: Google Search Console, App Store Connect, Google Play Console, Cloudflare and Vercel. How often each is read: [performance requirements](../performance.md). AI answers have no official numbers, so Tentacle checks the site and doesn't estimate mentions.
 
 ## Non-goals
 - Autopilots / workflows, for now

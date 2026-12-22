@@ -39,6 +39,7 @@ Screens and features are built only from our components. ESLint enforces this vi
 
 # How we work
 
+- Outside services are read only through `readIfDue` in `src/server/freshness.ts`, never while rendering a screen. Intervals and budgets: [docs/prd/performance.md](docs/prd/performance.md).
 - Work on `main` only: commit and push straight to it. No branches, no worktrees, no pull requests.
 - The [design canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) is the contract. A screen that does not match it is not done. Approved exceptions go in `docs/design/deviations.md`.
 - Where the canvas and older written rules disagree, the canvas wins.

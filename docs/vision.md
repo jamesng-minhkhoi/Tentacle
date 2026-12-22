@@ -38,7 +38,7 @@ A product only shows the areas I use for it.
 1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.
 2. **It asks before it acts.** Anything that leaves my machine (a post, reply, deploy, email) waits for approval unless I turned that off for that workflow.
 3. **Plain language, power underneath.** "Every Friday at 9:00", not cron. Technical controls live under Advanced.
-4. **Local first.** Runs on my Mac, at `127.0.0.1`, for me only. Writing uses the Claude Code I'm already signed in to, on my own subscription, never a paid API key. Keys and numbers stay on it and never enter git. Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
+4. **Local first.** Runs on my Mac, at `127.0.0.1`, for me only. Writing uses the Claude Code I'm already signed in to, on my own subscription, never a paid API key. Keys and numbers stay on it and never enter git. Numbers from other services are saved here and read again only when they can have changed ([rules](prd/performance.md)). Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
 5. **Models are swappable.** I can move a workflow to a cheaper model, and Tentacle shows me whether quality held before I do.
 
 6. **Build only what I use.** A feature gets built when I have a real use for it today, not because it completes the picture.

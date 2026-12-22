@@ -43,7 +43,11 @@ By product, not by domain.
 | [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: built, not yet tried with a real RevenueCat key | [spec](revenue/spec.md) |
 | [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: Connections built, real Buffer account connected | [spec](settings/spec.md) |
 
+## Performance
+Rules for every feature that reads another service: [performance requirements](performance.md).
+
 ## Decided
+- Outside numbers are saved locally and refreshed on an interval per source, never on every visit (2026-12-23)
 - Local first: launchd daemon + localhost web UI (2026-12-08)
 - Own workflow engine, not n8n (2026-12-08)
 - Workers are CLI agents on existing subscriptions (2026-12-08)

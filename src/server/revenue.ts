@@ -2,14 +2,13 @@ import "server-only";
 import type { RevenueData } from "@/lib/revenue";
 import { UserError } from "./action";
 import { getSetting, setSetting } from "./db/products";
+import { forgetFailure, freshFor, readIfDue } from "./freshness";
 import { findProject, readRevenue, RevenueCatError, revenueCatStandIn } from "./revenuecat";
 import { readSecret, writeSecret } from "./secrets";
 
 export type RevenueState = "connected" | "key-rejected" | "offline";
 type Saved = { projectId: string; state: RevenueState; problem: string | null; data: RevenueData };
 
-const freshFor = 15 * 60_000;
-const running = new Map<string, Promise<boolean>>();
 const settingOf = (productId: string) => `revenue:${productId}`;
 const secretOf = (productId: string) => `revenuecat:${productId}`;
 const readKey = async (productId: string) => (revenueCatStandIn() ? "sk_stand_in" : readSecret(secretOf(productId)));
@@ -33,6 +32,7 @@ export async function connectRevenue(productId: string, key: string): Promise<{ 
     const data = await readRevenue(clean, project, Date.now());
     if (!revenueCatStandIn()) await writeSecret(secretOf(productId), clean);
     await save(productId, { projectId: project.id, state: "connected", problem: null, data });
+    forgetFailure(settingOf(productId));
     return { project: project.name };
   } catch (error) {
     if (error instanceof RevenueCatError) throw new UserError(error.message);
@@ -56,11 +56,8 @@ async function read(productId: string, before: Saved): Promise<boolean> {
   }
 }
 
-/** Reads RevenueCat unless the numbers are recent. Two screens asking at once share one read. True when something new was saved. */
+/** Reads RevenueCat unless the numbers are recent. True when something new was saved. */
 export async function refreshRevenue(productId: string): Promise<boolean> {
   const saved = await savedRevenue(productId);
-  if (!saved || (saved.state === "connected" && Date.now() - saved.data.fetchedAt < freshFor)) return false;
-  const work = running.get(productId) ?? read(productId, saved).finally(() => running.delete(productId));
-  running.set(productId, work);
-  return work;
+  return saved !== null && readIfDue(settingOf(productId), freshFor.revenuecat, saved.data.fetchedAt, () => read(productId, saved));
 }

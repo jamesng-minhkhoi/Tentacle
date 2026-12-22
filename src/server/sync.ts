@@ -4,10 +4,9 @@ import { getConnection, noteBuffer } from "./connections";
 import { newId } from "./db";
 import { insertPost, listAllPosts, patchPost, saveMetricDay } from "./db/posts";
 import { getSetting, listChannels, setSetting } from "./db/products";
+import { freshFor } from "./freshness";
 import { PublishError, publisher, type RemotePost } from "./publisher";
 
-/** Buffer Free allows about 33 requests a day per channel, and its numbers change once a day. */
-const syncEvery = 60 * 60_000;
 const live: Post["state"][] = ["sending", "scheduled", "failed", "published"];
 
 /** Networks and link shorteners may change spacing and links, so compare the words only. */
@@ -82,7 +81,7 @@ async function syncNow() {
 export async function syncPosts({ force = false } = {}): Promise<{ syncedAt: number | null; error: string | null }> {
   const last = Number(await getSetting("synced-at")) || null;
   if ((await getConnection()).state === "not-connected") return { syncedAt: last, error: null };
-  if (!force && last && Date.now() - last < syncEvery) return { syncedAt: last, error: null };
+  if (!force && last && Date.now() - last < freshFor.buffer) return { syncedAt: last, error: null };
   try {
     running ??= syncNow().finally(() => { running = null; });
     await running;
