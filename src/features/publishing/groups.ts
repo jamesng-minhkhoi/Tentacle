@@ -64,8 +64,9 @@ export function queueDays(groups: PostGroup[], channels: Channel[], now: number,
 /** "1.2K views · — likes". A number nobody reported is a dash, never 0. */
 export function metricsText(posts: Post[]) {
   const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
-  return (["views", "likes", "replies"] as const).map((name) => {
+  return ([["views", "view"], ["likes", "like"], ["replies", "reply"]] as const).map(([name, one]) => {
     const known = posts.flatMap((p) => (p.metricsAt === null ? [] : p.metrics[name] ?? []));
-    return `${known.length ? short.format(known.reduce((a, b) => a + b, 0)) : "—"} ${name}`;
+    const total = known.reduce((a, b) => a + b, 0);
+    return `${known.length ? short.format(total) : "—"} ${known.length && total === 1 ? one : name}`;
   }).join(" · ");
 }

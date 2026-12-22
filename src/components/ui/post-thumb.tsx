@@ -22,6 +22,6 @@ export function PostThumb({ media, text, size = "row", alt = "" }: { media?: Med
   // eslint-disable-next-line @next/next/no-img-element
   if (media) return <img src={mediaUrl(media.file)} alt={alt} className={cn(box, "object-cover")} />;
   return (
-    <span aria-hidden className={cn(box, "bg-canvas font-medium leading-[1.25] text-ink shadow-[inset_0_0_0_1px_var(--border-default)]", sizes[size].text)}>{text}</span>
+    <span aria-hidden className={cn(box, "bg-canvas font-medium leading-[1.25] wrap-anywhere text-ink shadow-[inset_0_0_0_1px_var(--border-default)]", sizes[size].text)}>{text}</span>
   );
 }

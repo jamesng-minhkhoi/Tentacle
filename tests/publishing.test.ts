@@ -30,4 +30,5 @@ test("each time shows once: a post on any channel takes the slot", () => {
 test("unknown numbers are a dash, reported zeros stay zero", () => {
   expect(metricsText([post({ metrics: { likes: 5 } })])).toBe("— views · — likes · — replies");
   expect(metricsText([post({ metricsAt: 1, metrics: { likes: 0, replies: 1200 } })])).toBe("— views · 0 likes · 1.2K replies");
+  expect(metricsText([post({ metricsAt: 1, metrics: { views: 1, likes: 1, replies: 1 } })])).toBe("1 view · 1 like · 1 reply");
 });

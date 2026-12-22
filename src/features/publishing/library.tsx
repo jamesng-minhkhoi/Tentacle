@@ -40,7 +40,7 @@ export async function SentScreen(props: Pick<ScreenProps, "params">) {
               const failed = g.state === "failed";
               const url = g.posts.find((p) => p.url)?.url;
               return (
-                <PostTile key={`${g.id} ${g.state}`} href={failed ? `${home}/queue?post=${g.id}` : url ?? undefined} external={!failed} media={g.first.media} text={g.first.caption} title={g.title}
+                <PostTile key={`${g.id} ${g.state}`} href={failed ? `${home}/queue?post=${g.id}` : url ?? undefined} external={!failed} media={g.first.media} text={g.first.caption.trim() || "No words on this post. Open it to see the picture or video."} title={g.first.caption.trim() ? g.title : "Post without words"}
                   detail={[g.at === null ? null : formatDateTime(g.at, zone), g.channels].filter(Boolean).join(" · ")} dimmed={failed}
                   status={<StatusChip object="post" state={failed ? "failed" : "published"} />} numbers={failed ? undefined : metricsText(g.posts)} />
               );
