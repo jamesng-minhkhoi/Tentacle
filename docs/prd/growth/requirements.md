@@ -1,0 +1,70 @@
+# Growth: requirements
+
+Phase: **Now** (Create and Publish; SEO and Workflows are Later)
+Scope: **per product.** Lives inside a product; its data and settings belong to that product.
+
+Content generation is the key feature here and has its own folder: [content-generation/](content-generation/requirements.md).
+
+## Problem
+Social posts and content for each product are scattered, written by hand and easy to drop for weeks. (`attributed`: founder, Dec 2026)
+
+## Channels
+**Threads is the primary channel** (`attributed`: founder, 2026-12-17). Composer, previews, queue and overview are designed for Threads first. TikTok, Instagram, X and LinkedIn stay available when connected in Buffer.
+
+## Requirements
+
+### R1: Write a post (Now)
+When I want to post about a product, I want one composer for all its channels, so I write once and see how it will look.
+
+- [ ] New post opens a dialog with this product's channels, the text, a preview per channel and a character count per channel
+- [ ] If the product has a Threads channel, it is listed first, selected by default, and its preview is the one shown first
+- [ ] A text-only post, or text with one image, is a complete Threads post: media is not required for Threads
+- [ ] I can write it myself, generate it, or tell the AI what to change
+- [ ] Save draft keeps the post in Drafts without sending anything to Buffer
+- [ ] A post over a selected channel's character limit cannot be queued, and the channel is named
+- [ ] A post can carry images or video, shown as it will appear
+
+### R2: Queue and schedule it (Now)
+When a post is ready, I want to drop it into the next free slot or pick a time, so it goes out without me being there.
+
+- [ ] The primary action is Add to queue (next free slot), Schedule (chosen time) or Post now
+- [ ] Nothing is sent to Buffer until I press that action
+- [ ] A scheduled post can be edited or cancelled before it goes out
+- [ ] A failed post shows the reason and can be retried without posting twice
+
+### R3: See what's going out (Now)
+When I open Growth, I want the week's posts and its gaps, so I know what to write next.
+
+- [ ] Growth has sub pages in the sidebar, no tabs: Overview, then Create (Formats, Drafts, Taste, Assets) and Publish (Queue, Calendar, Sent)
+- [ ] Each sub page has its own URL; Drafts and Queue show a count in the sidebar
+- [ ] Queue shows posts by day, with empty slots that open the composer at that time
+- [ ] Calendar shows the same scheduled posts as a week
+- [ ] Everything is scoped to the current product's channels
+- [ ] If Buffer can't be reached, the last known posts are shown marked as stale
+
+### R4: SEO (Later)
+When I work on a product's search visibility, I want its topics and articles in one place, so I know what to write next.
+
+- [ ] Shows this product's target topics and the articles drafted or published for each
+- [ ] A topic can be sent to content generation
+
+## Non-goals
+- Autopilots / workflows, for now
+- Comments and DMs
+- A separate analytics product: numbers are limited to what Buffer reports for posts, shown on the Growth overview
+- Ad buying
+
+## Success metrics
+Targets are proposed (`unverified`) until confirmed.
+
+| Metric | Target | Instrument | Owner |
+|---|---|---|---|
+| Weeks with at least one published item per active product | TBD after a baseline | local DB | Founder |
+
+## Growth overview (added 2026-12-17)
+First sub page under Growth. Question it answers: **what should I post more of, and when?**
+- [ ] Views, posts, views per post and followers gained, each with a trend
+- [ ] Views per day, and views by channel
+- [ ] Formats ranked by average views per post
+- [ ] Best time to post: average views by day and hour
+- [ ] Only metrics Buffer returns for the channel are shown. Buffer's docs do not list views for Threads or any follower count (read 2026-12-17), so those may be replaced by reactions and replies

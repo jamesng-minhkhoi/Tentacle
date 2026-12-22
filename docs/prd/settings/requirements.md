@@ -1,0 +1,34 @@
+# Settings: requirements
+
+Phase: **Now** (Connections only; the rest is Later)
+
+## Problem
+Agents, keys and the background assistant need one place to be configured, out of the way of daily work. (`attributed`: founder, Dec 2026)
+
+## Requirements
+
+### R1
+When something can't run, I want to see what is connected, so I can fix it.
+
+- [ ] Shows whether the assistant (daemon) is on and lets me start or stop it
+- [ ] Lists each CLI agent as found, signed out or missing
+- [ ] Secrets are stored in macOS Keychain and never written to the repo or logs
+- [ ] Saver / Balanced / Best each map to an agent + model, editable under Advanced
+
+### R2: Connect Buffer (Now)
+When I set up Tentacle, I want to connect Buffer and assign its channels to my products, so each product posts from the right accounts.
+
+- [ ] I can add or replace a Buffer API key; it is stored in macOS Keychain and never shown again
+- [ ] Refresh lists the channels connected in Buffer, with Threads channels first
+- [ ] Each channel can be assigned to one product or left unassigned
+- [ ] An invalid or revoked key shows as disconnected with a way to replace it
+
+## Non-goals
+- User accounts and roles
+
+## Success metrics
+Targets are proposed (`unverified`) until confirmed.
+
+| Metric | Target | Instrument | Owner |
+|---|---|---|---|
+| Runs failing from missing setup | 0 after week 2 | run log | Founder |

@@ -1,0 +1,98 @@
+/* Tentacle design tokens. Source: computed styles on reception.sh, 2026-12-16.
+   Three layers: primitive -> semantic -> component. UI code uses semantic or component tokens only. */
+
+:root {
+  /* ---------- 1. Primitive ---------- */
+  --white: #ffffff;
+  --gray-50: #f7f7f7;
+  --gray-100: #eeeeef;
+  --gray-200: #e7e7ea;
+  --gray-300: #b8b8b8;
+  --gray-400: #909090;
+  --gray-500: #6e6e6e;   /* added: AA-safe secondary text */
+  --gray-600: #5e5e5e;
+  --gray-900: #242424;
+
+  --orange-500: #ff4b2b;
+  --orange-700: #c42e14; /* added: AA-safe orange for text */
+
+  --green-50: #e8f8ec;  --green-500: #34c759;  --green-700: #1b7f37;
+  --yellow-50: #fff6d6; --yellow-500: #ffcc00; --yellow-700: #8a5a00;
+  --red-50: #ffeceb;    --red-500: #ff3b30;    --red-700: #c4271e;
+  --blue-50: #e5f1ff;   --blue-500: #007aff;   --blue-700: #0062cc;
+
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+
+  /* ---------- 2. Semantic ---------- */
+  --bg-canvas: var(--white);
+  --bg-surface: var(--gray-50);
+  --bg-muted: var(--gray-100);
+
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-500);
+  --text-display-muted: var(--gray-400); /* >= 24px only */
+  --text-disabled: var(--gray-300);
+  --text-accent: var(--orange-700);
+  --text-on-accent: var(--white);
+
+  --border-default: var(--gray-200);
+  --accent: var(--orange-500);
+  --focus-ring: var(--blue-500);
+
+  --status-success-bg: var(--green-50);  --status-success-fg: var(--green-700);
+  --status-waiting-bg: var(--yellow-50); --status-waiting-fg: var(--yellow-700);
+  --status-danger-bg: var(--red-50);     --status-danger-fg: var(--red-700);
+  --status-info-bg: var(--blue-50);      --status-info-fg: var(--blue-700);
+  --status-neutral-bg: var(--gray-100);  --status-neutral-fg: var(--gray-600);
+
+  --font-sans: "Suisse Intl", "Inter Tight", "Helvetica Neue", sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+
+  /* size / line-height / tracking */
+  --text-display: 400 60px/1.12 var(--font-sans);  --tracking-display: -0.04em;
+  --text-title: 400 36px/1.2 var(--font-sans);     --tracking-title: -0.035em;
+  --text-heading: 400 26px/1.25 var(--font-sans);  --tracking-heading: -0.02em;
+  --text-subheading: 400 18px/1.5 var(--font-sans); --tracking-subheading: -0.015em;
+  --text-body: 400 15px/1.45 var(--font-sans);     --tracking-body: -0.01em;
+  --text-small: 400 13px/1.43 var(--font-sans);    --tracking-small: -0.012em;
+  --text-label: 500 13px/1 var(--font-sans);       --tracking-label: -0.01em;
+
+  --radius-xs: 4px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 48px;
+  --radius-full: 9999px;
+
+  --shadow-hairline: 0 0 0 1px #eaeaed, 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 2px 6px rgb(0 0 0 / 0.08);
+  --shadow-accent: 0 0 0 1px var(--accent), 0 3px 6px rgb(0 0 0 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 0 6px 2px rgb(255 255 255 / 0.24);
+
+  /* ---------- 3. Component ---------- */
+  --button-radius: var(--radius-full);
+  --button-height: 44px;
+  --button-height-lg: 52px;
+  --button-primary-bg: var(--accent);
+  --button-primary-fg: var(--text-on-accent);
+  --button-primary-shadow: var(--shadow-accent);
+  --button-secondary-bg: var(--bg-canvas);
+  --button-secondary-fg: var(--text-primary);
+  --button-secondary-shadow: var(--shadow-hairline);
+
+  --input-height: 44px;
+  --input-radius: var(--radius-full);
+  --input-bg: var(--bg-canvas);
+  --input-shadow: var(--shadow-hairline);
+
+  --card-bg: var(--bg-surface);
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-6);
+
+  --chip-height: 24px;
+  --chip-radius: var(--radius-full);
+  --product-icon-radius: 22%;
+}

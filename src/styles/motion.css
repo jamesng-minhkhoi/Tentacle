@@ -1,0 +1,689 @@
+/* Tentacle motion tokens and component transitions.
+   Motion scale and t-* transition patterns adapted from transitions.dev by Jakub Antalik (https://transitions.dev). */
+
+:root {
+  /* ---------- Motion token scale ---------- */
+  /* Durations */
+  --duration-stagger: 40ms;
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --duration-slow: 400ms;
+  --duration-very-slow: 500ms;
+
+  /* Easings */
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --ease-out: ease-out;
+  --ease-linear: linear;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-bounce-strong: cubic-bezier(0.34, 3.85, 0.64, 1);
+
+  /* Distances */
+  --distance-micro: 4px;
+  --distance-small: 6px;
+  --distance-base: 8px;
+  --distance-medium: 12px;
+  --distance-large: 30px;
+
+  /* Scales */
+  --scale-large: 0.96;
+  --scale-medium: 0.97;
+  --scale-small: 0.98;
+  --scale-tiny: 0.99;
+
+  /* Blur */
+  --blur-small: 2px;
+  --blur-medium: 3px;
+  --blur-large: 8px;
+
+  /* ---------- Component transition variables ---------- */
+  /* 04 Text states swap (Field message) */
+  --text-swap-dur: var(--duration-quick);
+  --text-swap-translate-y: var(--distance-micro);
+  --text-swap-blur: var(--blur-small);
+  --text-swap-ease: var(--ease-in-out);
+
+  /* 05 Menu dropdown (Menu, Select) */
+  --dropdown-open-dur: var(--duration-fast);
+  --dropdown-close-dur: var(--duration-quick);
+  --dropdown-pre-scale: var(--scale-medium);
+  --dropdown-closing-scale: var(--scale-tiny);
+  --dropdown-ease: var(--ease-smooth-out);
+
+  /* 06 Modal open / close (Dialog) */
+  --modal-open-dur: var(--duration-fast);
+  --modal-close-dur: var(--duration-quick);
+  --modal-scale: var(--scale-large);
+  --modal-scale-close: var(--scale-large);
+  --modal-ease: var(--ease-smooth-out);
+
+  /* 07 Notice reveal (Notice, StaleNotice, ConfirmDialog error) */
+  --notice-open-dur: var(--duration-fast);
+  --notice-close-dur: var(--duration-quick);
+  --notice-translate-y: var(--distance-micro);
+  --notice-blur: var(--blur-small);
+  --notice-ease: var(--ease-smooth-out);
+
+  /* 09 Icon swap (Button loading) */
+  --icon-swap-dur: var(--duration-fast);
+  --icon-swap-blur: var(--blur-small);
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: var(--ease-in-out);
+
+  /* 12 Error state shake (Field) */
+  --shake-distance: var(--distance-small);
+  --shake-overshoot: 4px;
+  --shake-dur-a: var(--duration-micro);
+  --shake-dur-b: 60ms;
+  --shake-ease: var(--ease-smooth-out);
+  --revert-dur: 280ms;
+
+  /* 14 Skeleton pulse and reveal (Skeleton, SkeletonReveal) */
+  --pulse-dur: 1000ms;
+  --pulse-min: 0.5;
+  --reveal-dur: var(--duration-slow);
+  --reveal-blur: var(--blur-small);
+  --reveal-ease: var(--ease-in-out);
+
+  /* 16 Tabs sliding (Tabs) */
+  --tabs-dur: var(--duration-fast);
+  --tabs-ease: var(--ease-smooth-out);
+
+  /* 17 Tooltip open / close (Tooltip) */
+  --tt-in-dur: var(--duration-quick);
+  --tt-out-dur: 50ms;
+  --tt-scale: var(--scale-small);
+  --tt-in-ease: var(--ease-out);
+  --tt-out-ease: var(--ease-out);
+
+  /* 18 Texts reveal (EmptyState) */
+  --stagger-dur: var(--duration-very-slow);
+  --stagger-distance: var(--distance-medium);
+  --stagger-stagger: var(--duration-stagger);
+  --stagger-blur: var(--blur-medium);
+  --stagger-ease: var(--ease-smooth-out);
+
+  /* 22 Toast open / close (Toaster) */
+  --toast-open: var(--duration-medium);
+  --toast-close: var(--duration-fast);
+  --toast-distance: 16px;
+  --toast-blur: var(--blur-small);
+  --toast-scale: var(--scale-medium);
+  --toast-ease: var(--ease-smooth-out);
+
+  /* 25 Checkbox check (Checkbox) */
+  --check-box: var(--duration-quick);
+  --check-draw: var(--duration-medium);
+  --check-delay: var(--duration-micro);
+  --check-uncheck: var(--duration-quick);
+  --check-ease: var(--ease-smooth-out);
+
+  /* 27 Toggle (Switch) */
+  --toggle-dur: var(--duration-medium);
+  --toggle-travel: 20px;
+  --toggle-ov1: 1px;
+  --toggle-ov2: 0px;
+  --toggle-track: var(--duration-quick);
+  --toggle-ease: cubic-bezier(0.34, 1.35, 0.64, 1);
+
+  /* 34 Text swap soft (StatusChip) */
+  --text-soft-dur: 200ms;
+  --text-soft-blur: var(--blur-small);
+  --text-soft-ease: var(--ease-in-out);
+  --text-soft-resize-dur: 240ms;
+  --text-soft-resize-ease: var(--ease-smooth-out);
+
+  /* 36 Number subtle change (Stat) */
+  --subtle-dur: 455ms;
+  --subtle-distance: 0.14em;
+  --subtle-blur: 0.042em;
+  --subtle-ease: var(--ease-smooth-out);
+}
+
+/* ---------- 04 Text states swap (Field message) ---------- */
+.t-text-swap {
+  display: inline-block;
+  transform: translateY(0);
+  filter: blur(0);
+  opacity: 1;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter var(--text-swap-dur) var(--text-swap-ease),
+    opacity var(--text-swap-dur) var(--text-swap-ease);
+  will-change: transform, filter, opacity;
+}
+.t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+.t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+
+/* ---------- 05 Menu dropdown (Menu, Select) ---------- */
+.t-dropdown {
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(--radix-select-content-transform-origin, top left)
+  );
+  will-change: transform, opacity;
+}
+.t-dropdown[data-state="open"] {
+  animation: t-dropdown-in var(--dropdown-open-dur) var(--dropdown-ease) both;
+}
+.t-dropdown[data-state="closed"] {
+  pointer-events: none;
+  animation: t-dropdown-out var(--dropdown-close-dur) var(--dropdown-ease) both;
+}
+@keyframes t-dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--dropdown-pre-scale));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes t-dropdown-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(var(--dropdown-closing-scale));
+  }
+}
+
+/* ---------- 06 Modal open / close (Dialog + scrim) ---------- */
+.t-modal {
+  transform-origin: center;
+  will-change: scale, opacity;
+}
+.t-modal[data-state="open"] {
+  animation: t-modal-in var(--modal-open-dur) var(--modal-ease) both;
+}
+.t-modal[data-state="closed"] {
+  pointer-events: none;
+  animation: t-modal-out var(--modal-close-dur) var(--modal-ease) both;
+}
+@keyframes t-modal-in {
+  from {
+    opacity: 0;
+    scale: var(--modal-scale);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes t-modal-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: var(--modal-scale-close);
+  }
+}
+
+.t-modal-scrim[data-state="open"] {
+  animation: t-modal-scrim-in var(--modal-open-dur) var(--modal-ease) both;
+}
+.t-modal-scrim[data-state="closed"] {
+  pointer-events: none;
+  animation: t-modal-scrim-out var(--modal-close-dur) var(--modal-ease) both;
+}
+@keyframes t-modal-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes t-modal-scrim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---------- 07 Notice reveal (Notice, StaleNotice, ConfirmDialog error) ---------- */
+.t-notice {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--notice-close-dur) var(--notice-ease),
+    visibility 0s linear var(--notice-close-dur);
+}
+.t-notice[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--notice-open-dur) var(--notice-ease),
+    visibility 0s linear 0s;
+}
+.t-notice-inner {
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(calc(var(--notice-translate-y) * -1));
+  filter: blur(var(--notice-blur));
+  transition:
+    opacity var(--notice-close-dur) var(--notice-ease),
+    transform var(--notice-close-dur) var(--notice-ease),
+    filter var(--notice-close-dur) var(--notice-ease);
+}
+.t-notice[data-open="true"] .t-notice-inner {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity var(--notice-open-dur) var(--notice-ease),
+    transform var(--notice-open-dur) var(--notice-ease),
+    filter var(--notice-open-dur) var(--notice-ease);
+}
+
+/* ---------- 09 Icon swap (Button loading) ---------- */
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity var(--icon-swap-dur) var(--icon-swap-ease),
+    filter var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+.t-icon-swap .t-icon-enter {
+  animation: t-icon-in var(--icon-swap-dur) var(--icon-swap-ease) both;
+}
+@keyframes t-icon-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--icon-swap-blur));
+    transform: scale(var(--icon-swap-start-scale));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1);
+  }
+}
+
+/* ---------- 12 Error state shake (Field) ---------- */
+.t-input {
+  will-change: transform;
+}
+.t-input.is-shaking {
+  animation: t-input-shake calc(var(--shake-dur-a) * 2 + var(--shake-dur-b) * 2) linear;
+}
+@keyframes t-input-shake {
+  0% { transform: translateX(0); animation-timing-function: var(--shake-ease); }
+  28.57% { transform: translateX(var(--shake-distance)); animation-timing-function: var(--shake-ease); }
+  57.14% { transform: translateX(calc(var(--shake-distance) * -1)); animation-timing-function: var(--shake-ease); }
+  78.57% { transform: translateX(var(--shake-overshoot)); animation-timing-function: var(--shake-ease); }
+  100% { transform: translateX(0); }
+}
+.t-error-msg {
+  animation: t-error-msg-in var(--revert-dur) var(--ease-out) both;
+}
+@keyframes t-error-msg-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- 14 Skeleton pulse and reveal (Skeleton, SkeletonReveal) ---------- */
+.t-skel-pulse {
+  animation: t-skel-pulse var(--pulse-dur) var(--ease-in-out) infinite;
+}
+@keyframes t-skel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: var(--pulse-min); }
+}
+.t-skel {
+  position: relative;
+  display: grid;
+}
+.t-skel[data-inline="true"] {
+  display: inline-grid;
+}
+.t-skel-skeleton,
+.t-skel-content {
+  grid-area: 1 / 1;
+}
+.t-skel-skeleton[hidden] {
+  display: none;
+}
+.t-skel-skeleton {
+  z-index: 1;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel-content {
+  z-index: 2;
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+  pointer-events: none;
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel.is-revealed > .t-skel-skeleton {
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+  pointer-events: none;
+}
+.t-skel.is-revealed > .t-skel-content {
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: auto;
+}
+.t-skel.is-resetting > .t-skel-skeleton,
+.t-skel.is-resetting > .t-skel-content {
+  transition: none !important;
+}
+
+/* ---------- 16 Tabs sliding (Tabs) ---------- */
+.t-tab {
+  transition: color var(--tabs-dur) var(--tabs-ease);
+}
+.t-tabs-pill {
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease);
+  will-change: transform, width;
+}
+.t-tab-panel {
+  animation: t-tab-panel-in var(--tabs-dur) var(--tabs-ease) both;
+}
+@keyframes t-tab-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--distance-base) * var(--tab-dir, 1)));
+    filter: blur(var(--blur-small));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* ---------- 17 Tooltip open / close (Tooltip) ---------- */
+.t-tt {
+  transform-origin: var(--radix-tooltip-content-transform-origin, 50% 100%);
+  will-change: opacity, scale;
+}
+.t-tt[data-state="delayed-open"],
+.t-tt[data-state="instant-open"] {
+  animation: t-tt-in var(--tt-in-dur) var(--tt-in-ease) both;
+}
+.t-tt[data-state="closed"] {
+  pointer-events: none;
+  animation: t-tt-out var(--tt-out-dur) var(--tt-out-ease) both;
+}
+@keyframes t-tt-in {
+  from {
+    opacity: 0;
+    scale: var(--tt-scale);
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes t-tt-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: var(--tt-scale);
+  }
+}
+
+/* ---------- 18 Texts reveal (EmptyState) ---------- */
+.t-stagger-line {
+  animation: t-stagger-in var(--stagger-dur) var(--stagger-ease) both;
+}
+.t-stagger-line--1 { animation-delay: 0ms; }
+.t-stagger-line--2 { animation-delay: var(--stagger-stagger); }
+.t-stagger-line--3 { animation-delay: calc(var(--stagger-stagger) * 2); }
+@keyframes t-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--stagger-distance));
+    filter: blur(var(--stagger-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* ---------- 22 Toast open / close (Toaster / Sonner, top-center) ---------- */
+[data-sonner-toast].t-toast:not([data-swiping="true"]) {
+  transition:
+    transform var(--toast-open) var(--toast-ease),
+    opacity var(--toast-open) var(--toast-ease),
+    filter var(--toast-open) var(--toast-ease),
+    scale var(--toast-open) var(--toast-ease),
+    height var(--toast-open) var(--toast-ease),
+    box-shadow var(--duration-fast) var(--toast-ease);
+}
+[data-sonner-toast].t-toast[data-y-position="top"]:not([data-mounted="true"]) {
+  --y: translateY(calc(var(--toast-distance) * -1));
+  scale: var(--toast-scale);
+  filter: blur(var(--toast-blur));
+  opacity: 0;
+}
+[data-sonner-toast].t-toast[data-mounted="true"] {
+  scale: 1;
+  filter: blur(0);
+  opacity: 1;
+}
+[data-sonner-toast].t-toast[data-removed="true"][data-swipe-out="false"] {
+  scale: var(--toast-scale);
+  filter: blur(var(--toast-blur));
+  opacity: 0;
+  transition:
+    transform var(--toast-close) var(--toast-ease),
+    opacity var(--toast-close) var(--toast-ease),
+    filter var(--toast-close) var(--toast-ease),
+    scale var(--toast-close) var(--toast-ease),
+    height var(--toast-close) var(--toast-ease);
+}
+[data-sonner-toast].t-toast[data-y-position="top"][data-removed="true"][data-front="true"][data-swipe-out="false"] {
+  --y: translateY(calc(var(--toast-distance) * -1));
+}
+
+/* ---------- 25 Checkbox check (Checkbox) ---------- */
+.t-check {
+  transition:
+    background-color var(--check-box) var(--check-ease),
+    box-shadow var(--check-box) var(--check-ease);
+}
+.t-check svg path {
+  stroke-dasharray: var(--check-len, 14);
+  stroke-dashoffset: var(--check-len, 14);
+  transition: stroke-dashoffset var(--check-uncheck) var(--check-ease);
+}
+.t-check[data-state="checked"] svg path,
+.t-check[aria-checked="true"] svg path,
+.t-check[data-state="indeterminate"] svg path,
+.t-check[aria-checked="mixed"] svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--check-draw) var(--check-ease) var(--check-delay);
+}
+
+/* ---------- 27 Toggle (Switch) ---------- */
+.t-toggle {
+  transition: background-color var(--toggle-track) var(--toggle-ease);
+}
+.t-toggle-thumb {
+  translate: 0 0;
+  will-change: translate;
+}
+.t-toggle[data-state="checked"] .t-toggle-thumb {
+  translate: var(--toggle-travel) 0;
+}
+.t-toggle.is-init[data-state="checked"] .t-toggle-thumb {
+  animation: t-toggle-on var(--toggle-dur) var(--toggle-ease) both;
+}
+.t-toggle.is-init[data-state="unchecked"] .t-toggle-thumb {
+  animation: t-toggle-off var(--toggle-dur) var(--toggle-ease) both;
+}
+@keyframes t-toggle-on {
+  0% { translate: 0 0; }
+  55% { translate: calc(var(--toggle-travel) + var(--toggle-ov1)) 0; }
+  80% { translate: calc(var(--toggle-travel) - var(--toggle-ov2)) 0; }
+  100% { translate: var(--toggle-travel) 0; }
+}
+@keyframes t-toggle-off {
+  0% { translate: var(--toggle-travel) 0; }
+  55% { translate: calc(0px - var(--toggle-ov1)) 0; }
+  80% { translate: var(--toggle-ov2) 0; }
+  100% { translate: 0 0; }
+}
+
+/* ---------- 34 Text swap soft (StatusChip) ---------- */
+.t-text-soft {
+  display: inline-grid;
+  justify-items: var(--text-soft-align, start);
+  transition: width var(--text-soft-resize-dur) var(--text-soft-resize-ease);
+}
+.t-text-soft[hidden] {
+  display: none;
+}
+.t-text-soft > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+  transition:
+    filter var(--text-soft-dur) var(--text-soft-ease),
+    opacity var(--text-soft-dur) var(--text-soft-ease);
+}
+.t-text-soft-new {
+  opacity: 0;
+  filter: blur(var(--text-soft-blur));
+}
+.t-text-soft.is-swapping .t-text-soft-old {
+  opacity: 0;
+  filter: blur(var(--text-soft-blur));
+}
+.t-text-soft.is-swapping .t-text-soft-new {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* ---------- 36 Number subtle change (Stat) ---------- */
+.t-subtle-number {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.t-subtle-number[hidden] {
+  display: none;
+}
+.t-subtle-slot {
+  position: relative;
+  display: inline-block;
+}
+.t-subtle-new {
+  display: inline-block;
+}
+.t-subtle-old {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.t-subtle-number.is-animating .t-subtle-new {
+  animation: t-subtle-in var(--subtle-dur) var(--subtle-ease) both;
+}
+.t-subtle-number.is-animating .t-subtle-old {
+  animation: t-subtle-out var(--subtle-dur) var(--subtle-ease) both;
+}
+@keyframes t-subtle-in {
+  from {
+    transform: translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1)));
+    opacity: 0;
+    filter: blur(var(--subtle-blur));
+  }
+}
+@keyframes t-subtle-out {
+  to {
+    transform: translateY(calc(var(--subtle-distance) * var(--subtle-dir, 1) * -1));
+    opacity: 0;
+    filter: blur(var(--subtle-blur));
+  }
+}
+
+/* ---------- Reduced motion guards ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .t-dropdown,
+  .t-modal,
+  .t-modal-scrim,
+  .t-input,
+  .t-error-msg,
+  .t-skel-pulse,
+  .t-tt,
+  .t-stagger-line,
+  .t-toggle-thumb,
+  .t-icon-swap .t-icon-enter,
+  .t-tab-panel,
+  .t-subtle-number .t-subtle-new {
+    animation: none !important;
+  }
+
+  .t-icon-swap .t-icon,
+  .t-tabs-pill,
+  .t-tab,
+  .t-text-swap,
+  .t-notice,
+  .t-notice-inner,
+  .t-skel-skeleton,
+  .t-skel-content,
+  [data-sonner-toast].t-toast,
+  .t-check,
+  .t-check svg path,
+  .t-toggle,
+  .t-text-soft,
+  .t-text-soft > span {
+    transition: none !important;
+  }
+
+  [data-sonner-toast].t-toast {
+    filter: none !important;
+    scale: 1 !important;
+  }
+
+  .t-subtle-number .t-subtle-old {
+    display: none;
+  }
+}

@@ -1,0 +1,65 @@
+# Tentacle: PRD
+
+Start with the [vision](../vision.md). UI work follows the [design system](../design-system/README.md). Each feature owns a folder:
+
+```
+docs/prd/<feature>/
+├── requirements.md   what and why: problem, user stories, acceptance criteria, non-goals, metrics
+└── spec.md           how: status, interface states, technical spec, open questions
+```
+
+## What gets built
+Nothing gets built until I have a real use for it today.
+
+- **Now:** register a product and see its overview, connect Buffer, and Growth: remix posts from formats using the product's assets and my voice, queue them, see what's going out. No autopilots/workflows yet.
+- **Later:** everything else. These folders are notes, not a backlog, and have no order or date.
+- **Moving something to Now:** I can name the last time I needed it and what I did instead. Even then, build only the requirements that case needs.
+
+## How it's organised
+By product, not by domain.
+
+- **App level:** Home, Products, Settings.
+- **Inside each product:** Growth, Development, Revenue. Each product turns on only the areas it uses, and each area's data belongs to that product.
+- **Inside Growth:** Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
+
+## Key feature
+- [Content generation](growth/content-generation/requirements.md): visual-first: format bank (20 starters + posts I love), remix, taste, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
+
+## How we work
+1. Discuss and design first. The design canvas and these docs are updated in the same pass as any decision.
+2. Before building, write a plan and get it approved.
+3. Build only when asked.
+
+## Features
+| Feature | When | Status | |
+|---|---|---|---|
+| [Products](products/requirements.md) | Now | NOT_READY: designed, build plan awaiting approval | [spec](products/spec.md) |
+| [Home](home/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (A1 Inbox-first), depends on approvals + workflows | [spec](home/spec.md) |
+| [Workflows (Autopilots)](growth/workflows/requirements.md) | Later | NOT_READY: builder design (B2 step list is recommended) and run log are unconfirmed | [spec](growth/workflows/spec.md) |
+| [Approvals](growth/workflows/approvals/requirements.md) | Later | READY_WITH_CONDITIONS: screens need design | [spec](growth/workflows/approvals/spec.md) |
+| [Quality checks (Evals)](growth/workflows/evals/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (E1), needs workflows first; cost measure is open | [spec](growth/workflows/evals/spec.md) |
+| [Growth](growth/requirements.md) | Now | NOT_READY: designed, build plan awaiting approval, Buffer API not tried with a real key | [spec](growth/spec.md) |
+| [Development](development/requirements.md) | Later | NOT_READY: no design yet | [spec](development/spec.md) |
+| [Revenue](revenue/requirements.md) | Later | NOT_READY: no design, payment providers not listed | [spec](revenue/spec.md) |
+| [Settings](settings/requirements.md) | Now | NOT_READY: Connections designed, build plan awaiting approval | [spec](settings/spec.md) |
+
+## Decided
+- Local first: launchd daemon + localhost web UI (2026-12-08)
+- Own workflow engine, not n8n (2026-12-08)
+- Workers are CLI agents on existing subscriptions (2026-12-08)
+- Home layout: Inbox-first (2026-12-08)
+- Navigation is grouped by product, then by area (2026-12-16; replaces the domain-first nav from 2026-12-08)
+- Quality checks layout: comparison table + promotion gate (2026-12-08)
+- Publishing goes through the Buffer API, behind a swappable publisher interface; posts carry images or video. UI adapts Buffer: queue with slots, calendar, one composer (2026-12-17)
+- Every overview page leads with charts: Home, product, Growth, Development, Revenue (2026-12-17)
+- Remix is pick 1 of 3, in rounds (direction, hook, look). Picks build each product's reusable context and taste. No swiping, no big grids (2026-12-17)
+- Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
+- Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
+- Navigation: an area's views are sub pages in the sidebar, never tabs. Growth = Create (Formats, Drafts, Taste, Assets) + Publish (Queue, Calendar, Sent) (2026-12-17)
+- Each product has Assets (the real media posts are made from) and a Voice (how it writes, as part of Taste) (2026-12-17)
+- What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
+- No Moments page. Things worth posting about (a sale, a release, a review) are assets, shown first in Assets and remixed from there (2026-12-17)
+
+Current plan: [v1 architecture and implementation](../plans/2026-12-17-v1-architecture.md) (draft, awaiting approval)
+
+Design canvas: https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp

@@ -1,0 +1,40 @@
+# Growth → Content generation: spec
+
+Status: **NOT_READY**: designed, [build plan](../../../plans/2026-12-17-v1-architecture.md) awaiting approval
+
+[Requirements](requirements.md) · [Starter formats](starter-formats.md) · [Research](../../../research/fastlane.md)
+
+## Screens
+| Screen | Design |
+|---|---|
+| The idea | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Generate) |
+| Format bank | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Formats) |
+| Add posts I love (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Accounts) |
+| Remix, round 1: direction | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make) |
+| Remix, round 2: hook | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make2) |
+| Remix, round 3: look | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make3) |
+| Edit a slideshow | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Edit) |
+| Taste | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Taste) |
+| Assets | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Assets) |
+| Taste: Voice | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Voice) |
+
+Photos in the mockups are placeholders, not the real photo source.
+
+## Objects
+- **Format**: name, type, layout with slots, why it works, source
+- **Product memory**, one per product: context (facts, each with its source), taste (preferences, each with its evidence: my words or pick counts) and voice (language, rules with their evidence, example posts I wrote)
+- **Asset**, many per product: file or saved text, name, kind (logo, character art, screenshot, photo, recording, quote), where it came from. A queued post keeps its own copy of the media
+- **Remix session**: format, rounds, the three variants shown in each, which was picked, any steering text
+- **Post candidate**: media + caption + channels; becomes a Draft or a queued Post
+
+## Technical notes
+Decisions are in the [build plan](../../../plans/2026-12-17-v1-architecture.md).
+
+- Rendering: templates exported to PNG locally. Hook + demo video is after v1.
+- Media: uploaded to Buffer when the post is queued, so we host nothing.
+- Channels: Threads first. Buffer's API schedules Threads posts, including a post with replies, as a `metadata.threads.thread` array with the post itself first (`attributed`: [Buffer docs](https://developers.buffer.com/examples/create-threaded-post.html), read 2026-12-17; not yet tried with a real account).
+- Still to confirm: what Buffer's API supports for TikTok photo posts and Instagram carousels before promising direct publishing.
+- Voice: whether my past Threads posts can be imported automatically is unverified. Pasting them always works.
+- Assets: files live in `~/Library/Application Support/Tentacle/`, outside the public repo.
+- Photo source in v1: my uploads only. A licensed library or image generation is later.
+- Reading a pasted TikTok / Reels / X link may not be possible without paid or unofficial access. Screenshots always work.

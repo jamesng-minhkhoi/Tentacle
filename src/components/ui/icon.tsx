@@ -1,0 +1,31 @@
+/*
+ * The same two sets reception.sh uses, both MIT:
+ * Radix Icons (15px grid) for interface icons, Phosphor where Radix has no equivalent.
+ */
+import {
+  ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckIcon, ChevronDownIcon, CircleIcon, ClockIcon,
+  CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HomeIcon,
+  MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
+} from "@radix-ui/react-icons";
+import {
+  CircleNotchIcon, CurrencyDollarIcon, SparkleIcon, TrayIcon, TrendUpIcon,
+} from "@phosphor-icons/react/dist/ssr";
+
+const icons = {
+  alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,
+  calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, circle: CircleIcon,
+  clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, home: HomeIcon, inbox: TrayIcon,
+  loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
+  play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,
+  sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,
+};
+
+export type IconName = keyof typeof icons;
+export const iconNames = Object.keys(icons) as IconName[];
+const sizes = { sm: 14, md: 16, lg: 20 };
+
+/** Decorative by default. Add a new icon to the map above; screens never import an icon package. */
+export function Icon({ name, size = "md" }: { name: IconName; size?: keyof typeof sizes }) {
+  const Glyph = icons[name];
+  return <Glyph aria-hidden width={sizes[size]} height={sizes[size]} />;
+}

@@ -1,0 +1,63 @@
+# Tentacle: vision
+
+> One place to run every product I own, from growth to revenue. It starts with writing and scheduling each product's posts.
+
+## Problem
+Running several products solo means code in one tool, growth in another and revenue in a third. Nothing says what needs attention today, and repeat work is done by hand. (`attributed`: founder's own description, 2026-12-16)
+
+## Who it's for
+A solo builder running multiple products. v1 has exactly one user: me. **Threads is my main social channel**: I use it heavily, so Growth is designed for it first.
+
+## What Tentacle is
+- **A central space organised by product.** I pick a product first, and everything about it is inside: its growth, development and revenue.
+- **Content generation** inside Growth, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep them in my taste. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
+- **A content scheduler** inside Growth: queue the post and Buffer publishes it.
+- **An overview per product** that shows what's going on with it.
+- **Later: workflows** (autopilots, like n8n) that automate the repeat work, using the AI CLI agents I already pay for.
+- **An inbox** that brings everything needing my decision to one place.
+
+## Structure
+```
+Tentacle
+├── Home                what needs me, across all products
+├── Product A
+│   ├── Overview        what's going on
+│   ├── Growth          posts now; SEO and workflows later
+│   ├── Development
+│   └── Revenue
+├── Product B
+│   └── ...
+└── Settings            shared by all products
+```
+A product only shows the areas I use for it.
+
+## Principles
+1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.
+2. **It asks before it acts.** Anything that leaves my machine (a post, reply, deploy, email) waits for approval unless I turned that off for that workflow.
+3. **Plain language, power underneath.** "Every Friday at 9:00", not cron. Technical controls live under Advanced.
+4. **Local first.** Runs on my Mac. Keys and numbers stay on it and never enter git. Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
+5. **Models are swappable.** I can move a workflow to a cheaper model, and Tentacle shows me whether quality held before I do.
+
+6. **Build only what I use.** A feature gets built when I have a real use for it today, not because it completes the picture.
+
+## Vocabulary
+| Technical | In the UI |
+|---|---|
+| Workflow / job | Autopilot |
+| Cron schedule | "Every Friday at 9:00" |
+| Runner + model | Saver / Balanced / Best |
+| Prompt | "How should it write?" |
+| Dry run | Try it (nothing is sent) |
+| Approval gate | Asks you first |
+| Daemon running | Assistant is on |
+
+## Not Tentacle (for now)
+- A SaaS for other people: no accounts, teams or billing
+- A hosted or cloud service
+- A replacement for GitHub, Stripe or analytics tools: it reads from and acts on them
+- A wrapper around n8n: the engine is our own
+
+## How I'll know it works
+- I open Tentacle first in the morning, and not five other tabs.
+- I schedule a week of posts for a real product from Tentacle, without opening Buffer.
+- I can say what each product earned this week in under a minute.

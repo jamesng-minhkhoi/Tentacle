@@ -1,0 +1,102 @@
+# Ontology
+
+The shared model behind the UI, the docs and (later) the code. One concept gets one name and one visual treatment.
+Workflow, Run, Step and QualityCheck are **Later**. Now: Product, Asset, Format, Remix, Product memory, Draft, Post, plus Channel (a Buffer-connected account assigned to one product).
+Only covers what is in the PRD today. Add an object when a feature that needs it moves to Now.
+
+## Objects
+
+```mermaid
+erDiagram
+    Product ||--o| Growth : has
+    Product ||--o| Development : has
+    Product ||--o| Revenue : has
+    Growth ||--o{ Draft : contains
+    Growth ||--o{ Asset : contains
+    Growth ||--o{ Format : contains
+    Growth ||--|| ProductMemory : has
+    Format ||--o{ Remix : "is used by"
+    Remix |o--o| Draft : produces
+    Growth ||--o{ Topic : contains
+    Growth ||--o{ Workflow : contains
+    Topic |o--o{ Draft : "inspires"
+    Draft ||--o| Post : "becomes, when scheduled"
+    Workflow ||--o{ Run : produces
+    Workflow ||--o{ QualityCheck : "is tested by"
+    Run ||--o{ Step : contains
+    Step ||--o| Approval : "may require"
+```
+
+| Object | Is | Belongs to | UI name |
+|---|---|---|---|
+| Product | Something I own and run. The top-level container | App | Product |
+| Growth | A product's SEO, social media and content area | Product | Growth |
+| Development | A product's code status area | Product | Development |
+| Revenue | A product's earnings and costs area | Product | Revenue |
+| Asset | Something real that posts are made from: logo, art, screenshot, photo, recording or a saved quote | Growth | Asset |
+| Format | A reusable shape for a post: layout, slots and why it works | Growth | Format |
+| Remix | One session of turning a format into a post by picking 1 of 3, in rounds | Growth | Remix |
+| Product memory | What Tentacle knows for writing this product's posts: context, taste and voice | Growth | Taste |
+| Topic | A search subject worth writing about | Growth | Topic |
+| Draft | Generated or written content, not yet scheduled: social post or SEO article | Growth | Draft |
+| Post | Approved content with a channel and a time | Growth | Post |
+| Workflow | A trigger plus ordered steps | Growth | Autopilot |
+| Run | One execution of a workflow | Workflow | Run |
+| Step | One action inside a run | Run | Step |
+| Approval | A pause until I decide on an outward action | Step | Needs you |
+| QualityCheck | A comparison of a candidate model against the live one | Workflow | Quality check |
+
+Home and Settings are views, not objects. Home is a query: every Approval and failed Run or Post, across products.
+
+## States
+Every state maps to one of five status tones. UI never picks a status color directly.
+
+| Object | State | Tone |
+|---|---|---|
+| Draft | draft | neutral |
+| Draft | generating | info |
+| Draft | generation failed | danger |
+| Post | awaiting approval | waiting |
+| Post | scheduled | info |
+| Post | published | success |
+| Post | failed | danger |
+| Post | cancelled | neutral |
+| Workflow | on | success |
+| Workflow | paused | neutral |
+| Run | running | info |
+| Run | waiting for you | waiting |
+| Run | succeeded | success |
+| Run | failed | danger |
+| Approval | pending | waiting |
+| Approval | approved | success |
+| Approval | rejected | neutral |
+| QualityCheck | running | info |
+| QualityCheck | passed | success |
+| QualityCheck | below the bar | danger |
+
+The tones mean:
+- **neutral**: nothing is happening
+- **info**: the system is working or will act later
+- **waiting**: it is my turn
+- **success**: finished as intended
+- **danger**: it went wrong and may need me
+
+## Actions
+| Verb | On | Outward-facing? | Needs approval |
+|---|---|---|---|
+| Generate, Regenerate | Draft | No | No |
+| Edit, Discard | Draft | No | No |
+| Schedule | Draft → Post | Yes, later | Yes |
+| Publish | Post | Yes | Yes |
+| Cancel | Post | No | No |
+| Try it | Workflow | No, nothing is sent | No |
+| Run now | Workflow | Depends on its steps | Per step |
+| Approve, Reject | Approval | Approve releases the action | n/a |
+| Retry | Run, Post | Same as the original | Never repeats what already went out |
+| Promote | QualityCheck | No | It is itself the decision |
+
+## Naming rules
+- Use the UI name in anything a person reads. "Autopilot", never "workflow job" or "cron".
+- Buttons are the verbs above. No synonyms: it is always "Approve", never "Confirm" or "Accept".
+- Time is plain language: "Every Friday at 9:00".
+- Model choice is Saver / Balanced / Best. Model IDs appear only under Advanced.
