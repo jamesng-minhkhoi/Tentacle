@@ -35,7 +35,8 @@ When a post is ready, I want to drop it into the next free slot or pick a time, 
 ### R3: See what's going out (Now)
 When I open Growth, I want the week's posts and its gaps, so I know what to write next.
 
-- [ ] Growth has sub pages in the sidebar, no tabs: Overview, then Create (Formats, Drafts, Taste, Assets) and Publish (Queue, Calendar, Sent)
+- [x] Growth is a folder in the sidebar tree, no tabs. Its name opens the overview; inside are Create (Formats, Drafts, Taste, Assets) and Publish (Queue, Calendar, Sent)
+- [x] A folder can be closed and stays closed after a restart. Closed, it shows the total of its counts and is highlighted when the current page is inside
 - [ ] Each sub page has its own URL; Drafts and Queue show a count in the sidebar
 - [ ] Queue shows posts by day, with empty slots that open the composer at that time
 - [ ] Calendar shows the same scheduled posts as a week
@@ -76,7 +77,7 @@ Targets are proposed (`unverified`) until confirmed.
 - Buffer is checked when a screen opens, at most once an hour, and on Refresh. No polling
 
 ## Growth overview (added 2026-12-17)
-First sub page under Growth. Question it answers: **what should I post more of, and when?**
+Opens from the Growth row itself. Question it answers: **what should I post more of, and when?**
 - [ ] Views, posts, views per post and followers gained, each with a trend
 - [ ] Views per day, and views by channel
 - [ ] Formats ranked by average views per post

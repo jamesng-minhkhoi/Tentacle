@@ -2,59 +2,29 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { IconButton, Link, ProductAvatar, Skeleton, Text } from "@/components/ui";
+import { navCurrent, navRow, NavTree, type NavNode } from "./nav-tree";
 
-/** `exact`: only current on its own address, not on pages below it. */
-export type NavPage = { label: string; href: string; count?: number; exact?: boolean; /** Another address that belongs to this row. */ also?: string };
-export type NavArea = { label: string; href: string; pages?: { label?: string; items: NavPage[] }[] };
-export type NavProduct = { name: string; href: string; iconSrc?: string; areas: NavArea[] };
+export type NavProduct = { name: string; href: string; iconSrc?: string; areas: NavNode[] };
 
-const row = "focus-ring flex shrink-0 items-center rounded-full px-3 transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:text-primary aria-[current=page]:bg-canvas aria-[current=page]:text-primary aria-[current=page]:shadow-[var(--shadow-hairline)]";
-
-function NavRow({ href, label, leading, indent, open }: { href: string; label: string; leading?: ReactNode; indent?: boolean; open?: boolean }) {
-  const active = usePathname() === href;
+function NavRow({ href, label, leading, open }: { href: string; label: string; leading?: ReactNode; open?: boolean }) {
+  const current = usePathname() === href;
   return (
-    <Link href={href} unstyled aria-current={active && !open ? "page" : undefined}
-      className={`${row} h-9 gap-2.5 type-body ${open ? "text-primary" : "text-secondary"} ${indent ? "ml-9.5" : ""}`}>
+    <Link href={href} unstyled aria-current={current ? "page" : undefined} className={`${navRow} h-9 gap-2.5 px-3 type-body ${current ? navCurrent : open ? "text-primary" : "text-secondary"}`}>
       {leading}<span className="truncate">{label}</span>
     </Link>
   );
 }
 
-function SubRow({ href, label, count, exact, also }: NavPage) {
-  const path = usePathname();
-  const active = path === href || path === also || (!exact && path.startsWith(`${href}/`));
-  return (
-    <Link href={href} unstyled aria-current={active ? "page" : undefined} className={`${row} ml-9.5 h-[33px] type-compact text-secondary`}>
-      {label}{count ? <span className="ml-auto type-caption text-secondary tabular-nums">{count}</span> : null}
-    </Link>
-  );
-}
-
-const isInside = (path: string, product: NavProduct) => path === product.href || path.startsWith(`${product.href}/`);
-
 function ProductNav({ product, first }: { product: NavProduct; first: boolean }) {
   const path = usePathname();
-  // Outside every product, the first one stays open so its areas are one click away.
-  const inside = isInside(path, product) || (first && !path.startsWith("/p/"));
+  const inside = path === product.href || path.startsWith(`${product.href}/`);
+  // Outside every product, the first one stays open so its pages are one click away.
+  const open = inside || (first && !path.startsWith("/p/"));
   return (
     <>
-      <NavRow href={product.href} label={product.name} open={(isInside(path, product) && path !== product.href) || (first && path === "/")} leading={<ProductAvatar name={product.name} src={product.iconSrc} size="sm" quiet />} />
-      {inside && product.areas.map((area) => {
-        const open = Boolean(area.pages) && path.startsWith(area.href);
-        return (
-          <div key={area.href} className="contents">
-            <NavRow href={area.href} label={area.label} indent open={open} />
-            {open && area.pages?.map((group, i) => (
-              <div key={group.label ?? i} className="contents">
-                {group.label && <div className="ml-9.5 px-3 pt-2 pb-0.5 type-caps text-label-muted">{group.label}</div>}
-                {group.items.map((item) => <SubRow key={item.href} {...item} />)}
-              </div>
-            ))}
-            {open && <div className="h-1.5 shrink-0" />}
-          </div>
-        );
-      })}
-      <div className="h-1.5 shrink-0" />
+      <NavRow href={product.href} label={product.name} open={open} leading={<ProductAvatar name={product.name} src={product.iconSrc} size="sm" quiet />} />
+      {open && <NavTree id={product.href} nodes={product.areas} />}
+      <div className="h-2.5 shrink-0" />
     </>
   );
 }

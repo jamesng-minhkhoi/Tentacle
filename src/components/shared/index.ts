@@ -1,5 +1,6 @@
 export { AssetCard, AssetGrid } from "./asset-card";
-export { AppShell, AppShellLoading, NavSkeleton, type NavArea, type NavPage, type NavProduct } from "./app-shell";
+export { AppShell, AppShellLoading, NavSkeleton, type NavProduct } from "./app-shell";
+export type { NavNode } from "./nav-tree";
 export { CaptionBox, ComposerField, ComposerFooter, MediaStrip, PostPreview } from "./composer-parts";
 export { BarList, ChartRows, Funnel, type Bar, type FunnelStep } from "./chart-bars";
 export { ChangeChart, type ChangeRow } from "./chart-change";

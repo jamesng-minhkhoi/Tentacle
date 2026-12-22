@@ -59,6 +59,7 @@ Rules for every feature that reads another service: [performance requirements](p
 - Remix is pick 1 of 3, in rounds (direction, hook, look). Picks build each product's reusable context and taste. No swiping, no big grids (2026-12-17)
 - Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
 - Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
+- The sidebar is a folder tree: lines and folder icons show what belongs where, everything is open until I close a folder, and Growth itself opens its overview, so there is no separate Overview row (2026-12-23)
 - Navigation: an area's views are sub pages in the sidebar, never tabs. Growth = Create (Formats, Drafts, Taste, Assets) + Publish (Queue, Calendar, Sent) (2026-12-17)
 - Each product has Assets (the real media posts are made from) and a Voice (how it writes, as part of Taste) (2026-12-17)
 - What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)

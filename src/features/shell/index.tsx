@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { AppShell, type NavArea, type NavProduct } from "@/components/shared";
+import { AppShell, type NavNode, type NavProduct } from "@/components/shared";
 import { mediaUrl } from "@/components/ui";
 import { NewProduct } from "@/features/products";
 import type { Area, Product } from "@/lib/types";
@@ -16,8 +16,7 @@ async function toNav(product: Product): Promise<NavProduct> {
   const [drafts, queued, icon] = await Promise.all([
     listDrafts(product.id), listPosts(product.id, ["scheduled", "sending"]), product.iconAssetId ? getAsset(product.iconAssetId) : null,
   ]);
-  const pages: NavArea["pages"] = [
-    { items: [{ label: "Overview", href: growth, exact: true }] },
+  const pages: NavNode[] = [
     { label: "Create", items: [
       { label: "Formats", href: `${growth}/formats`, also: `${growth}/remix` }, { label: "Drafts", href: `${growth}/drafts`, count: drafts.length },
       { label: "Taste", href: `${growth}/taste` }, { label: "Assets", href: `${growth}/assets` },
@@ -29,7 +28,7 @@ async function toNav(product: Product): Promise<NavProduct> {
   ];
   return {
     name: product.name, href: home, iconSrc: icon?.file ? mediaUrl(icon.file) : undefined,
-    areas: product.areas.map((area) => ({ label: areaLabels[area], href: `${home}/${area}`, pages: area === "growth" ? pages : undefined })),
+    areas: product.areas.map((area) => ({ label: areaLabels[area], href: `${home}/${area}`, items: area === "growth" ? pages : undefined })),
   };
 }
 

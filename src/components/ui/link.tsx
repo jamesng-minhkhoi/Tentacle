@@ -13,6 +13,8 @@ export type LinkProps = {
   className?: string;
   "aria-current"?: ComponentProps<"a">["aria-current"];
   "aria-label"?: string;
+  /** Runs before the page changes; `preventDefault` keeps the person here. */
+  onClick?: ComponentProps<"a">["onClick"];
 };
 
 /** Single Next.js link wrapper for inline links, Button hrefs, and navigation items. */
