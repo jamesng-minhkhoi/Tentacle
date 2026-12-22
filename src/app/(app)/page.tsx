@@ -1,11 +1,15 @@
-import { EmptyState } from "@/components/shared";
-import { Button, Container } from "@/components/ui";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { PageLoading } from "@/components/shared";
+import { Home } from "@/features/home";
 
-export default function HomePage() {
-  return (
-    <Container width="md">
-      <EmptyState title="tentacle" muted="nothing here yet" description="The components are ready. Screens come next."
-        action={<Button variant="primary" href="/design-system" trailingIcon="arrow-right">See the components</Button>} />
-    </Container>
-  );
+type Props = { searchParams: Promise<{ weeks?: string | string[] }> };
+
+async function Content({ searchParams }: Props) {
+  await connection();
+  return <Home weeks={(await searchParams).weeks} />;
+}
+
+export default function HomePage(props: Props) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

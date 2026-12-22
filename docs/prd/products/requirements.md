@@ -47,3 +47,11 @@ Question the page answers: **is posting turning into paying users?**
 - [ ] Signups per day, marking the days a post took off
 - [ ] The next posts going out
 - [ ] A chart is shown only once its data source exists. MRR and paying users wait for Revenue; signups and site visits wait for product analytics
+
+## v1 (2026-12-23)
+- New product is in the sidebar. I enter a folder inside my home folder; Tentacle reads `package.json`, `README.md` and `.git/config` and fills in name, site and repo for me to check. It runs nothing in the folder
+- One folder belongs to one product. Tokens in a repo address are dropped
+- New products show Growth, Development and Revenue. Turning areas off is Later
+- Rename and Remove are in the `⋯` menu on the overview, both with Undo. Renaming keeps the address. Removing leaves posts that are already in Buffer
+- Counts, "needs me" and recent activity (R3) wait; the overview shows the charts and what goes out next
+- Development and Revenue only say they are not connected yet

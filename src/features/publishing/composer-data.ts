@@ -1,0 +1,64 @@
+import "server-only";
+import type { PostMedia } from "@/lib/threads-limits";
+import type { Channel, MediaItem, PostState, Product } from "@/lib/types";
+import { getAsset } from "@/server/db/create";
+import { listDrafts, listGroup } from "@/server/db/posts";
+import { channelLabel, failureText, groupPosts } from "./groups";
+import { withSizes } from "./input";
+
+/** A time the user chose, or none yet. */
+export type ComposerWhen = { mode: "queue" } | { mode: "schedule"; dueAt: number | null } | { mode: "now" };
+export type ComposerChannel = Pick<Channel, "id" | "service" | "avatarUrl" | "disconnected"> & { label: string; name: string };
+export type ComposerData = {
+  mode: "new" | "draft" | "post"; /** Draft id, or group id for a post. */ id: string | null;
+  caption: string; media: PostMedia[]; channelIds: string[]; when: ComposerWhen; state: PostState | null; failure: string | null; retryIds: string[];
+};
+export type Params = Record<string, string | string[] | undefined>;
+
+export const toComposerChannel = (c: Channel, _: number, all: Channel[]): ComposerChannel =>
+  ({ id: c.id, service: c.service, avatarUrl: c.avatarUrl, disconnected: c.disconnected, label: channelLabel(c, all), name: c.displayName || c.name });
+
+function defaultChannels(channels: Channel[]) {
+  const usable = channels.filter((c) => !c.disconnected);
+  const threads = usable.filter((c) => c.service === "threads");
+  return (threads.length ? threads : usable.slice(0, 1)).map((c) => c.id);
+}
+
+async function fromPost(groupId: string, product: Product, channels: Channel[]): Promise<ComposerData | null> {
+  const posts = (await listGroup(groupId)).filter((p) => p.productId === product.id && ["scheduled", "sending", "failed"].includes(p.state));
+  const [group] = groupPosts(posts, channels);
+  if (!group) return null;
+  return {
+    mode: "post", id: group.id, caption: group.first.caption, media: await withSizes(group.first.media), channelIds: posts.map((p) => p.channelId),
+    when: { mode: "schedule", dueAt: group.at }, state: group.state, failure: group.state === "failed" ? failureText(group, channels) : null,
+    retryIds: posts.filter((p) => p.state === "failed").map((p) => p.id),
+  };
+}
+
+async function fromDraft(id: string, product: Product, channels: Channel[]): Promise<ComposerData | null> {
+  const draft = (await listDrafts(product.id)).find((d) => d.id === id);
+  if (!draft) return null;
+  const kept = draft.channelIds.filter((c) => channels.some((x) => x.id === c));
+  return { ...blank(kept.length ? kept : defaultChannels(channels)), mode: "draft", id, caption: draft.caption, media: await withSizes(draft.media) };
+}
+
+const blank = (channelIds: string[]): ComposerData =>
+  ({ mode: "new", id: null, caption: "", media: [], channelIds, when: { mode: "queue" }, state: null, failure: null, retryIds: [] });
+
+async function fromAsset(id: string, product: Product, channels: Channel[]): Promise<ComposerData | null> {
+  const asset = await getAsset(id);
+  if (!asset || asset.productId !== product.id) return null;
+  const media: MediaItem[] = asset.file && asset.mime ? [{ file: asset.file, mime: asset.mime, width: asset.width ?? 0, height: asset.height ?? 0 }] : [];
+  return { ...blank(defaultChannels(channels)), caption: media.length ? "" : asset.text ?? "", media: await withSizes(media) };
+}
+
+/** Reads ?compose=new, ?draft=, ?asset= or ?post= from the queue's address. Null when nothing should open. */
+export async function loadComposer(params: Params, product: Product, channels: Channel[]): Promise<ComposerData | null> {
+  const get = (name: string) => (typeof params[name] === "string" ? params[name] : null);
+  const [post, draft, asset, at] = [get("post"), get("draft"), get("asset"), Number(get("at"))];
+  if (post) return fromPost(post, product, channels);
+  if (draft) return fromDraft(draft, product, channels);
+  if (asset) return fromAsset(asset, product, channels);
+  if (get("compose") !== "new") return null;
+  return { ...blank(defaultChannels(channels)), when: at > Date.now() ? { mode: "schedule", dueAt: at } : { mode: "queue" } };
+}

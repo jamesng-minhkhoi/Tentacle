@@ -3,7 +3,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { IconButton, Link, ProductAvatar, Skeleton, Text } from "@/components/ui";
 
-export type NavPage = { label: string; href: string; count?: number };
+/** `exact`: only current on its own address, not on pages below it. */
+export type NavPage = { label: string; href: string; count?: number; exact?: boolean; /** Another address that belongs to this row. */ also?: string };
 export type NavArea = { label: string; href: string; pages?: { label?: string; items: NavPage[] }[] };
 export type NavProduct = { name: string; href: string; iconSrc?: string; areas: NavArea[] };
 
@@ -19,8 +20,9 @@ function NavRow({ href, label, leading, indent, open }: { href: string; label: s
   );
 }
 
-function SubRow({ href, label, count }: NavPage) {
-  const active = usePathname() === href;
+function SubRow({ href, label, count, exact, also }: NavPage) {
+  const path = usePathname();
+  const active = path === href || path === also || (!exact && path.startsWith(`${href}/`));
   return (
     <Link href={href} unstyled aria-current={active ? "page" : undefined} className={`${row} ml-9.5 h-[33px] type-compact text-secondary`}>
       {label}{count ? <span className="ml-auto type-caption text-secondary tabular-nums">{count}</span> : null}
@@ -28,12 +30,15 @@ function SubRow({ href, label, count }: NavPage) {
   );
 }
 
-function ProductNav({ product }: { product: NavProduct }) {
+const isInside = (path: string, product: NavProduct) => path === product.href || path.startsWith(`${product.href}/`);
+
+function ProductNav({ product, first }: { product: NavProduct; first: boolean }) {
   const path = usePathname();
-  const inside = path === product.href || path.startsWith(`${product.href}/`);
+  // Outside every product, the first one stays open so its areas are one click away.
+  const inside = isInside(path, product) || (first && !path.startsWith("/p/"));
   return (
     <>
-      <NavRow href={product.href} label={product.name} open={inside && path !== product.href} leading={<ProductAvatar name={product.name} src={product.iconSrc} size="sm" />} />
+      <NavRow href={product.href} label={product.name} open={(isInside(path, product) && path !== product.href) || (first && path === "/")} leading={<ProductAvatar name={product.name} src={product.iconSrc} size="sm" quiet />} />
       {inside && product.areas.map((area) => {
         const open = Boolean(area.pages) && path.startsWith(area.href);
         return (
@@ -56,6 +61,16 @@ function ProductNav({ product }: { product: NavProduct }) {
 
 export function NavSkeleton() {
   return <div aria-hidden className="flex flex-col gap-4 px-3 pt-3"><Skeleton width="md" /><Skeleton width="md" /><Skeleton width="sm" /></div>;
+}
+
+/** The same frame before the address is known: no links yet, so nothing is wrongly marked as current. */
+export function AppShellLoading() {
+  return (
+    <div className="flex min-h-dvh flex-col lg:flex-row">
+      <div className="w-full shrink-0 bg-surface px-6 py-4 lg:w-58"><div className="pb-3 type-brand">tentacle</div><NavSkeleton /></div>
+      <main className="min-w-0 flex-1" />
+    </div>
+  );
 }
 
 /** Product-first navigation. Below 1024px it folds into a bar with a menu button. */
@@ -82,7 +97,7 @@ export function AppShell({ products, newProduct, children, loading, emptyLabel =
         <div className="hidden px-3 pb-3 type-brand lg:block">tentacle</div>
         <NavRow href="/" label="Home" />
         <div className="h-1.5 shrink-0" />
-        {loading ? <NavSkeleton /> : products.map((p) => <ProductNav key={p.href} product={p} />)}
+        {loading ? <NavSkeleton /> : products.map((p, i) => <ProductNav key={p.href} product={p} first={i === 0} />)}
         {!loading && products.length === 0 && <div className="px-3 py-2"><Text variant="small" tone="secondary">{emptyLabel}</Text></div>}
         {newProduct}
         <div className="grow" />

@@ -4,7 +4,8 @@
  */
 import {
   ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckIcon, ChevronDownIcon, CircleIcon, ClockIcon,
-  CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HamburgerMenuIcon, HomeIcon,
+  ChatBubbleIcon, CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HamburgerMenuIcon, HomeIcon,
+  HeartIcon, LoopIcon, PaperPlaneIcon,
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
@@ -18,6 +19,7 @@ const icons = {
   loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
   play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,
   sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,
+  heart: HeartIcon, comment: ChatBubbleIcon, repost: LoopIcon, send: PaperPlaneIcon,
 };
 
 export type IconName = keyof typeof icons;

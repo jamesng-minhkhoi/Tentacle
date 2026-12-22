@@ -32,3 +32,7 @@ Targets are proposed (`unverified`) until confirmed.
 | Metric | Target | Instrument | Owner |
 |---|---|---|---|
 | Runs failing from missing setup | 0 after week 2 | run log | Founder |
+
+## v1 (2026-12-23)
+- Connections has a Buffer card, channel assignment and a Writing card that explains Claude Code. There is no live check of Claude Code yet
+- Disconnecting asks first, because the key cannot be brought back with Undo

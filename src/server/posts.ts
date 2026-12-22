@@ -1,5 +1,6 @@
 import "server-only";
 import { channelSlots, freeSlots } from "@/lib/slots";
+import { retitle } from "@/lib/post-title";
 import type { Channel, Draft, MediaItem, Post } from "@/lib/types";
 import { UserError } from "./action";
 import { noteBuffer } from "./connections";
@@ -141,7 +142,7 @@ export async function updateScheduled(groupId: string, change: { caption?: strin
       for (const post of posts) {
         const organizationId = channels.find((c) => c.id === post.channelId)?.organizationId ?? "";
         const remote = await publisher.edit(post.bufferPostId ?? "", { text: change.caption, dueAt: change.dueAt, assetIds: uploads?.get(organizationId) });
-        await patchPost(post.id, { ...fromRemote(remote), caption: change.caption ?? post.caption, media: change.media ?? post.media });
+        await patchPost(post.id, { ...fromRemote(remote), caption: change.caption ?? post.caption, title: retitle(post, change.caption ?? post.caption), media: change.media ?? post.media });
       }
     });
     return liveGroup(groupId);

@@ -2,10 +2,14 @@ import type { MediaItem } from "@/lib/types";
 import { cn } from "./cn";
 
 const sizes = {
-  toast: { box: "h-16 w-9 rounded-sm", text: "text-[6px]" },
-  row: { box: "h-[103px] w-[58px] rounded-thumb", text: "text-[7.4px]" },
-  media: { box: "h-[103px] w-[58px] rounded-[10px]", text: "text-[7.4px]" },
-  fill: { box: "h-full w-full rounded-[inherit]", text: "text-[13px]" },
+  mini: { box: "h-[39px] w-[22px] rounded-[6px]", text: "p-[3px] text-[3px]" },
+  next: { box: "h-[82px] w-[46px] rounded-[10px]", text: "px-1 py-1.5 text-[7.4px]" },
+  toast: { box: "h-16 w-9 rounded-sm", text: "p-1 text-[6px]" },
+  row: { box: "h-[103px] w-[58px] rounded-thumb", text: "px-1.5 py-2 text-[7.4px]" },
+  media: { box: "h-[103px] w-[58px] rounded-[10px]", text: "px-1.5 py-2 text-[7.4px]" },
+  day: { box: "h-full w-full rounded-[inherit]", text: "px-2 pt-9 text-[8.5px]" },
+  tile: { box: "h-full w-full rounded-[inherit]", text: "px-4 py-6 text-[15.7px]" },
+  fill: { box: "h-full w-full rounded-[inherit]", text: "px-5 py-7 text-[13px]" },
 };
 
 export const mediaUrl = (file: string) => (file.startsWith("/") ? file : `/media/${file}`);
@@ -18,6 +22,6 @@ export function PostThumb({ media, text, size = "row", alt = "" }: { media?: Med
   // eslint-disable-next-line @next/next/no-img-element
   if (media) return <img src={mediaUrl(media.file)} alt={alt} className={cn(box, "object-cover")} />;
   return (
-    <span aria-hidden className={cn(box, "bg-canvas px-[9%] py-[13%] font-medium leading-[1.25] text-ink shadow-[inset_0_0_0_1px_var(--border-default)]", sizes[size].text)}>{text}</span>
+    <span aria-hidden className={cn(box, "bg-canvas font-medium leading-[1.25] text-ink shadow-[inset_0_0_0_1px_var(--border-default)]", sizes[size].text)}>{text}</span>
   );
 }

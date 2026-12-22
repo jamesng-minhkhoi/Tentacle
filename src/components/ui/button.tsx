@@ -12,6 +12,7 @@ const buttonVariants = cva(
       variant: {
         primary: "bg-accent text-on-accent shadow-[var(--button-primary-shadow)] hover:opacity-90",
         secondary: "bg-canvas text-primary shadow-[var(--button-secondary-shadow)] hover:bg-surface",
+        soft: "bg-surface text-primary hover:bg-muted",
         quiet: "text-secondary hover:text-primary hover:bg-surface",
         danger: "bg-danger-bg text-danger hover:opacity-80",
       },
@@ -27,7 +28,7 @@ const buttonVariants = cva(
   },
 );
 
-type Native = Pick<ComponentProps<"button">, "type" | "disabled" | "onClick" | "name" | "value" | "form" | "ref" | "aria-expanded" | "aria-pressed" | "aria-describedby">;
+type Native = Pick<ComponentProps<"button">, "type" | "disabled" | "onClick" | "name" | "value" | "form" | "ref" | "aria-label" | "aria-expanded" | "aria-pressed" | "aria-describedby">;
 
 export type ButtonProps = Native & {
   children: ReactNode;
@@ -87,7 +88,7 @@ export function IconButton({
 }: Native & {
   icon: IconName;
   label: string;
-  variant?: "primary" | "secondary" | "quiet" | "danger";
+  variant?: "primary" | "secondary" | "soft" | "quiet" | "danger";
   size?: "md" | "lg";
   loading?: boolean;
 }) {

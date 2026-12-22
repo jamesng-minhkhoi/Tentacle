@@ -18,26 +18,26 @@ I can build products but I'm not good at marketing. I recognise a good post when
 ### R0: A format bank I can browse by looking
 When I want to post, I want to scroll a wall of formats that work, so I can point at one and say "that".
 
-- [ ] Formats show as visual previews, filterable by type: slideshow, hook + demo, meme, before / after, wall of text
-- [ ] The bank ships with the [20 starter formats](starter-formats.md)
-- [ ] Each format is editable and deletable
+- [ ] Formats show as visual previews. v1 has five Threads types: question, confession, build in public, screenshot, opinion. They show under All; the ones I added show under Saved. Slideshows, Video and Memes keep their tab and say "Not in this version"
+- [ ] The bank ships with one example of each type. The [20 visual starter formats](starter-formats.md) come later
+- [ ] Each format can be removed, with Undo. A removed starter stays removed. Editing comes later
 
 ### R1: Add posts I love
 When I see a post I wish I'd made, I want to drop it in, so its format joins my bank.
 
-- [ ] I can add screenshots, a screen recording or a link
-- [ ] Tentacle proposes the formats it found, shown visually; only the ones I pick are added
+- [ ] I paste the words of one post, and can add its link and one picture. The link is kept as a note and never opened. Recordings come later
+- [ ] Claude names the format and says in one line why it works, then it is added, with Undo. If Claude can't answer, I pick the type and it is saved anyway
 
 ### R2: Remix it for my product, 1 of 3 at a time
 When I pick a format, I want to choose between three variants and narrow down in rounds, so I never create from scratch and every choice teaches Tentacle about me. The word is **Remix** everywhere (as in Fastlane), never "remake". Swiping and multi-select grids were both replaced by this (2026-12-17).
 
 - [ ] Round 1, direction: three clearly different angles on the format
 - [ ] Round 2, hook: three hooks inside the direction I picked
-- [ ] Round 3, look: three visual treatments of the post I've narrowed to
+- [ ] Round 3, look: three treatments of the post I've narrowed to. v1 looks: words only, words with a picture from Assets, words with a quote card (light or dark)
 - [ ] Each variant is a finished preview with a short name and why it's different
 - [ ] In any round I can say what I'm going for in my own words and get three new ones; I can go back by clicking a completed step
 - [ ] Clicking a variant picks it: rounds 1 and 2 advance immediately, round 3 selects it and shows one action, Add to queue. Nothing is queued without that; leaving keeps it as a draft
-- [ ] Media comes from the product's Assets first (R6), then a photo library
+- [ ] Media comes from the product's Assets (R6). With no pictures there, Remix offers quote cards. A photo library comes later
 - [ ] A post never reuses the media or sentences of the post it was learned from
 
 ### R3: Every pick improves the product's memory
@@ -68,17 +68,18 @@ When I make a post, I want it built from my product's own icon, screenshots, art
 - [ ] Remix looks for a fitting asset before using a photo library, and I can swap the asset on any variant or draft
 - [ ] Removing an asset does not change posts already queued or sent
 - [ ] With no assets yet, the page says what to add first and Remix still works
-- [ ] Clicking an asset starts a Remix built around it
+- [ ] Clicking an asset opens a new post with that asset in it (v1)
 - [ ] There is no separate Moments page: a sale, a release or a saved review is an asset. Recent ones show first under "Just happened", marked New, with where they came from
-- [ ] Until Revenue and Development are connected (both Later), "Just happened" holds only what I add myself; automatic ones come with those areas
+- [ ] In v1, "Just happened" also reads the product's own folder when I open Assets: new features, fixes and releases from the last 14 days of git history, up to 8. It is read-only, local, and one I removed never comes back. Sales come with Revenue (Later)
+- [ ] Logos and icons found in the folder are offered under Add files. They are copied only when I add them
 
 ### R7: Posts sound like me (Now, approved 2026-12-17)
 When Tentacle writes for me, I want it in my language and my way of talking, so I don't rewrite every line.
 
-- [ ] Voice is the third part of a product's Taste page, next to context and taste
-- [ ] I set the language per product: Vietnamese, English, or both mixed
+- [ ] Voice is the third part of a product's Taste, opened from the `⋯` menu on the Taste page
+- [ ] I set the language per product: Vietnamese, English, or both mixed. v1 is English only
 - [ ] I can paste posts I wrote myself as examples of how I sound
-- [ ] Tentacle proposes voice rules (casing, pronouns, sentence length, recurring jokes), each showing its evidence: my posts or my edits. I can fix or remove any of them, with Undo
+- [ ] After 5 examples, Learn my voice proposes up to 6 voice rules (casing, pronouns, sentence length, recurring jokes), each showing its evidence: my posts or my edits. I can fix or remove any of them, with Undo
 - [ ] When I rewrite a generated line, the change counts as evidence for Voice
 - [ ] Every hook, caption and steer-and-regenerate for that product uses its Voice
 - [ ] With no examples yet, drafts use the chosen language and no invented style rules

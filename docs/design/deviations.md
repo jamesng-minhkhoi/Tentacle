@@ -8,4 +8,12 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) wins, except for
 | All | Below 1024px the sidebar folds into a top bar with a menu button | Half-screen windows; not drawn on the canvas |
 | New post | Character count and a preview per channel | Owner's decision, 2026-12-23 |
 | Overview, Growth | Charts with no data keep their place and say "Not connected" | Owner's decision, 2026-12-23: never show an invented zero |
+| Overview | A `⋯` menu next to the period, with Rename and Remove | Not drawn on the canvas |
+| Growth | "Best posts" below the charts, only once there are views. Posts compare with last week instead of a goal | Asked for in v1; there is no posting goal |
+| Connections | A `⋯` menu for refreshing channels and disconnecting. Disconnect asks first, because the key can't be brought back with Undo | Not drawn on the canvas |
+| Home | A product's trend line shows posts per week until revenue is connected | No revenue source in v1 |
+| Taste | Voice opens from the `⋯` menu, English only, with "Learn my voice". Picks and passes are text cards | English posts only; formats are text |
+| Assets | Add files opens a small menu, which also holds the product's own images | Not drawn on the canvas |
+| Sent | One extra line with views and likes | Asked for in v1 |
+| Formats | Previews are white text cards. "Add posts you love" takes one post at a time | Threads formats are text |
 | Formats, Remix | Five text formats for Threads. No slideshow or video | Owner's decision, 2026-12-23 |

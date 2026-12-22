@@ -1,0 +1,64 @@
+"use client";
+import {
+  BarList, ChannelRow, ChannelSection, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ConnectionCard, ConnectionList, Dashboard, DashboardRow, FormStack, Funnel, HeatGrid, KeyForm, LineChart, PostRow,
+  ProductRow, ProductRows, Section, SidebarButton, StatusChip, TrendStat,
+} from "@/components/shared";
+import { Button, Field, Input, Stack, toast } from "@/components/ui";
+
+const views = [2100, 2400, 2200, 3000, 2800, 3500, 9200, 7100, 5000, 4200, 4600, 3900, 4400, 7600].map((value, i) => ({ label: `Dec ${i + 4}`, value }));
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const heat = [1, 2, 3].map((row) => days.map((_, i) => ((row + i) % 4 === 0 ? { value: null, text: "no posts" } : { value: row * (i + 1), text: `${row * (i + 1)} views` })));
+
+export function OverviewTab() {
+  return (
+    <Stack gap={12}>
+      <Section title="Overview charts" description="Unknown is a dash, never zero. Point at a chart, or focus it and use the arrow keys.">
+        <Dashboard>
+          <DashboardRow split="stats">
+            <TrendStat label="Views, 7 days" value="41.3K" note="+38% vs last week" tone="up" points={[1, 1, 2, 4, 3, 5, 7, 10]} />
+            <TrendStat label="Posts, 7 days" value="9" note="3 fewer than last week" tone="down" points={[1, 4, 6, 9, 7]} />
+            <TrendStat label="Views per post" value={null} note="No numbers from Buffer yet" />
+            <TrendStat label="MRR" value={null} note="Not connected" />
+          </DashboardRow>
+          <DashboardRow split="wider">
+            <ChartPanel title="Views per day" note="LineChart"><LineChart unit="Views per day" points={views} /></ChartPanel>
+            <ChartPanel title="Views by channel" note="BarList"><BarList bars={[{ label: "Threads", value: 214, text: "21.4K" }, { label: "X", value: 26, text: "2.6K", hint: "only 2 posts" }, { label: "TikTok", value: null, text: "No views reported" }]} /></ChartPanel>
+          </DashboardRow>
+          <DashboardRow split="even">
+            <ChartPanel title="Best time to post" note="HeatGrid"><HeatGrid columns={days} rows={["9am", "12pm", "7pm"]} cells={heat} summary="Average views by day and hour" less="fewer views" more="more" /></ChartPanel>
+            <ChartPanel title="From a post to a paying user" note="Funnel"><Funnel steps={[{ label: "Views", value: "41.3K" }, { label: "Signups", value: null, note: "Not connected" }]} /></ChartPanel>
+          </DashboardRow>
+          <DashboardRow split="even">
+            <ChartPanel title="Signups per day" note="LineChart, empty"><LineChart unit="Signups" lines={2} points={views} empty="Not connected" /></ChartPanel>
+            <ChartPanel title="Going out next" note="PostRow, ChartEmpty">
+              <ChartRows><PostRow text="I run 4 products alone" title="I run 4 products alone" meta="Today 18:30" /></ChartRows>
+              <ChartEmpty>Nothing in the queue</ChartEmpty>
+            </ChartPanel>
+          </DashboardRow>
+          <ChartPanel title="Products">
+            <ProductRows><ProductRow href="/design-system" name="Side project" revenue="MRR not connected" activity="5 posts this week" points={[1, 1, 2, 2, 3]} color="orange" /></ProductRows>
+          </ChartPanel>
+        </Dashboard>
+      </Section>
+      <Section title="Connections">
+        <ConnectionList>
+          <ConnectionCard title="Buffer" description="Publishes your posts, also when this Mac is off" status={<StatusChip object="connection" state="connected" />}>
+            <KeyForm label="API key" stored saving={false} error={null} onSave={async () => true} />
+          </ConnectionCard>
+          <ConnectionCard title="Buffer" description="Rejected key" status={<StatusChip object="connection" state="key rejected" />}>
+            <KeyForm label="API key" stored={false} saving={false} error="Buffer didn't accept this key." onSave={async () => false} />
+          </ConnectionCard>
+          <ChannelSection title="Which channel belongs to which product" description="New accounts you add in Buffer show up here">
+            <ChannelRow service="threads" name="@tentacle" meta="Threads" action={<ChoiceMenu value="a" options={[{ value: "a", label: "Tentacle" }, { value: "none", label: "No product" }]} onChange={() => toast.show("Changed")} />} />
+          </ChannelSection>
+        </ConnectionList>
+      </Section>
+      <Section title="Sidebar action and form">
+        <Stack gap={4} align="start">
+          <SidebarButton icon="plus" onClick={() => toast.show("New product")}>New product</SidebarButton>
+          <FormStack onSubmit={() => toast.show("Saved")} actions={<Button type="submit" variant="primary">Rename</Button>}><Field label="Name"><Input defaultValue="Tentacle" /></Field></FormStack>
+        </Stack>
+      </Section>
+    </Stack>
+  );
+}

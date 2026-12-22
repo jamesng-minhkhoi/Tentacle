@@ -45,7 +45,7 @@ export async function saveMedia(bytes: Buffer): Promise<MediaItem> {
   const ext = bytes.length > 32 ? sniff(bytes) : null;
   if (!ext) throw new UserError("That file type isn't supported. Use PNG, JPG, WebP, MP4 or MOV.");
   const file = `${newId()}.${ext}`;
-  await writeFile(join(mediaDir(), file), bytes, { mode: 0o600 });
+  await writeFile(/*turbopackIgnore: true*/ join(mediaDir(), file), bytes, { mode: 0o600 });
   return { file, mime: types[ext], ...sizeOf(ext, bytes) };
 }
 

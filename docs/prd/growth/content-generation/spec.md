@@ -1,6 +1,6 @@
 # Growth → Content generation: spec
 
-Status: **NOT_READY**: designed, [build plan](../../../plans/2026-12-17-v1-architecture.md) awaiting approval
+Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried with a real Buffer account yet
 
 [Requirements](requirements.md) · [Starter formats](starter-formats.md) · [Research](../../../research/fastlane.md)
 
@@ -30,6 +30,8 @@ Photos in the mockups are placeholders, not the real photo source.
 ## Technical notes
 Decisions are in the [build plan](../../../plans/2026-12-17-v1-architecture.md).
 
+- Remix answers: exactly 3 options, at most 500 bytes and 5 links each, no sentence copied from the example. A bad answer is retried once, then shown as an error with every pick kept.
+- Quote cards: 1080 × 1350 PNG, Inter Tight bundled in the app, so drawing one never goes online. Emoji are left off the card.
 - Rendering: templates exported to PNG locally. Hook + demo video is after v1.
 - Media: uploaded to Buffer when the post is queued, so we host nothing.
 - Channels: Threads first. Buffer's API schedules Threads posts, including a post with replies, as a `metadata.threads.thread` array with the post itself first (`attributed`: [Buffer docs](https://developers.buffer.com/examples/create-threaded-post.html), read 2026-12-17; not yet tried with a real account).

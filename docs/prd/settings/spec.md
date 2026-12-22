@@ -1,6 +1,6 @@
 # Settings: spec
 
-Status: **NOT_READY: Connections designed, [build plan](../../plans/2026-12-17-v1-architecture.md) awaiting approval**
+Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried with a real Buffer account yet
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md)
 

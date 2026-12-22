@@ -41,7 +41,16 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-label: var(--chart-label);
+  --color-chart-alt: var(--chart-alt);
+  --color-chart-empty: var(--chart-empty);
   --color-chart-grid: var(--chart-grid);
+  --color-brand-linkedin: var(--brand-linkedin);
+  --color-dashed-button: var(--border-dashed-button);
+  --color-tile-warm: var(--tile-warm-bg);
+  --color-tile-warm-text: var(--tile-warm-fg);
+  --color-tile-blue: var(--tile-blue-bg);
+  --color-tile-green: var(--tile-green-bg);
+  --color-tag-new: var(--tag-new-fg);
   --radius-thumb: 12px;
   --radius-tile: 16px;
   --radius-card: 18px;

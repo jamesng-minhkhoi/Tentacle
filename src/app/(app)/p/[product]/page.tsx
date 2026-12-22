@@ -1,0 +1,14 @@
+import { Suspense } from "react";
+import { PageLoading } from "@/components/shared";
+import { ProductOverview, productPage } from "@/features/products";
+
+type Props = { params: Promise<{ product: string }>; searchParams: Promise<{ days?: string | string[] }> };
+
+async function Content({ params, searchParams }: Props) {
+  const product = await productPage(params);
+  return <ProductOverview product={product} days={(await searchParams).days} />;
+}
+
+export default function ProductOverviewPage(props: Props) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
+}

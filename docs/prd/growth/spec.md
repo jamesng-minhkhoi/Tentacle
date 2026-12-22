@@ -1,6 +1,6 @@
 # Growth: spec
 
-Status: **NOT_READY**: designed, [build plan](../../plans/2026-12-17-v1-architecture.md) awaiting approval, Buffer API not tried with a real key
+Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried with a real Buffer account yet
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md) · [Design](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp)
 

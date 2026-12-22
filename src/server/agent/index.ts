@@ -28,7 +28,7 @@ function runClaude(prompt: string, schema: object): Promise<string> {
   const args = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json",
     "--model", process.env.TENTACLE_MODEL ?? "sonnet", "--json-schema", JSON.stringify(schema)];
   return new Promise((resolve, reject) => {
-    const child = spawn(process.env.TENTACLE_CLAUDE_BIN ?? "claude", args, { cwd: tmpdir(), env: subscriptionEnv(), timeout: timeoutMs, stdio: ["pipe", "pipe", "pipe"] });
+    const child = spawn(/*turbopackIgnore: true*/ process.env.TENTACLE_CLAUDE_BIN ?? "claude", args, { cwd: tmpdir(), env: subscriptionEnv(), timeout: timeoutMs, stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
     let err = "";
     child.stdout.on("data", (c: Buffer) => { out += c.toString(); });

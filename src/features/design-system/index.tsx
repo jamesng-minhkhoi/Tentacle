@@ -3,6 +3,10 @@ import { useState } from "react";
 import { ConfirmDialog, EmptyState, ErrorState, List, ListRow, LoadingState, PageHeader, Section, StaleNotice, Stat, StatusChip } from "@/components/shared";
 import { Button, Checkbox, Container, Dialog, Field, Grid, Heading, Icon, IconButton, iconNames, Inline, Input, Link, Menu, Panel, ProductAvatar, Select, Separator, Spinner, Stack, Switch, Tabs, Text, Textarea, Tooltip, toast } from "@/components/ui";
 import { states, type StateOf, type StatefulObject } from "@/lib/ontology";
+import { MemoryTab } from "./memory-tab";
+import { OverviewTab } from "./overview-tab";
+import { PublishingTab } from "./publishing-tab";
+import { RemixTab } from "./remix-tab";
 import { StatesTab } from "./states-tab";
 
 const objects = Object.keys(states) as StatefulObject[];
@@ -194,6 +198,10 @@ export function DesignSystemGallery() {
           { value: "shared", label: "Shared", content: <Shared /> },
           { value: "motion", label: "Motion", content: <Motion /> },
           { value: "states", label: "States", content: <StatesTab /> },
+          { value: "overview", label: "Charts", content: <OverviewTab /> },
+          { value: "publishing", label: "Publishing", content: <PublishingTab /> },
+          { value: "memory", label: "Assets and taste", content: <MemoryTab /> },
+          { value: "remix", label: "Remix", content: <RemixTab /> },
         ]} />
       </Stack>
     </Container>

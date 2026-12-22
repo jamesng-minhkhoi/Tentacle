@@ -61,6 +61,15 @@ Targets are proposed (`unverified`) until confirmed.
 |---|---|---|---|
 | Weeks with at least one published item per active product | TBD after a baseline | local DB | Founder |
 
+## Publishing in v1 (added 2026-12-23)
+- Closing a post saves it in Drafts, with Undo. There is no Save draft button, except when the product has no channel yet
+- One preview is shown at a time. The character count of each channel, next to Caption, switches it
+- Threads: 500 counted as UTF-8 bytes, 5 links counting repeats, JPG and PNG only, up to 8 MB. X 280, LinkedIn 3000, Instagram and TikTok 2200 characters
+- Post now waits 10 seconds with Undo. If the window closes first, nothing is sent and the post stays in Drafts
+- Queue shows free times for the next 7 days. A time with a post on any channel is taken
+- Failed posts come first in Queue, with the reason and Retry. Posts made in Buffer itself are retried and removed there
+- Buffer is checked when a screen opens, at most every 15 minutes, and on Refresh. No polling
+
 ## Growth overview (added 2026-12-17)
 First sub page under Growth. Question it answers: **what should I post more of, and when?**
 - [ ] Views, posts, views per post and followers gained, each with a trend
@@ -68,3 +77,11 @@ First sub page under Growth. Question it answers: **what should I post more of, 
 - [ ] Formats ranked by average views per post
 - [ ] Best time to post: average views by day and hour
 - [ ] Only metrics Buffer returns for the channel are shown. Buffer's docs do not list views for Threads or any follower count (read 2026-12-17), so those may be replaced by reactions and replies
+
+## v1 (2026-12-23)
+Growth overview:
+- Followers gained has no source, so it says "Not connected". Views Buffer has not reported show as a dash, never zero
+- A format or a time is only called good with at least 5 posts behind it
+- The first views known for a post count on the day it went out; later ones on the day Buffer reported them
+- Best times use each channel's own timezone
+- Best posts sits below the charts

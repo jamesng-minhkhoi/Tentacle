@@ -57,10 +57,18 @@ Every state maps to one of five status tones. UI never picks a status color dire
 | Draft | generating | info |
 | Draft | generation failed | danger |
 | Post | awaiting approval | waiting |
+| Post | sending | info |
 | Post | scheduled | info |
 | Post | published | success |
 | Post | failed | danger |
 | Post | cancelled | neutral |
+| Connection | not connected | neutral |
+| Connection | checking | info |
+| Connection | connected | success |
+| Connection | key rejected | danger |
+| Connection | offline | danger |
+| Channel | connected | success |
+| Channel | disconnected | danger |
 | Workflow | on | success |
 | Workflow | paused | neutral |
 | Run | running | info |

@@ -53,12 +53,25 @@
   --border-dashed-strong: #c9c9ce;
   --accent-soft-bg: #fff1ee;
   --accent-soft-fg: #a3260f;
+  --bg-step: #f1f1f2;           /* a step not reached yet */
+  --border-step: #e1e1e4;       /* line between steps */
   --chart-1: #257de0;
   --chart-2: #6aabf1;
   --chart-3: #9dc8f7;
   --chart-4: #cce3fd;
   --chart-label: #1757ac;
+  --chart-alt: #f47230;    /* second product or series */
+  --chart-empty: #f1f1f2;  /* heat map cell without posts */
   --chart-grid: #ececee;
+  --brand-linkedin: #0a66c2;
+  --border-dashed-button: #cfcfd4;
+  /* Asset tiles */
+  --tile-warm-bg: #fff0b8;
+  --tile-warm-fg: #5c4200;
+  --tile-blue-bg: #dceeff;
+  --tile-green-bg: #e2f5e5;
+  --tag-new-fg: #a32812;
+  --shadow-tile: 0 4px 14px rgb(0 0 0 / 0.12);
 
   --font-sans: "Inter Tight", "Helvetica Neue", sans-serif;
   --font-weight-regular: 400;

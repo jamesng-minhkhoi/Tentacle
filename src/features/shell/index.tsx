@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AppShell, type NavArea, type NavProduct } from "@/components/shared";
 import { mediaUrl } from "@/components/ui";
+import { NewProduct } from "@/features/products";
 import type { Area, Product } from "@/lib/types";
 import { getAsset } from "@/server/db/create";
 import { listDrafts, listPosts } from "@/server/db/posts";
@@ -16,9 +17,9 @@ async function toNav(product: Product): Promise<NavProduct> {
     listDrafts(product.id), listPosts(product.id, ["scheduled", "sending"]), product.iconAssetId ? getAsset(product.iconAssetId) : null,
   ]);
   const pages: NavArea["pages"] = [
-    { items: [{ label: "Overview", href: growth }] },
+    { items: [{ label: "Overview", href: growth, exact: true }] },
     { label: "Create", items: [
-      { label: "Formats", href: `${growth}/formats` }, { label: "Drafts", href: `${growth}/drafts`, count: drafts.length },
+      { label: "Formats", href: `${growth}/formats`, also: `${growth}/remix` }, { label: "Drafts", href: `${growth}/drafts`, count: drafts.length },
       { label: "Taste", href: `${growth}/taste` }, { label: "Assets", href: `${growth}/assets` },
     ] },
     { label: "Publish", items: [
@@ -35,5 +36,5 @@ async function toNav(product: Product): Promise<NavProduct> {
 export async function AppNav({ children }: { children: ReactNode }) {
   await connection();
   const products = await Promise.all((await listProducts()).map(toNav));
-  return <AppShell products={products}>{children}</AppShell>;
+  return <AppShell products={products} newProduct={<NewProduct />}>{children}</AppShell>;
 }
