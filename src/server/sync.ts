@@ -6,7 +6,8 @@ import { insertPost, listAllPosts, patchPost, saveMetricDay } from "./db/posts";
 import { getSetting, listChannels, setSetting } from "./db/products";
 import { PublishError, publisher, type RemotePost } from "./publisher";
 
-const syncEvery = 15 * 60_000;
+/** Buffer Free allows about 33 requests a day per channel, and its numbers change once a day. */
+const syncEvery = 60 * 60_000;
 const live: Post["state"][] = ["sending", "scheduled", "failed", "published"];
 
 /** Networks and link shorteners may change spacing and links, so compare the words only. */

@@ -68,7 +68,7 @@ Targets are proposed (`unverified`) until confirmed.
 - Post now waits 10 seconds with Undo. If the window closes first, nothing is sent and the post stays in Drafts
 - Queue shows free times for the next 7 days. A time with a post on any channel is taken
 - Failed posts come first in Queue, with the reason and Retry. Posts made in Buffer itself are retried and removed there
-- Buffer is checked when a screen opens, at most every 15 minutes, and on Refresh. No polling
+- Buffer is checked when a screen opens, at most once an hour, and on Refresh. No polling
 
 ## Growth overview (added 2026-12-17)
 First sub page under Growth. Question it answers: **what should I post more of, and when?**
