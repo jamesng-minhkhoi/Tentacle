@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button, ComposeDialog, PostThumb } from "@/components/ui";
+import { Button, ComposeDialog, Icon, PostThumb } from "@/components/ui";
 import type { MediaItem } from "@/lib/types";
 import { MediaDots } from "./post-tile";
 
@@ -22,7 +22,7 @@ export function SentPost({ title, sent, text, media, numbers, links, open, onClo
   );
   return (
     <ComposeDialog title={title} size="post" open={open} onOpenChange={(next) => { if (!next) onClose(); }} preview={picture}>
-      <p className="-mt-4 type-small text-secondary">{sent}</p>
+      <p className="-mt-4 flex items-start gap-1.5 type-small text-secondary"><span className="shrink-0 text-success"><Icon name="check" size="sm" /></span>{sent}</p>
       <dl className="flex flex-wrap gap-x-9 gap-y-3">
         {numbers.map((n) => (
           <div key={n.label} className="flex flex-col-reverse">
