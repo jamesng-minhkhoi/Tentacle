@@ -31,7 +31,7 @@ export function TasteView({ product, slug, items, others }: { product: Named; sl
       <PageHeader title="Taste" description={`${product.name} · used in every remix for this product`} actions={<>
         <Menu trigger={<Button variant="primary">+ Add</Button>} items={addable.map((part) => ({ label: parts[part].add, onSelect: () => setAdding(part) }))} />
         <Menu trigger={<Button aria-label="More">⋯</Button>} items={[
-          { label: "Voice", onSelect: () => router.push(`/p/${slug}/growth/taste/voice`) },
+          { label: "Voice", onSelect: () => router.push(`/p/${slug}/socials/taste/voice`) },
           ...others.map((other) => ({ label: `Copy taste from ${other.name}`, onSelect: () => void memory.copyFrom(other) })),
         ]} />
       </>} />

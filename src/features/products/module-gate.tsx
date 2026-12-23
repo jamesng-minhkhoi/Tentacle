@@ -11,7 +11,7 @@ async function Gate({ params, needs, children }: Props) {
   const product = await productPage(params);
   if (isOn(product, ...needs)) return children;
   const names = needs.map((m) => modules[m].name).join(" and ");
-  const plural = needs.length > 1 || names.endsWith("s");
+  const plural = needs.length > 1;
   return (
     <Page>
       <PageHeader title={needs.length > 1 ? "Search" : names} description={product.name} />

@@ -2,7 +2,7 @@ import type { Module, Product } from "./types";
 
 /** In the order Settings and the sidebar show them. */
 export const modules = {
-  posts: { name: "Posts", description: "Create, schedule and learn from posts", icon: "posts" },
+  posts: { name: "Socials", description: "Create, schedule and learn from posts", icon: "posts" },
   website: { name: "Website", description: "Google and AI search, and deploys", icon: "globe" },
   mobile: { name: "Mobile app", description: "App Store and Google Play: installs, reviews and keywords", icon: "phone" },
   development: { name: "Development", description: "Releases and what changed", icon: "code" },

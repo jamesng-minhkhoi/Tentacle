@@ -9,25 +9,25 @@ import { listProducts } from "@/server/db/products";
 
 async function toNav(product: Product): Promise<NavProduct> {
   const home = `/p/${product.slug}`;
-  const growth = `${home}/growth`;
+  const socials = `${home}/socials`;
   const [drafts, queued] = await Promise.all([
     listDrafts(product.id), listPosts(product.id, ["scheduled", "sending"])
   ]);
   const [posts, search] = [isOn(product, "posts"), isOn(product, "website", "mobile")];
-  const create: NavNode[] = [
+  const making: NavNode[] = [
     { label: "Create", items: [
-      { label: "Formats", icon: "formats", href: `${growth}/formats`, also: `${growth}/remix` }, { label: "Drafts", icon: "draft", href: `${growth}/drafts`, count: drafts.length },
-      { label: "Taste", icon: "heart", href: `${growth}/taste` }, { label: "Assets", icon: "image", href: `${growth}/assets` },
+      { label: "Formats", icon: "formats", href: `${socials}/formats`, also: `${socials}/remix` }, { label: "Drafts", icon: "draft", href: `${socials}/drafts`, count: drafts.length },
+      { label: "Taste", icon: "heart", href: `${socials}/taste` }, { label: "Assets", icon: "image", href: `${socials}/assets` },
     ] },
     { label: "Publish", items: [
-      { label: "Queue", icon: "queue", href: `${growth}/queue`, count: new Set(queued.map((p) => p.groupId)).size },
-      { label: "Calendar", icon: "calendar", href: `${growth}/calendar` }, { label: "Sent", icon: "send", href: `${growth}/sent` },
+      { label: "Queue", icon: "queue", href: `${socials}/queue`, count: new Set(queued.map((p) => p.groupId)).size },
+      { label: "Calendar", icon: "calendar", href: `${socials}/calendar` }, { label: "Sent", icon: "send", href: `${socials}/sent` },
     ] },
   ];
-  const growing: NavNode[] = [...(posts ? create : []), ...(search ? [{ label: "Search", icon: "search" as const, href: `${growth}/search` }] : [])];
   const areas: NavNode[] = [
-    // Without posts there is no overview behind it, so the folder only opens and closes.
-    ...(growing.length ? [{ label: "Growth", href: posts ? growth : undefined, items: growing }] : []),
+    ...(posts ? [{ label: "Socials", href: socials, items: making }] : []),
+    // There is no overview behind Growth, so the folder only opens and closes.
+    ...(search ? [{ label: "Growth", items: [{ label: "Search", icon: "search" as const, href: `${home}/growth/search` }] }] : []),
     ...(isOn(product, "development") ? [{ label: "Development", icon: "code" as const, href: `${home}/development` }] : []),
     ...(isOn(product, "revenue") ? [{ label: "Revenue", icon: "dollar" as const, href: `${home}/revenue` }] : []),
   ];

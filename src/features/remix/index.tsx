@@ -16,7 +16,7 @@ export async function RemixScreen({ params, searchParams }: { params: Promise<{ 
   await connection();
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const formats = `/p/${product.slug}/growth/formats`;
+  const formats = `/p/${product.slug}/socials/formats`;
   const [sessionId, formatId] = [first(search.session), first(search.format)];
 
   if (sessionId) {

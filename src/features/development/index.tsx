@@ -1,6 +1,6 @@
 import { BarList, ChartEmpty, ChartPanel, ColumnChart, Dashboard, DashboardRow, Page, PageHeader, RangeMenu, Timeline, TimelineItem, TrendStat } from "@/components/shared";
 import { Link } from "@/components/ui";
-import { readPeriod } from "@/features/growth";
+import { readPeriod } from "@/features/socials";
 import { dayKey, dayLabel, plural } from "@/lib/days";
 import { repoName, type RepoData } from "@/lib/repo";
 import { settingsOf } from "@/lib/modules";

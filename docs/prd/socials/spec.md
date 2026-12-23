@@ -1,6 +1,6 @@
 # Socials: spec
 
-Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No real post has been sent from Tentacle yet. The move out of Growth is designed, not built
+Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No real post has been sent from Tentacle yet
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md) · [Design](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp)
 
@@ -31,10 +31,10 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - Post metrics are readable with a personal key and refresh daily. Threads reposts, replies and quotes are listed; Threads views are not explicitly listed; follower counts are not documented.
 - Checked with the real account on 2026-12-23: Threads posts do return views, likes, replies, reposts, quotes and shares.
 
-## Moving out of Growth (not built yet)
-- Routes: everything in `growth/(posts)/` moves to `socials/`. `growth/search` stays. Old addresses redirect, keeping what follows the `?`.
-- `/p/<product>/growth` redirects to `/p/<product>/socials`, because its overview moved.
-- The stored module value stays `posts`, so nothing in the database changes. Only its name on screen becomes Socials.
+## Moved out of Growth (2026-12-23)
+- Routes: the pages are in `socials/`. `growth/search` stays. Old addresses redirect in `next.config.ts`, keeping what follows the `?`.
+- `/p/<product>/growth` redirects to `/p/<product>/socials`, because its overview lives there now.
+- The stored module value stays `posts`, so nothing in the database changed. Only its name on screen is Socials.
 - The switch hides the pages with the existing module gate.
 
 ## Open questions

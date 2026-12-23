@@ -83,7 +83,7 @@ function BestPosts({ posts }: { posts: Post[] }) {
   );
 }
 
-export async function GrowthOverview({ product, days: asked }: { product: Product; days?: string | string[] }) {
+export async function SocialsOverview({ product, days: asked }: { product: Product; days?: string | string[] }) {
   const days = readPeriod(asked, periods, 30);
   const [activity, channels] = await Promise.all([getActivity([product.id]), listProductChannels(product.id)]);
   const { now } = activity;
@@ -92,7 +92,7 @@ export async function GrowthOverview({ product, days: asked }: { product: Produc
   const sent = activity.posts.filter((p) => p.sentAt !== null && keys.has(dayKeys(p.sentAt, 1)[0]));
   return (
     <Page>
-      <PageHeader title="Growth overview" description={`${product.name} · Growth`} actions={<RangeMenu value={days} unit="days" options={periods} />} />
+      <PageHeader title="Socials overview" description={`${product.name} · Socials`} actions={<RangeMenu value={days} unit="days" options={periods} />} />
       <Dashboard>
         <FreshNumbers />
         <DashboardRow split="stats">

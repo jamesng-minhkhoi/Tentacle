@@ -38,13 +38,13 @@ export function FormatsView({ slug, productName, formats }: { slug: string; prod
 
   return (
     <Page>
-      <PageHeader title="Formats" description={`${productName} · Growth`} actions={<Button variant="primary" onClick={() => setAdding(true)}>+  Add posts you love</Button>} />
+      <PageHeader title="Formats" description={`${productName} · Socials`} actions={<Button variant="primary" onClick={() => setAdding(true)}>+  Add posts you love</Button>} />
       <Inline gap={2}>{tabs.map((t) => <Pill key={t} pressed={t === tab} onClick={() => setTab(t)}>{t}</Pill>)}</Inline>
       {tab === "All" || tab === "Saved" ? (
         list.length > 0 ? (
           <FormatGrid>
             {list.map((f) => (
-              <FormatCard key={f.id} href={`/p/${slug}/growth/remix?format=${encodeURIComponent(f.id)}`} name={f.name} detail={formatTypes[f.type]} why={f.why} onRemove={() => remove(f)}>
+              <FormatCard key={f.id} href={`/p/${slug}/socials/remix?format=${encodeURIComponent(f.id)}`} name={f.name} detail={formatTypes[f.type]} why={f.why} onRemove={() => remove(f)}>
                 <FormatPreview text={f.example} media={f.image} slot={f.hasImage ? "your screenshot" : undefined} />
               </FormatCard>
             ))}

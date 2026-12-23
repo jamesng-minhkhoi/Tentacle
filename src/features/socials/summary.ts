@@ -11,7 +11,7 @@ export function readPeriod(value: string | string[] | undefined, options: number
 
 const sparks = 8;
 
-/** The numbers on top of Home, a product and Growth: this period, its trend, and the 8 periods before it. */
+/** The numbers on top of Home, a product and Socials: this period, its trend, and the 8 periods before it. */
 export function statsFor({ posts, snapshots, now }: Activity, size = 7) {
   const than = size === 7 ? "last week" : `the ${size} days before`;
   const pieces = toPieces(posts);

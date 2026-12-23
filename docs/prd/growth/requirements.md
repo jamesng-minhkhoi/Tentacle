@@ -22,9 +22,9 @@ When I want more people to find a product, I want its Google, app store and AI-a
 
 Sources, all read-only: Google Search Console, App Store Connect, Google Play Console, Cloudflare and Vercel. How often each is read: [performance requirements](../performance.md). AI answers have no official numbers, so Tentacle checks the site and doesn't estimate mentions.
 
-### R2: Growth without posts (Now, not built yet)
-- [ ] Growth is a folder in the sidebar, after Socials, and holds Search. It has no overview, so its name only opens and closes it
-- [ ] It shows when Website or Mobile app is on, whether or not Socials is
+### R2: Growth without posts (Now, built 2026-12-23)
+- [x] Growth is a folder in the sidebar, after Socials, and holds Search. It has no overview, so its name only opens and closes it
+- [x] It shows when Website or Mobile app is on, whether or not Socials is
 
 ## Non-goals
 - Autopilots / workflows, for now

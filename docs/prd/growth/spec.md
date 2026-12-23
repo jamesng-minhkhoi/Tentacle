@@ -1,6 +1,6 @@
 # Growth: spec
 
-Status: **READY_WITH_CONDITIONS**: Search is built. Google and Cloudflare are connected for one product, App Store is not. Posts moved to [Socials](../socials/spec.md); that move is designed, not built
+Status: **READY_WITH_CONDITIONS**: Search is built. Google and Cloudflare are connected for one product, App Store is not. Posts are in [Socials](../socials/spec.md)
 
 [Requirements](requirements.md) · [PRD index](../README.md) · [Vision](../../vision.md) · [Design](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp)
 

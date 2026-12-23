@@ -38,7 +38,7 @@ export function AssetsView({ productId, slug, assets: saved }: { productId: stri
           {groups.map(({ title, items }) => items.length > 0 && (
             <AssetGrid key={title} title={title}>
               {items.map((asset) => (
-                <AssetCard key={asset.id} href={`/p/${slug}/growth/queue?asset=${encodeURIComponent(asset.id)}`} name={asset.name} detail={asset.detail}
+                <AssetCard key={asset.id} href={`/p/${slug}/socials/queue?asset=${encodeURIComponent(asset.id)}`} name={asset.name} detail={asset.detail}
                   kind={asset.kind} file={asset.file} mime={asset.mime} text={asset.text} isNew={asset.isNew}
                   menu={[
                     { label: "Edit", icon: "pencil", onSelect: () => setOpen({ dialog: "edit", asset }) },

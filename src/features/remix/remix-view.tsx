@@ -61,7 +61,7 @@ export function RemixView({ initial, writing, known, slug, productName, formatNa
     setFinishing(true);
     const result = await safely(finish(session.id));
     setFinishing(false);
-    if (result.ok) router.push(`/p/${slug}/growth/queue?draft=${result.data}`);
+    if (result.ok) router.push(`/p/${slug}/socials/queue?draft=${result.data}`);
     else toast.error("Couldn't save this post", result.error);
   };
 
@@ -76,7 +76,7 @@ export function RemixView({ initial, writing, known, slug, productName, formatNa
       <PageHeader title="Remix" description={`${formatName} · ${productName}`} actions={(
         <>
           {ready && <Button variant="primary" loading={finishing} disabled={locked} onClick={addToQueue}>Add to queue</Button>}
-          <IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/growth/formats`)} />
+          <IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/socials/formats`)} />
         </>
       )} />
       <StepTrail steps={steps} />

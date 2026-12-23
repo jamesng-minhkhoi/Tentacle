@@ -38,7 +38,7 @@ When I want Search numbers for a product, I want to sign in to Google and add it
 ### R4: Modules per product (Now)
 When a product isn't a website or an app, I want to switch off what it doesn't use, so its sidebar and settings only hold what matters.
 
-- [x] Socials (called Posts until the [move](../socials/requirements.md#r4-a-module-of-its-own-now-not-built-yet) is built), Website, Mobile app, Development and Revenue each have a switch in the product's Settings
+- [x] Socials, Website, Mobile app, Development and Revenue each have a switch in the product's Settings
 - [x] Off hides the module's pages, charts and settings, and stops reading its sources. Keys and data are kept, and Undo is offered
 - [x] A module that is off keeps one line with its switch, always in the same place
 - [x] An old link to a module that is off says so and links to the switch

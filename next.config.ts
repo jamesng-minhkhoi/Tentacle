@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "64mb" }, proxyClientMaxBodySize: "64mb" },
   cacheComponents: true,
   partialPrefetching: true,
+  // Posts moved from Growth to Socials on 2026-12-23. Only Search stayed.
+  redirects: async () => [
+    { source: "/p/:product/growth", destination: "/p/:product/socials", permanent: false },
+    { source: "/p/:product/growth/:page((?!search(?:/|$)).*)", destination: "/p/:product/socials/:page", permanent: false },
+  ],
   turbopack: {
     rules: {
       "*.css": {

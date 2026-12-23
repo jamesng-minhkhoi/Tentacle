@@ -47,7 +47,7 @@ One Next.js app on `127.0.0.1`. No separate backend, no daemon: Buffer owns the 
 ```
 src/
 ├── app/                     routes only: read params, render a feature
-│   ├── p/[product]/growth/{,formats,drafts,taste,assets,queue,calendar,sent}
+│   ├── p/[product]/socials/{,formats,drafts,taste,assets,queue,calendar,sent}
 │   ├── p/[product]/         product overview
 │   └── settings/
 ├── features/                screens, built from ui + shared (existing lint rules)

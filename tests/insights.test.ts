@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   bestTimes, compact, countIn, countTrend, dayKey, dayKeys, enoughPosts, formatAdvice, full, percentTrend, rankFormats, series, sumDays, timeAdvice, toPieces, viewsByDay, viewsByService, viewsIn,
-} from "@/features/growth/insights";
+} from "@/features/socials/insights";
 import type { Post } from "@/lib/types";
 
 const now = new Date(2026, 11, 23, 12).getTime();
@@ -89,7 +89,7 @@ test("channels are ranked, unknown last", () => {
 });
 
 test("the views line stops before days whose views aren't known yet", async () => {
-  const { settledDays } = await import("../src/features/growth/insights");
+  const { settledDays } = await import("../src/features/socials/insights");
   const now = new Date(2026, 11, 23, 12).getTime();
   const waiting = { sentAt: new Date(2026, 11, 22, 9).getTime(), metrics: {} } as never;
   const keys = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"];

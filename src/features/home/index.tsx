@@ -1,5 +1,5 @@
 import { ChartPanel, Dashboard, DashboardRow, EmptyState, LineChart, Page, PageHeader, ProductRow, ProductRows, RangeMenu, SeriesChart, TrendStat, seriesColors } from "@/components/shared";
-import { countIn, dayKeys, dayLabel, plural, readPeriod, series, statsFor, toPieces } from "@/features/growth";
+import { countIn, dayKeys, dayLabel, plural, readPeriod, series, statsFor, toPieces } from "@/features/socials";
 import { NewProduct } from "@/features/products";
 import { FreshRevenue, mrrPerWeek, mrrStat } from "@/features/revenue";
 import { isOn } from "@/lib/modules";

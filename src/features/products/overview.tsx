@@ -1,6 +1,6 @@
 import { ChartEmpty, ChartPanel, ChartRows, Dashboard, DashboardRow, Funnel, LineChart, Page, PageHeader, PostRow, RangeMenu, TrendStat } from "@/components/shared";
 import { Button } from "@/components/ui";
-import { dayKeys, dayLabel, postTitle, readPeriod, statsFor } from "@/features/growth";
+import { dayKeys, dayLabel, postTitle, readPeriod, statsFor } from "@/features/socials";
 import { FreshRevenue, mrrStat, newPaying, payingStat } from "@/features/revenue";
 import { isOn, moduleIds, modules, settingsOf } from "@/lib/modules";
 import type { RevenueData } from "@/lib/revenue";
@@ -27,7 +27,7 @@ function UpNext({ queued, channels, slug, now }: { queued: Post[]; channels: Cha
       {groups.length === 0 ? <ChartEmpty>Nothing in the queue</ChartEmpty> : (
         <ChartRows>
           {groups.map(([post]) => (
-            <PostRow key={post.groupId} href={`/p/${slug}/growth/queue`} media={post.media[0]} text={post.caption} title={postTitle(post)}
+            <PostRow key={post.groupId} href={`/p/${slug}/socials/queue`} media={post.media[0]} text={post.caption} title={postTitle(post)}
               meta={shortWhen(post.dueAt ?? now, now, channels.find((c) => c.id === post.channelId)?.timezone ?? localZone())} />
           ))}
         </ChartRows>
@@ -41,7 +41,7 @@ function NoCharts({ product }: { product: Product }) {
   const on = moduleIds.filter((m) => isOn(product, m)).map((m) => modules[m].name);
   return (
     <ChartPanel title="Nothing to show here yet">
-      <ChartEmpty>{on.length ? `${new Intl.ListFormat("en").format(on)} ${on.length > 1 ? "are" : "is"} on, with ${on.length > 1 ? "their" : "its"} own page in the sidebar.` : "Every part of Tentacle is off for this product."} This page fills in with Posts or Revenue.</ChartEmpty>
+      <ChartEmpty>{on.length ? `${new Intl.ListFormat("en").format(on)} ${on.length > 1 ? "are" : "is"} on, with ${on.length > 1 ? "their" : "its"} own page in the sidebar.` : "Every part of Tentacle is off for this product."} This page fills in with Socials or Revenue.</ChartEmpty>
     </ChartPanel>
   );
 }

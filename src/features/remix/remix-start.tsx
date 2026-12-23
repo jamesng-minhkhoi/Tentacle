@@ -12,7 +12,7 @@ export function RemixStart({ productId, slug, productName, formatId, assetId }: 
 
   const start = useCallback(async () => {
     const result = await begin(productId, formatId, assetId).catch(() => null);
-    if (result?.ok) router.replace(`/p/${slug}/growth/remix?session=${result.data.id}`);
+    if (result?.ok) router.replace(`/p/${slug}/socials/remix?session=${result.data.id}`);
     else setError(result?.error ?? "Tentacle didn't answer. Check that it's still running.");
   }, [assetId, formatId, productId, router, slug]);
 
@@ -24,7 +24,7 @@ export function RemixStart({ productId, slug, productName, formatId, assetId }: 
 
   return (
     <Page>
-      <PageHeader title="Remix" description={productName} actions={<IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/growth/formats`)} />} />
+      <PageHeader title="Remix" description={productName} actions={<IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/socials/formats`)} />} />
       {error ? <ErrorState title="Couldn’t start this remix" description={error} onRetry={async () => { setError(null); await start(); }} /> : (
         <RemixLayout question="Getting ready" aside={<LearnedPanel title={`Learning about ${productName}`} />}><VariantsLoading label="Getting ready" /></RemixLayout>
       )}

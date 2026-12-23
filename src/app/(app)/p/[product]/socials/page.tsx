@@ -1,15 +1,15 @@
 import { Suspense } from "react";
 import { PageLoading } from "@/components/shared";
-import { GrowthOverview } from "@/features/growth";
+import { SocialsOverview } from "@/features/socials";
 import { productPage } from "@/features/products";
 
 type Props = { params: Promise<{ product: string }>; searchParams: Promise<{ days?: string | string[] }> };
 
 async function Content({ params, searchParams }: Props) {
   const product = await productPage(params);
-  return <GrowthOverview product={product} days={(await searchParams).days} />;
+  return <SocialsOverview product={product} days={(await searchParams).days} />;
 }
 
-export default function GrowthPage(props: Props) {
+export default function SocialsPage(props: Props) {
   return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

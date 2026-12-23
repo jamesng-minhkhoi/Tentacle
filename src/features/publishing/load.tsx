@@ -23,7 +23,7 @@ export async function loadScreen({ params }: Pick<ScreenProps, "params">) {
   const product = await getProductBySlug((await params).product);
   if (!product) notFound();
   const [channels, buffer, synced] = await Promise.all([listProductChannels(product.id), getConnection(), getSetting("synced-at")]);
-  return { product, channels, buffer, syncedAt: Number(synced) || null, zone: productZone(channels), now: Date.now(), home: `/p/${product.slug}/growth` };
+  return { product, channels, buffer, syncedAt: Number(synced) || null, zone: productZone(channels), now: Date.now(), home: `/p/${product.slug}/socials` };
 }
 
 let lastTry = 0;
@@ -42,7 +42,7 @@ async function SyncNow({ shownAt }: { shownAt: number | null }) {
 
 export const SyncOnOpen = ({ shownAt }: { shownAt: number | null }) => <><Suspense fallback={null}><SyncNow shownAt={shownAt} /></Suspense><UnsentNote /></>;
 
-export const describe = (product: Product) => `${product.name} · Growth`;
+export const describe = (product: Product) => `${product.name} · Socials`;
 
 export const NewPost = ({ home }: { home: string }) => <Button variant="primary" href={`${home}/queue?compose=new`}>+ New post</Button>;
 
