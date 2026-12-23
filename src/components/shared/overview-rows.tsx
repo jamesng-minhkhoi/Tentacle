@@ -14,10 +14,12 @@ export function ProductRow({ href, name, icon, revenue, activity, points, color 
 }) {
   return (
     <li className="border-t border-chart-grid">
-      <Link href={href} unstyled className="focus-ring grid grid-cols-[1.4fr_1fr_1fr_90px] items-center rounded-xs py-2.5 type-compact text-primary transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-surface">
-        <span className="flex min-w-0 items-center gap-2.5"><ProductAvatar name={name} icon={icon} size="sm" /><span className="truncate">{name}</span></span>
-        <span className="text-secondary">{revenue}</span>
-        <span className="text-secondary">{activity}</span>
+      <Link href={href} unstyled className="focus-ring flex items-center gap-2.5 rounded-xs py-2.5 type-compact text-primary transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-surface">
+        <ProductAvatar name={name} icon={icon} size="sm" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{name}</span>
+          <span className="block type-caption text-secondary">{[revenue, activity].filter(Boolean).join(" · ")}</span>
+        </span>
         <Sparkline points={points} width={90} color={color} />
       </Link>
     </li>

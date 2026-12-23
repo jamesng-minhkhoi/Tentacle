@@ -52,7 +52,7 @@ function Stats({ product, days, activity, revenue }: Shown) {
   const [posts, earns] = [isOn(product, "posts"), isOn(product, "revenue")];
   const { now } = activity;
   return (
-    <DashboardRow split={posts && earns ? "stats" : "even"}>
+    <DashboardRow split={posts && earns ? "stats" : "stats-pair"}>
       {earns && <TrendStat label="MRR" {...mrrStat(revenue ? [revenue] : [], now)} />}
       {posts && <TrendStat label={`Views, ${days} days`} {...statsFor(activity, days).views} />}
       {posts && <TrendStat label={`Signups, ${days} days`} value={null} note={notConnected} />}
@@ -89,15 +89,15 @@ export async function ProductOverview({ product, days: asked }: { product: Produ
       <Dashboard>
         {revenue && <FreshRevenue productIds={[product.id]} fetchedAt={revenue.fetchedAt} />}
         {charts ? <Stats {...shown} /> : <NoCharts product={product} />}
-        {isOn(product, "posts") && <>
-          <DashboardRow split="wide">
+        {isOn(product, "posts") && (
+          <DashboardRow split="cards">
             <PostsFunnel {...shown} />
             <UpNext queued={queued} channels={channels} slug={product.slug} now={activity.now} />
+            <ChartPanel title="Signups per day" note="Last 30 days">
+              <LineChart unit="Signups per day" height={148} lines={2} points={month} empty={notConnected} />
+            </ChartPanel>
           </DashboardRow>
-          <ChartPanel title="Signups per day" note="Last 30 days">
-            <LineChart unit="Signups per day" height={148} lines={2} points={month} empty={notConnected} />
-          </ChartPanel>
-        </>}
+        )}
       </Dashboard>
     </Page>
   );

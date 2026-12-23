@@ -22,39 +22,27 @@ export function OverviewTab() {
             <TrendStat label="Posts, 7 days" value="9" note="3 fewer than last week" tone="down" points={[1, 4, 6, 9, 7]} />
             <TrendStat label="Views per post" value={null} note="No numbers from Buffer yet" />
             <TrendStat label="MRR" value={null} note="Not connected" />
-          </DashboardRow>
-          <DashboardRow split="wider">
             <ChartPanel title="Views per day" note="LineChart"><LineChart unit="Views per day" points={views} /></ChartPanel>
             <ChartPanel title="Views by channel" note="BarList"><BarList bars={[{ label: "Threads", value: 214, text: "21.4K" }, { label: "X", value: 26, text: "2.6K", hint: "only 2 posts" }, { label: "TikTok", value: null, text: "No views reported" }]} /></ChartPanel>
-          </DashboardRow>
-          <DashboardRow split="even">
             <ChartPanel title="Best time to post" note="HeatGrid"><HeatGrid columns={days} rows={["9am", "12pm", "7pm"]} cells={heat} summary="Average views by day and hour" less="fewer views" more="more" /></ChartPanel>
             <ChartPanel title="From a post to a paying user" note="Funnel"><Funnel steps={[{ label: "Views", value: "41.3K" }, { label: "Signups", value: null, note: "Not connected" }]} /></ChartPanel>
-          </DashboardRow>
-          <DashboardRow split="even">
             <ChartPanel title="Signups per day" note="LineChart, empty"><LineChart unit="Signups" lines={2} points={views} empty="Not connected" /></ChartPanel>
             <ChartPanel title="Going out next" note="PostRow, ChartEmpty">
               <ChartRows><PostRow text="I run 4 products alone" title="I run 4 products alone" meta="Today 18:30" /></ChartRows>
               <ChartEmpty>Nothing in the queue</ChartEmpty>
             </ChartPanel>
-          </DashboardRow>
-          <DashboardRow split="wider">
             <ChartPanel title="PRs merged per week" note="ColumnChart"><ColumnChart unit="PRs merged per week" columns={[6, 9, 7, 12, 10, 15, 13, 18, 16, 21, 17, 23].map((value, i) => ({ label: `Week ${i + 1}`, value }))} /></ChartPanel>
             <ChartPanel title="What shipped" note="Timeline"><Timeline><TimelineItem title="Format bank" meta="Today · v0.4" /><TimelineItem title="Buffer connection" meta="Dec 14 · v0.3" /></Timeline></ChartPanel>
-          </DashboardRow>
-          <DashboardRow split="even">
             <ChartPanel title="What changed this month" note="ChangeChart"><ChangeChart rows={[
               { label: "Start of month", from: 0, to: 1178, text: "$1,178", kind: "total" }, { label: "New customers", from: 1178, to: 1374, text: "+$196", kind: "add" },
               { label: "Churned", from: 1374, to: 1282, text: "−$92", kind: "subtract" }, { label: "Today", from: 0, to: 1282, text: "$1,282", kind: "total" }]} /></ChartPanel>
             <ChartPanel title="MRR by product" note="SeriesChart"><SeriesChart unit="MRR by product" labels={["Dec 1", "Dec 8", "Dec 15"]} series={[{ name: "Octofy", color: "blue", values: [900, 1100, 1320] }, { name: "Side project", color: "orange", values: [null, 480, 540] }]} /></ChartPanel>
-          </DashboardRow>
-          <DashboardRow split="wider">
             <ChartPanel title="Fix next" note="FixRows, FixRow"><FixRows><FixRow title="Rewrite the title of “How to schedule posts”" reason="Google · shown 4,100 times, clicked 0.6%" action={<Button size="sm">See draft</Button>} /><FixRow title="Bring example.com back online" reason="Website · answers 500" /></FixRows></ChartPanel>
             <ChartPanel title="Can AI read your site?" note="CheckRow"><ChartRows><CheckRow state="good" title="AI crawlers are allowed in" meta="ChatGPT, Claude" /><CheckRow state="bad" title="Pages load without JavaScript" meta="31 of 42" /><CheckRow state="unknown" title="Is llms.txt still true?" meta="Not compared yet" /></ChartRows></ChartPanel>
+            <ChartPanel title="Products">
+              <ProductRows><ProductRow href="/design-system" name="Side project" revenue="MRR not connected" activity="5 posts this week" points={[1, 1, 2, 2, 3]} color="orange" /></ProductRows>
+            </ChartPanel>
           </DashboardRow>
-          <ChartPanel title="Products">
-            <ProductRows><ProductRow href="/design-system" name="Side project" revenue="MRR not connected" activity="5 posts this week" points={[1, 1, 2, 2, 3]} color="orange" /></ProductRows>
-          </ChartPanel>
         </Dashboard>
       </Section>
       <Section title="Settings" description="Rows show the current value and open to change it, one at a time. A module that is off keeps its first line.">

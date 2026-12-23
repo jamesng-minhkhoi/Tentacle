@@ -70,12 +70,14 @@ export async function Home({ weeks: asked }: { weeks?: string | string[] }) {
           <TrendStat label="Signups this week" value={null} note="Not connected" />
           <TrendStat label="Posts this week" {...stats.posts} />
         </DashboardRow>
-        <ChartPanel title="MRR by product" note={`Last ${weeks} weeks`}>
-          <MrrChart earning={earning} now={now} weeks={weeks} />
-        </ChartPanel>
-        <ChartPanel title="Products">
-          <ProductRows>{products.map((p, i) => <ProductLine key={p.id} product={p} revenue={saved[i]?.data ?? null} activity={activity} weeks={weeks} index={i} />)}</ProductRows>
-        </ChartPanel>
+        <DashboardRow split="cards">
+          <ChartPanel title="MRR by product" note={`Last ${weeks} weeks`}>
+            <MrrChart earning={earning} now={now} weeks={weeks} />
+          </ChartPanel>
+          <ChartPanel title="Products">
+            <ProductRows>{products.map((p, i) => <ProductLine key={p.id} product={p} revenue={saved[i]?.data ?? null} activity={activity} weeks={weeks} index={i} />)}</ProductRows>
+          </ChartPanel>
+        </DashboardRow>
       </Dashboard>
     </Page>
   );

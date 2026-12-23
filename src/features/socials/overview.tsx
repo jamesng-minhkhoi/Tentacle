@@ -101,15 +101,13 @@ export async function SocialsOverview({ product, days: asked }: { product: Produ
           <TrendStat label="Views per post" {...stats.average} />
           <TrendStat label="Followers gained" value={null} note="Not connected" />
         </DashboardRow>
-        <DashboardRow split="wider">
+        <DashboardRow split="cards">
           <ViewsPerDay activity={activity} days={days} />
           <ViewsByChannel activity={activity} channels={channels} />
-        </DashboardRow>
-        <DashboardRow split="even">
           <Formats posts={sent} />
           <BestTime posts={sent} channels={channels} />
+          <BestPosts posts={sent} />
         </DashboardRow>
-        <BestPosts posts={sent} />
       </Dashboard>
     </Page>
   );

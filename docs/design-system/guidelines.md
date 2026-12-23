@@ -33,6 +33,7 @@ White page, near-black text, soft gray panels with large radii, pill controls, a
 - **L2** Gaps inside a group are at most half the gap between groups.
 - **L3** Panel padding is 24. Page sections are 48 to 64 apart.
 - **L4** The canvas sets control heights: 44px for the main buttons, 36px for product rows and pills, 32px for rows in the sidebar tree. No target is smaller than 24px (WCAG 2.2 AA). Decided 2026-12-23; replaces the old 44px minimum.
+- **L5** On an overview, big cards sit in two equal columns (`DashboardRow split="cards"`). An odd one at the end takes both, and they stack when the window is narrow. Only the small numbers on top go four across. Decided 2026-12-23.
 
 ## Components
 - **K1 Primary button**: pill, 44 high (52 for a hero action), accent fill, white label, `shadow-accent`. One per screen. Trailing arrow only when it moves you to another screen.

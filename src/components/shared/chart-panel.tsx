@@ -6,11 +6,11 @@ export function Dashboard({ children }: { children: ReactNode }) {
 }
 
 const splits = {
-  single: "",
+  /** The small numbers on top. */
   stats: "grid-cols-2 @3xl:grid-cols-4",
-  even: "@2xl:grid-cols-2",
-  wide: "@2xl:grid-cols-[1.25fr_1fr]",
-  wider: "@2xl:grid-cols-[1.6fr_1fr]",
+  "stats-pair": "grid-cols-2",
+  /** Every big card: two equal columns. An odd one out at the end takes both. */
+  cards: "@2xl:grid-cols-2 @2xl:*:last:odd:col-span-2",
 };
 
 export function DashboardRow({ children, split }: { children: ReactNode; split: keyof typeof splits }) {

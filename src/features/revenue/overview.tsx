@@ -21,8 +21,8 @@ function Charts({ data, now, month }: { data: RevenueData; now: number; month: "
         <TrendStat label="Avg. per user" {...averageStat(data, now)} />
         <TrendStat label={label} {...churn} />
       </DashboardRow>
-      <ChartPanel title="MRR" note={`Last ${plural(points.length, "week")}`}><LineChart money unit="MRR" height={206} points={points} /></ChartPanel>
-      <DashboardRow split="wide">
+      <DashboardRow split="cards">
+        <ChartPanel title="MRR" note={`Last ${plural(points.length, "week")}`}><LineChart money unit="MRR" height={206} points={points} /></ChartPanel>
         <ChartPanel title={`What changed ${month} month`} note="Blue adds, red subtracts">
           {steps ? <ChangeChart rows={steps} /> : <ChartEmpty>RevenueCat has no numbers for this month.</ChartEmpty>}
         </ChartPanel>

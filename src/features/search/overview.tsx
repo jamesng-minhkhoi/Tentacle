@@ -23,7 +23,7 @@ function GoogleCharts({ data, days, settings }: { data: SearchActivity; days: nu
   const connect = <ChartEmpty><Link href={settings}>Connect Google Search Console</Link> to see this.</ChartEmpty>;
   const end = points.at(-1)?.day;
   return (
-    <DashboardRow split="wider">
+    <>
       <ChartPanel title="Clicks from Google per day" note={end ? `Up to ${dayLabel(end)}. Google reports a few days late` : undefined}>
         {!data.google?.property ? connect : points.length > 1 ? <LineChart unit="clicks" height={150} points={points} /> : <ChartEmpty>Google has no clicks to show yet.</ChartEmpty>}
       </ChartPanel>
@@ -31,7 +31,7 @@ function GoogleCharts({ data, days, settings }: { data: SearchActivity; days: nu
         {!data.google?.property ? connect : queries.length ? <BarList bars={queries.map((q) => ({ label: q.query, hint: `position ${Math.round(q.position)}`, value: q.clicks, text: q.clicks.toLocaleString("en-US") }))} />
           : <ChartEmpty>Google hides searches made by only a few people.</ChartEmpty>}
       </ChartPanel>
-    </DashboardRow>
+    </>
   );
 }
 
@@ -39,7 +39,7 @@ function Stats({ data, days, site, website, mobile }: { data: SearchActivity; da
   const { clicks, appStore, play, ratings } = data.days;
   const { google, apple } = data;
   return (
-    <DashboardRow split={website && mobile ? "stats" : "even"}>
+    <DashboardRow split={website && mobile ? "stats" : "stats-pair"}>
       {website && <TrendStat label="Clicks from Google" {...clickStat(Boolean(google?.property), clicks, days)} />}
       {mobile && <TrendStat label="Store installs" {...installStat(apple !== null || Boolean(google?.play), [appStore, play], days)} />}
       {mobile && <TrendStat label="Store rating" {...ratingStat(data.listing, ratings, apple?.reviews ?? null, data.now, days)} />}
@@ -78,13 +78,13 @@ export async function SearchOverview({ product, days: asked }: { product: Produc
       <Dashboard>
         <FreshSearch productId={product.id} />
         <Stats data={data} days={days} site={product.siteUrl} website={website} mobile={mobile} />
-        <DashboardRow split={website ? "wider" : "single"}>
+        <DashboardRow split="cards">
           <ChartPanel title="Fix next" note="Most to gain first. Nothing changes until you approve it">
             <FixList productId={product.id} fixes={data.fixes.slice(0, shown)} connect={toConnect(data, product)} />
           </ChartPanel>
           {website && <Checks data={data} product={product} />}
+          {website && <GoogleCharts data={data} days={days} settings={settingsOf(product.slug, "Google Search")} />}
         </DashboardRow>
-        {website && <GoogleCharts data={data} days={days} settings={settingsOf(product.slug, "Google Search")} />}
       </Dashboard>
     </Page>
   );

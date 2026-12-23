@@ -35,13 +35,13 @@ function Charts({ data, now, days }: { data: RepoData; now: number; days: number
         <TrendStat label="Open issues" {...issueStat(data, now)} />
         <TrendStat label="Build passing" {...buildStat(data, now)} />
       </DashboardRow>
-      <DashboardRow split="wider">
+      <DashboardRow split="cards">
         <ChartPanel title="PRs merged per week" note={`Last ${plural(columns.length, "week")}`}><ColumnChart unit="PRs merged per week" columns={columns} /></ChartPanel>
         <Shipped data={data} now={now} />
+        <ChartPanel title="Where the work went" note={`Merged PRs, last ${days} days`}>
+          {split.some((row) => row.value > 0) ? <BarList bars={split} /> : <ChartEmpty>Nothing merged in this period.</ChartEmpty>}
+        </ChartPanel>
       </DashboardRow>
-      <ChartPanel title="Where the work went" note={`Merged PRs, last ${days} days`}>
-        {split.some((row) => row.value > 0) ? <BarList bars={split} /> : <ChartEmpty>Nothing merged in this period.</ChartEmpty>}
-      </ChartPanel>
     </>
   );
 }
