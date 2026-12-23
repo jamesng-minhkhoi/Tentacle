@@ -164,6 +164,22 @@ test("a key that fails changes nothing, and a down site is said to be down", asy
   expect(fixes[0]).toMatchObject({ kind: "site-down", reason: "Website · answers 402, hosting asks for payment" });
 });
 
+test("Cloudflare connects before the site is deployed there, but not with a bad key", async () => {
+  const p = await product();
+  writeFileSync(join(web, "wrangler.jsonc"), '{ "name": "web" }');
+  const connect = () => search.connectCloudflare(p, "t".repeat(30), "a".repeat(32));
+  fake.state.trouble = "unauthorized";
+  await expect(connect()).rejects.toThrow("didn't accept");
+  expect((await search.searchSources(p.id)).cloudflare).toBeNull();
+  fake.state.trouble = "no-worker";
+  await connect();
+  expect((await search.searchSources(p.id)).cloudflare).toMatchObject({ state: "connected", deployed: false });
+  expect((await search.searchActivity(p)).deployedAt).toBeNull();
+  fake.state.trouble = "none";
+  await connect();
+  expect((await search.searchSources(p.id)).cloudflare).toMatchObject({ deployed: true });
+});
+
 test("an approved draft changes one line in the site's folder, and Undo puts it back", async () => {
   const p = await product();
   await search.refreshSearch(p, "quick");

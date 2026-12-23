@@ -44,9 +44,16 @@ async function pullApple(product: Product, key: AppleKey, first: boolean) {
 
 async function cloudflareDeploy({ token, account }: CloudflareKey, worker: string | null): Promise<Deploy> {
   if (!worker) throw new SourceError("missing", "Tentacle can't find this website's Cloudflare name. It looks for a name in wrangler.jsonc in the site's folder.");
-  const { result } = await askJson<{ result?: { deployments?: { created_on: string }[] } }>("Cloudflare", `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${worker}/deployments`, { token });
-  const at = result?.deployments?.[0]?.created_on;
-  return { at: at ? Date.parse(at) : null };
+  const scripts = `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts`;
+  try {
+    const { result } = await askJson<{ result?: { deployments?: { created_on: string }[] } }>("Cloudflare", `${scripts}/${worker}/deployments`, { token });
+    const at = result?.deployments?.[0]?.created_on;
+    return { at: at ? Date.parse(at) : null };
+  } catch (error) {
+    if (!(error instanceof SourceError && error.kind === "missing")) throw error;
+    await askJson("Cloudflare", scripts, { token }); // The key and account are fine if this works: the site just isn't deployed there yet.
+    return { at: null };
+  }
 }
 
 /** Checks a key by reading with it. A key that fails changes nothing. */
@@ -119,9 +126,9 @@ export async function refreshSearch(product: Product, part: "quick" | "slow"): P
 
 /** Which keys a product has, for Settings. */
 export async function searchSources(productId: string) {
-  const [google, apple, cloudflare] = await Promise.all(["google", "apple", "cloudflare"].map((source) => readSaved<Partial<GoogleData>>(productId, source)));
+  const [google, apple, cloudflare] = await Promise.all(["google", "apple", "cloudflare"].map((source) => readSaved<Partial<GoogleData & Deploy>>(productId, source)));
   const plain = (saved: typeof google) => saved && { state: saved.state, problem: saved.problem };
-  return { google: google && { ...plain(google)!, property: google.data.property ?? null }, apple: plain(apple), cloudflare: plain(cloudflare) };
+  return { google: google && { ...plain(google)!, property: google.data.property ?? null }, apple: plain(apple), cloudflare: cloudflare && { ...plain(cloudflare)!, deployed: typeof cloudflare.data.at === "number" } };
 }
 
 const dataOf = async <T>(productId: string, part: string) => (await readSaved<T>(productId, part))?.data ?? null;

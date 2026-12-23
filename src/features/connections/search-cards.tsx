@@ -8,7 +8,7 @@ import type { SourceState } from "@/server/search";
 
 type Connect = (productId: string, values: Record<string, string>) => Promise<Result<void>>;
 type Source = { state: SourceState; problem: string | null } | null;
-type Sources = { google: (NonNullable<Source> & { property: string | null }) | null; apple: Source; cloudflare: Source };
+type Sources = { google: (NonNullable<Source> & { property: string | null }) | null; apple: Source; cloudflare: (NonNullable<Source> & { deployed: boolean }) | null };
 
 const labels: Record<SourceState, StateOf<"connection">> = { connected: "connected", "key-rejected": "key rejected", offline: "offline" };
 
@@ -64,7 +64,7 @@ export function SearchCards({ productId, productName, sources, onGoogle, onApple
         ]}
         help={<>In <Link href="https://appstoreconnect.apple.com/access/integrations/api" external>App Store Connect</Link>, open Users and Access, then Integrations, and add a team key. It needs to read sales, reviews and app information. Tentacle only reads.</>} />
       <SourceCard {...shared} name="Cloudflare" description="When the website was last deployed. Vercel deploys need no key" source={sources.cloudflare} onConnect={onCloudflare}
-        reads={sources.cloudflare ? "Stored in your macOS Keychain" : undefined}
+        reads={sources.cloudflare ? `${sources.cloudflare.deployed ? "" : "The website isn't deployed on Cloudflare yet. "}Stored in your macOS Keychain` : undefined}
         fields={[{ name: "account", label: "Account ID" }, { name: "token", label: "API token", secret: true }]}
         help={<>In <Link href="https://dash.cloudflare.com/profile/api-tokens" external>Cloudflare</Link>, create a custom token with one permission: Account, Workers Scripts, Read. The account ID is on the Workers overview page.</>} />
     </>

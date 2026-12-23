@@ -42,7 +42,7 @@ export async function findPlace(product: Product): Promise<Place> {
   const first = (pattern: RegExp, ...texts: string[]) => texts.map((t) => pattern.exec(t)?.[1]).find(Boolean) ?? null;
   return {
     siteFolder, siteRepo: git ? repoName(repoFrom(git, null)) : null,
-    worker: first(/^\s*"?name"?\s*[:=]\s*"([\w-]+)"/m, wrangler, toml),
+    worker: first(/(?:^|[{,])\s*"?name"?\s*[:=]\s*"([\w-]+)"/m, wrangler, toml),
     bundleId: first(/"?bundleIdentifier"?\s*:\s*["']([\w.-]+)["']/, app, config),
     playApp: first(/"?package"?\s*:\s*["']([\w.]+)["']/, app, config),
   };

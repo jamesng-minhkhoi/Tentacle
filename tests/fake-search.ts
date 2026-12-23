@@ -1,5 +1,5 @@
 /** A stand-in for Google, Apple, Cloudflare and a small website, all on this Mac. No test or demo ever talks to the real ones. */
-export type SearchTrouble = "none" | "unauthorized" | "no-site-access" | "site-down" | "apple-no-reviews";
+export type SearchTrouble = "none" | "unauthorized" | "no-site-access" | "site-down" | "apple-no-reviews" | "no-worker";
 const day = 86_400_000;
 const key = (at: number) => new Date(at).toISOString().slice(0, 10);
 const site = "example.com";
@@ -66,6 +66,7 @@ export function startFakeSearch(port = 0) {
     if (where === "www.googleapis.com") return Response.json(searchConsole(JSON.parse(body)));
     if (where === "itunes.apple.com") return Response.json({ results: [{ trackId: 42, trackName: "Sample", averageUserRating: 4.7, userRatingCount: 86, trackViewUrl: "https://apps.apple.com/app/id42" }] });
     if (where === "api.appstoreconnect.apple.com") return apple(url);
+    if (where === "api.cloudflare.com" && state.trouble === "no-worker" && url.pathname.endsWith("/deployments")) return new Response("{}", { status: 404 });
     if (where === "api.cloudflare.com") return Response.json({ result: { deployments: [{ created_on: new Date(Date.now() - 3_600_000).toISOString() }, { created_on: "2020-01-01T00:00:00Z" }] } });
     return new Response("{}", { status: 404 });
   }
