@@ -74,6 +74,14 @@ export function startFakeSearch(port = 0) {
     return body ? new Response(body, { headers: { "Content-Type": path.includes(".") ? "text/plain" : "text/html" } }) : new Response("<!doctype html>Not found", { status: 404 });
   }
 
+  const onePixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  function appStore(url: URL) {
+    if (url.pathname !== "/search") return Response.json({ results: [{ trackId: 42, trackName: "Sample", averageUserRating: 4.7, userRatingCount: 86, trackViewUrl: "https://apps.apple.com/app/id42" }] });
+    const word = url.searchParams.get("term") ?? "";
+    const results = ["Notes", "Calendar", "Music", "Maps"].map((name, i) => ({ trackId: i + 1, trackName: `${name}: every day`, artistName: "Sample maker", artworkUrl512: `https://is1-ssl.mzstatic.com/${name}/512x512bb.png` }));
+    return Response.json({ results: results.filter((r) => r.trackName.toLowerCase().includes(word)) });
+  }
+
   function answer(url: URL, where: string, body: string): Response {
     if (where.endsWith(site)) return website(url.pathname);
     if (state.trouble === "unauthorized") return new Response("{}", { status: 401 });
@@ -81,7 +89,8 @@ export function startFakeSearch(port = 0) {
     if (where === "oauth2.googleapis.com") return googleTokens(new URLSearchParams(body));
     if (url.pathname === "/webmasters/v3/sites") return Response.json({ siteEntry: state.trouble === "no-site-access" ? [] : [{ siteUrl: `sc-domain:${site}`, permissionLevel: "siteRestrictedUser" }] });
     if (where === "www.googleapis.com") return Response.json(searchConsole(JSON.parse(body)));
-    if (where === "itunes.apple.com") return Response.json({ results: [{ trackId: 42, trackName: "Sample", averageUserRating: 4.7, userRatingCount: 86, trackViewUrl: "https://apps.apple.com/app/id42" }] });
+    if (where === "itunes.apple.com") return appStore(url);
+    if (where.endsWith(".mzstatic.com")) return new Response(onePixel, { headers: { "Content-Type": "image/png" } });
     if (where === "api.appstoreconnect.apple.com") return apple(url);
     if (where === "api.cloudflare.com" && state.trouble === "no-worker" && url.pathname.endsWith("/deployments")) return new Response("{}", { status: 404 });
     if (where === "api.cloudflare.com") return Response.json({ result: { deployments: [{ created_on: new Date(Date.now() - 3_600_000).toISOString() }, { created_on: "2020-01-01T00:00:00Z" }] } });

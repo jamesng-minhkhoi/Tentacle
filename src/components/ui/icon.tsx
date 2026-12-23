@@ -9,8 +9,8 @@ import {
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
-  AppStoreLogoIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
-  KeyIcon, LinkedinLogoIcon, NotePencilIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, XLogoIcon,
+  AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
+  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
@@ -21,6 +21,7 @@ const Exclamation = (props: ComponentProps<typeof ExclamationMarkIcon>) => <Excl
 
 const icons = {
   alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,
+  "arrow-up": ArrowUpIcon, "arrow-down": ArrowDownIcon, drag: DotsSixVerticalIcon, lock: LockSimpleIcon, music: MusicNotesIcon, split: ScissorsIcon, tip: LightbulbIcon, warning: WarningCircleIcon,
   calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, "chevron-right": ChevronRightIcon, circle: CircleIcon,
   clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, exclamation: Exclamation, tick: Tick, folder: FolderIcon, "folder-open": FolderOpenIcon, home: HomeIcon, menu: HamburgerMenuIcon, inbox: TrayIcon,
   loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
@@ -36,7 +37,7 @@ const icons = {
 
 export type IconName = keyof typeof icons;
 export const iconNames = Object.keys(icons) as IconName[];
-const sizes = { sm: 14, md: 16, lg: 20 };
+const sizes = { sm: 14, md: 16, notice: 18, lg: 20 };
 
 /** Decorative by default. Add a new icon to the map above; screens never import an icon package. */
 export function Icon({ name, size = "md" }: { name: IconName; size?: keyof typeof sizes }) {

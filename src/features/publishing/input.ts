@@ -1,8 +1,10 @@
 import "server-only";
 import { stat } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { checkPost, type PostMedia } from "@/lib/threads-limits";
-import type { Channel, Draft, MediaItem } from "@/lib/types";
+import { blanksIn } from "@/lib/blanks";
+import { findIssues } from "@/lib/thread";
+import type { PostMedia } from "@/lib/threads-limits";
+import type { Channel, MediaItem, PostPart } from "@/lib/types";
 import { UserError } from "@/server/action";
 import { mediaDir } from "@/server/paths";
 import { listProductChannels, getProduct } from "@/server/db/products";
@@ -48,6 +50,18 @@ export async function readMediaList(value: unknown): Promise<MediaItem[]> {
   }));
 }
 
+const mostParts = 20;
+/** A post as its parts, in order. */
+export async function readParts(value: unknown): Promise<PostPart[]> {
+  if (!Array.isArray(value) || !value.length) throw bad();
+  if (value.length > mostParts) throw new UserError(`A thread can have up to ${mostParts} parts.`);
+  return Promise.all(value.map(async (raw: unknown) => {
+    const part = (raw ?? {}) as Partial<PostPart>;
+    const source = typeof part.source === "string" ? part.source.slice(0, 80) : "";
+    return { text: readText(part.text), media: await readMediaList(part.media), ...(source && { source }) };
+  }));
+}
+
 export async function readChannels(value: unknown, productId: string): Promise<string[]> {
   if (!Array.isArray(value)) throw bad();
   const mine = (await listProductChannels(productId)).map((c) => c.id);
@@ -60,13 +74,15 @@ export async function readProductId(value: unknown) {
   return product.id;
 }
 
-/** Same rules as the form, checked again on what is really saved. */
-export async function assertPostable(post: Pick<Draft, "caption" | "media">, channels: Channel[]) {
+/** Same rules as the form, checked again on what is really saved. `joined` holds the channels that get every part as one post. */
+export async function assertPostable(parts: PostPart[], channels: Channel[], joined: string[]) {
   if (!channels.length) throw new UserError("Pick at least one channel.");
-  if (!post.caption.trim() && !post.media.length) throw new UserError("Write something or add a picture first.");
-  const media = await withSizes(post.media);
+  if (parts.every((p) => !p.text.trim() && !p.media.length)) throw new UserError("Write something or add a picture first.");
+  const [blank] = blanksIn(...parts.map((p) => p.text));
+  if (blank) throw new UserError(`Fill in [${blank}] first.`);
+  const sized = await Promise.all(parts.map(async (p) => ({ ...p, media: await withSizes(p.media) })));
   for (const channel of channels) {
-    const [problem] = checkPost(channel.service, post.caption, media);
-    if (problem) throw new UserError(problem.text);
+    const [issue] = findIssues(channel.service, sized, joined.includes(channel.id));
+    if (issue) throw new UserError(issue.text);
   }
 }

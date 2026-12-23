@@ -1,54 +1,76 @@
 import { describe, expect, test } from "bun:test";
 import { checkFormat, cleanLink, formatPrompt, ownFormat } from "@/lib/format-rules";
-import { buildPrompt, byteLength, checkReply, copiesWords, countLinks, mergeLearned, replySchema, titleFrom, type PromptInput } from "@/lib/remix-rules";
+import { titleFrom } from "@/lib/post-title";
+import { buildPrompt, type PromptInput } from "@/lib/remix-prompt";
+import { checkDirections, checkLines, checkLook, replySchemas } from "@/lib/remix-reply";
+import { byteLength, copiesWords, inventedNumber, mergeLearned } from "@/lib/remix-rules";
 import { starterFormats } from "@/lib/starter-formats";
 import type { Asset, RemixSession } from "@/lib/types";
 
 const source = "nobody tells you that the hard part starts the day after you launch it";
-const option = (n: number, more = {}) => ({ name: `Option ${n}`, why: "Leads with the pain", text: `A post about thing ${n}`, ...more });
-const reply = (variants: unknown[], learned: unknown = []) => ({ variants, learned });
-const check = (value: unknown) => checkReply("direction", value, { source });
+const truth = { source, known: "Tentacle\nFor people who run several small products alone\n3 people wrote to me", productName: "Tentacle" };
+type Raw = { parts: unknown[]; asks?: unknown };
+const moment: Raw = { parts: ["this week I stopped checking [what you stopped checking]."], asks: [{ blank: "[what you stopped checking]", question: "What did you stop checking?" }] };
+const posts = (more: Record<string, unknown> = {}) => ({ moment, routine: { parts: ["mon: fix what broke"], asks: [] }, lesson: { parts: ["check less."], asks: [] }, facts: [], learned: [], ...more });
+const direct = (reply: unknown, more = {}) => checkDirections(reply, { ...truth, needed: 1, memory: ["For people who run several small products alone"], told: false, steered: false, ...more });
+const problem = (result: { ok: true } | { ok: false; problem: string }) => (result.ok ? null : result.problem);
+const one = (text: string) => ({ parts: [text], asks: [] });
 
-describe("checkReply", () => {
-  test("accepts exactly three good options and trims them", () => {
-    const result = check(reply([option(1, { text: "  hello  " }), option(2), option(3)], [{ part: "taste", text: " Short lines " }, { part: "voice", text: "x" }]));
-    expect(result.ok && result.value.variants[0].text).toBe("hello");
+describe("directions", () => {
+  test("three good ones are taken, with a question for each blank", () => {
+    const result = direct(posts({ learned: [{ part: "taste", text: " Short lines " }, { part: "voice", text: "x" }], facts: [{ words: "check less", from: "For people who run several small products alone" }, { words: "made up", from: "nowhere" }] }));
+    expect(result.ok && result.value.posts.moment.asks).toEqual({ "what you stopped checking": "What did you stop checking?" });
     expect(result.ok && result.value.learned).toEqual([{ part: "taste", text: "Short lines" }]);
+    expect(result.ok && result.value.facts).toEqual([{ words: "check less", from: "For people who run several small products alone" }]);
   });
 
-  test("rejects anything else, with a reason to retry on", () => {
-    const bad: unknown[] = [
-      null, "text", {}, reply([option(1), option(2)]), reply([option(1), option(2), option(3), option(4)]),
-      reply([option(1), option(2), option(3, { text: "   " })]), reply([option(1), option(2), option(3, { name: "" })]), reply([option(1), option(2), null]),
-      reply([option(1), option(1), option(3)]), reply([option(1), option(2), option(3, { text: "a".repeat(501) })]),
-      reply([option(1), option(2), option(3, { text: "https://a.co ".repeat(6) })]),
-      reply([option(1), option(2), option(3, { text: "Look, nobody tells you that the hard part starts tomorrow" })]),
-    ];
-    for (const value of bad) {
-      const result = check(value);
-      expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.problem.length).toBeGreaterThan(5);
+  test("anything missing or broken is refused with a reason", () => {
+    for (const bad of [null, "text", {}, posts({ lesson: undefined }), posts({ lesson: one("  ") }), posts({ lesson: { parts: ["a", "b"] } }), posts({ lesson: one("a".repeat(501)) }), posts({ lesson: one("Look, nobody tells you that the hard part starts tomorrow") })]) {
+      expect((problem(direct(bad)) ?? "").length).toBeGreaterThan(5);
     }
   });
 
-  test("counts bytes, not letters", () => {
-    expect(byteLength("ế")).toBe(3);
-    expect(check(reply([option(1), option(2), option(3, { text: "ế".repeat(167) })])).ok).toBe(false);
-    expect(check(reply([option(1), option(2), option(3, { text: "ế".repeat(166) })])).ok).toBe(true);
+  test("a story nobody told, and a number nobody gave, are refused", () => {
+    expect(problem(direct(posts({ moment: one("this week I stopped checking installs.") })))).toContain("never told you");
+    expect(problem(direct(posts({ moment: one("3 people wrote to me.") }), { told: true }))).toBeNull();
+    expect(problem(direct(posts({ lesson: one("I went from 40 to 900 installs.") })))).not.toBeNull();
   });
 
-  test("looks need a known kind, a real picture and words for the card", () => {
-    const look = (third: object) => checkReply("look", reply([option(1, { look: "text" }), option(2, { look: "card-dark", cardText: "Ship it" }), option(3, third)]), { source, pictureIds: ["a1"] }).ok;
-    expect(look({ look: "picture", pictureId: "a1" })).toBe(true);
-    expect(look({ look: "picture", pictureId: "made-up" })).toBe(false);
-    expect(look({ look: "card-light" })).toBe(false);
-    expect(look({ look: "video" })).toBe(false);
+  test("the product is named at most once, at the end, unless the owner asked", () => {
+    expect(problem(direct(posts({ lesson: one("check less. I'm making Tentacle for this.") })))).toBeNull();
+    expect(problem(direct(posts({ lesson: one("Tentacle is for this."), routine: one("Tentacle helps.") })))).toContain("more than one");
+    expect(problem(direct(posts({ lesson: one("Tentacle and Tentacle.") })))).toContain("more than once");
+    expect(problem(direct(posts({ lesson: one("Tentacle is for this."), routine: one("Tentacle helps.") }), { steered: true }))).toBeNull();
+  });
+});
+
+describe("first lines and pictures", () => {
+  const lines = (first: string, second = "check less this week") => checkLines({ first, second, learned: [] }, { ...truth, current: "check less.", blanks: ["what you stopped checking"] });
+  test("a new line may use the post's blanks, but never adds one or a plug", () => {
+    expect(lines("one thing I stopped checking: [what you stopped checking]").ok).toBe(true);
+    expect(lines("one thing I lost: [what you lost]").ok).toBe(false);
+    expect(lines("Tentacle checks for me").ok).toBe(false);
+    expect(lines("Check less").ok).toBe(false);
+  });
+
+  test("a card only says what the post says, on a picture that exists", () => {
+    const look = (reply: object) => checkLook(reply, { post: "check less. look when you can act on it.", pictureIds: ["a1"] }).ok;
+    expect(look({ line: "look when you can act", pictureId: "a1" })).toBe(true);
+    expect(look({ line: "check less and win" })).toBe(false);
+    expect(look({ line: "check less", pictureId: "made-up" })).toBe(false);
     expect(look({})).toBe(false);
   });
 });
 
+test("numbers must come from somewhere", () => {
+  expect(inventedNumber("1. likes\n2. your page\nthree things", "")).toBeNull();
+  expect(inventedNumber("3 things I do", "")).toBeNull();
+  expect(inventedNumber("3 people left", "")).toBe("3");
+  expect(inventedNumber("3 people left", "3 people stopped paying")).toBeNull();
+  expect(inventedNumber("$1,200 this month", "$1,200")).toBeNull();
+});
+
 test("small helpers", () => {
-  expect(countLinks("see https://a.co and www.b.co")).toBe(2);
   expect(copiesWords(source, "The hard part starts the day after you quit")).toBe(true);
   expect(copiesWords(source, "The hard part is next")).toBe(false);
   expect(titleFrom("\n\nfirst line\nsecond")).toBe("first line");
@@ -58,15 +80,15 @@ test("small helpers", () => {
 
 describe("buildPrompt", () => {
   const session: RemixSession = {
-    id: "s", productId: "p", formatId: "f", assetId: null, learned: [], draftId: null, createdAt: 0, updatedAt: 0,
+    id: "s", productId: "p", formatId: "f", assetId: null, learned: [], draftId: null, createdAt: 0, updatedAt: 0, brief: { story: null, answers: {}, facts: [], kept: null },
     rounds: [{ name: "direction", pickedId: "1", steering: null, variants: [{ id: "1", name: "Say the truth", why: "Plain", text: "picked words" }, { id: "2", name: "Joke", why: "Fun", text: "passed words" }] }],
   };
   const picture: Asset = { id: "a1", productId: "p", kind: "screenshot", name: "Home", file: "a.png", mime: "image/png", width: 1, height: 1, text: null, source: "", usedCount: 0, createdAt: 0 };
-  const input: PromptInput = { round: "hook", product: { name: "Meowchi", siteUrl: null }, format: starterFormats[0], memory: "MEMORY", asset: null, pictures: [], session, steering: null };
+  const input: PromptInput = { round: "hook", product: { name: "Tentacle", siteUrl: null }, format: starterFormats[0], memory: "MEMORY", asset: null, pictures: [], session, steering: null };
 
-  test("carries memory, the pick, the passes and the owner's words", () => {
+  test("carries memory, the pick and the owner's words", () => {
     const prompt = buildPrompt({ ...input, steering: "more casual" });
-    for (const part of ["Meowchi", "MEMORY", "picked words", "passed words", "more casual", "Never invent facts"]) expect(prompt).toContain(part);
+    for (const part of ["Tentacle", "MEMORY", "picked words", "more casual", "Never invent anything"]) expect(prompt).toContain(part);
   });
 
   test("pasted words can't close their block", () => {
@@ -77,17 +99,22 @@ describe("buildPrompt", () => {
 
   test("offers pictures only when there are some, and says what to fix on retry", () => {
     expect(buildPrompt({ ...input, round: "look" })).toContain("There are no pictures yet");
-    expect(buildPrompt({ ...input, round: "look", pictures: [picture], problem: "a post was empty" })).toMatch(/id a1: screenshot, Home[\s\S]*rejected because a post was empty/);
+    expect(buildPrompt({ ...input, round: "look", pictures: [picture], problem: "the card had no words" })).toMatch(/id a1: screenshot, Home[\s\S]*rejected because the card had no words/);
   });
 
-  test("asks for exactly three", () => {
-    expect(replySchema("look")).toMatchObject({ properties: { variants: { minItems: 3, maxItems: 3 } } });
+  test("a story is the only source for a maker post", () => {
+    const told = { ...session, rounds: [], brief: { ...session.brief, story: { number: "9 people started paying", source: "from Revenue, this month", text: "one found it through a reply" } } };
+    expect(buildPrompt({ ...input, round: "direction", session: told })).toMatch(/Add nothing to it[\s\S]*9 people started paying\none found it through a reply/);
+  });
+
+  test("asks for every part of a thread", () => {
+    expect(replySchemas.direction(3)).toMatchObject({ properties: { moment: { properties: { parts: { minItems: 3, maxItems: 3 } } } } });
   });
 });
 
 describe("formats", () => {
-  test("five starters, one per type, that fit on Threads", () => {
-    expect(new Set(starterFormats.map((f) => f.type)).size).toBe(5);
+  test("seven starters, one per type, that fit on Threads", () => {
+    expect(new Set(starterFormats.map((f) => f.type)).size).toBe(7);
     for (const f of starterFormats) expect(f.id.startsWith("starter-") && byteLength(f.example) <= 500).toBe(true);
   });
 

@@ -1,4 +1,5 @@
 import { EmptyState, Page, PageBody, PageHeader, PostGrid, PostTile } from "@/components/shared";
+import { partsOf } from "@/lib/thread";
 import { formatAgo } from "@/lib/when";
 import { listDrafts } from "@/server/db/posts";
 import { titleOf } from "./groups";
@@ -14,7 +15,7 @@ export async function DraftsScreen(props: Pick<ScreenProps, "params">) {
         {drafts.length ? (
           <PostGrid>
             {drafts.map((d) => (
-              <PostTile key={d.id} href={`${home}/queue?draft=${d.id}`} media={d.media} text={d.caption} title={titleOf(d)}
+              <PostTile key={d.id} href={`${home}/queue?draft=${d.id}`} media={d.media} text={d.caption} parts={partsOf(d).map((p) => p.text)} title={titleOf(d)}
                 detail={[d.formatName, `edited ${formatAgo(d.updatedAt, now, zone)}`].filter(Boolean).join(" · ")} />
             ))}
           </PostGrid>

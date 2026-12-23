@@ -1,4 +1,5 @@
 import { countText } from "@/lib/count";
+import { partsOf } from "@/lib/thread";
 import type { Channel } from "@/lib/types";
 import { dayKey, formatDay, formatTime, monthName } from "@/lib/when";
 import { channelNames, totalOf, type PostGroup } from "./groups";
@@ -28,7 +29,7 @@ export function monthPost(group: PostGroup, zone: string) {
 export function sentPost(group: PostGroup, channels: Channel[], zone: string) {
   const { first, posts, at } = group;
   return {
-    title: first.title || "Sent post", text: first.caption.trim(), media: first.media,
+    title: first.title || "Sent post", parts: partsOf(first).map((p) => p.text.trim()).filter(Boolean), media: first.media,
     sent: [`Sent ${at === null ? "" : `${formatDay(dayKey(at, zone))} at ${formatTime(at, zone)}`}`.trim(), group.channels].filter(Boolean).join(" · "),
     numbers: ([["views", "view"], ["likes", "like"], ["replies", "reply"]] as const).map(([name, one]) => {
       const total = totalOf(posts, name);

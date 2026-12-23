@@ -1,17 +1,21 @@
 import "server-only";
 import type { PostMedia } from "@/lib/threads-limits";
-import type { Channel, MediaItem, PostState, Product } from "@/lib/types";
-import { getAsset } from "@/server/db/create";
+import { asksOf } from "@/lib/remix-post";
+import { partsOf } from "@/lib/thread";
+import type { Channel, MediaItem, PostPart, PostState, Product } from "@/lib/types";
+import { getAsset, getRemix } from "@/server/db/create";
 import { listDrafts, listGroup } from "@/server/db/posts";
 import { channelLabel, failureText, groupPosts } from "./groups";
 import { withSizes } from "./input";
 
+export type EditorPart = Omit<PostPart, "media"> & { media: PostMedia[] };
 /** A time the user chose, or none yet. */
 export type ComposerWhen = { mode: "queue" } | { mode: "schedule"; dueAt: number | null } | { mode: "now" };
 export type ComposerChannel = Pick<Channel, "id" | "service" | "avatarUrl" | "disconnected"> & { label: string; name: string };
 export type ComposerData = {
   mode: "new" | "draft" | "post"; /** Draft id, or group id for a post. */ id: string | null;
-  caption: string; media: PostMedia[]; channelIds: string[]; when: ComposerWhen; state: PostState | null; failure: string | null; retryIds: string[];
+  parts: EditorPart[]; channelIds: string[]; /** Channels that get every part as one post. */ joined: string[];
+  /** The question behind each blank, when Remix wrote the post. */ asks: Record<string, string>; when: ComposerWhen; state: PostState | null; failure: string | null; retryIds: string[];
 };
 export type Params = Record<string, string | string[] | undefined>;
 
@@ -24,12 +28,14 @@ function defaultChannels(channels: Channel[]) {
   return (threads.length ? threads : usable.slice(0, 1)).map((c) => c.id);
 }
 
+const withFiles = (parts: PostPart[]): Promise<EditorPart[]> => Promise.all(parts.map(async (p) => ({ ...p, media: await withSizes(p.media) })));
+
 async function fromPost(groupId: string, product: Product, channels: Channel[]): Promise<ComposerData | null> {
   const posts = (await listGroup(groupId)).filter((p) => p.productId === product.id && ["scheduled", "sending", "failed"].includes(p.state));
   const [group] = groupPosts(posts, channels);
   if (!group) return null;
   return {
-    mode: "post", id: group.id, caption: group.first.caption, media: await withSizes(group.first.media), channelIds: posts.map((p) => p.channelId),
+    mode: "post", id: group.id, parts: await withFiles(partsOf(group.first)), channelIds: posts.map((p) => p.channelId), joined: posts.flatMap((p) => (p.joined ? [p.channelId] : [])), asks: {},
     when: { mode: "schedule", dueAt: group.at }, state: group.state, failure: group.state === "failed" ? failureText(group, channels) : null,
     retryIds: posts.filter((p) => p.state === "failed").map((p) => p.id),
   };
@@ -39,17 +45,21 @@ async function fromDraft(id: string, product: Product, channels: Channel[]): Pro
   const draft = (await listDrafts(product.id)).find((d) => d.id === id);
   if (!draft) return null;
   const kept = draft.channelIds.filter((c) => channels.some((x) => x.id === c));
-  return { ...blank(kept.length ? kept : defaultChannels(channels)), mode: "draft", id, caption: draft.caption, media: await withSizes(draft.media) };
+  const remix = draft.remixId ? await getRemix(draft.remixId) : null;
+  return {
+    ...blank(kept.length ? kept : defaultChannels(channels)), mode: "draft", id, parts: await withFiles(partsOf(draft)), joined: draft.joined.filter((c) => kept.includes(c)),
+    asks: remix ? asksOf(remix) : {},
+  };
 }
 
 const blank = (channelIds: string[]): ComposerData =>
-  ({ mode: "new", id: null, caption: "", media: [], channelIds, when: { mode: "queue" }, state: null, failure: null, retryIds: [] });
+  ({ mode: "new", id: null, parts: [{ text: "", media: [] }], channelIds, joined: [], asks: {}, when: { mode: "queue" }, state: null, failure: null, retryIds: [] });
 
 async function fromAsset(id: string, product: Product, channels: Channel[]): Promise<ComposerData | null> {
   const asset = await getAsset(id);
   if (!asset || asset.productId !== product.id) return null;
   const media: MediaItem[] = asset.file && asset.mime ? [{ file: asset.file, mime: asset.mime, width: asset.width ?? 0, height: asset.height ?? 0 }] : [];
-  return { ...blank(defaultChannels(channels)), caption: media.length ? "" : asset.text ?? "", media: await withSizes(media) };
+  return { ...blank(defaultChannels(channels)), parts: await withFiles([{ text: media.length ? "" : asset.text ?? "", media }]) };
 }
 
 /** Reads ?compose=new, ?draft=, ?asset= or ?post= from the queue's address. Null when nothing should open. */

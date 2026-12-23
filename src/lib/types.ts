@@ -25,27 +25,40 @@ export type Asset = {
 /** One picture or clip on a post. `file` is a name inside the media folder, served at /media/<file>. */
 export type MediaItem = { file: string; mime: string; width: number; height: number; alt?: string };
 
+/** One post of a thread. `source` says where its words came from, like "from your answers". */
+export type PostPart = { text: string; media: MediaItem[]; source?: string };
+
 export type MemoryPart = "context" | "taste" | "voice" | "pick" | "pass" | "voice-example";
 export type MemoryItem = { id: string; productId: string; part: MemoryPart; text: string; evidence: string; createdAt: number };
 
-export type FormatType = "question" | "confession" | "build-in-public" | "screenshot" | "opinion";
+export type FormatType = "thread" | "apps" | "question" | "confession" | "build-in-public" | "screenshot" | "opinion";
 
 export type Format = {
   id: string; name: string; type: FormatType; example: string; why: string; hasImage: boolean;
   source: string; createdAt: number;
 };
 
-export type Variant = { id: string; name: string; why: string; text: string; look?: string; media?: MediaItem[] };
+/** `more` holds the parts after the first. `asks` has the question behind each [blank]. */
+export type Variant = { id: string; name: string; why: string; text: string; more?: string[]; asks?: Record<string, string>; look?: string; media?: MediaItem[] };
 export type RemixRoundName = "direction" | "hook" | "look";
 export type RemixRound = { name: RemixRoundName; variants: Variant[]; pickedId: string | null; steering: string | null };
 export type Learned = { part: "context" | "taste"; text: string; evidence: string };
+/** What the owner told Tentacle for a maker story. `number` is null when they wrote it without one. */
+export type Story = { number: string | null; source: string | null; text: string };
+export type RemixBrief = {
+  story: Story | null; /** Filled blanks, by the words inside the brackets. */ answers: Record<string, string>;
+  /** Words in the options that state a saved fact, and where that fact came from. */ facts: { words: string; from: string }[];
+  /** What the draft looked like when Remix last wrote it, so a draft edited by hand is left alone. */ kept: string | null;
+};
 export type RemixSession = {
   id: string; productId: string; formatId: string; assetId: string | null; rounds: RemixRound[]; learned: Learned[];
-  draftId: string | null; createdAt: number; updatedAt: number;
+  draftId: string | null; brief: RemixBrief; createdAt: number; updatedAt: number;
 };
 
+/** `caption` and `media` are the first part. `more` holds the rest of a thread. */
 export type Draft = {
-  id: string; productId: string; title: string; caption: string; media: MediaItem[]; channelIds: string[];
+  id: string; productId: string; title: string; caption: string; media: MediaItem[]; source: string | null; more: PostPart[]; channelIds: string[];
+  /** Channels that get every part as one post, because they can't post a thread. */ joined: string[];
   formatName: string | null; remixId: string | null; createdAt: number; updatedAt: number;
 };
 
@@ -55,6 +68,7 @@ export type PostState = "sending" | "scheduled" | "published" | "failed" | "canc
 /** One post on one channel. Posts written together share a `groupId` and show as one row. */
 export type Post = {
   id: string; groupId: string; productId: string; channelId: string; title: string; caption: string; media: MediaItem[];
+  /** Parts after the first, and whether this channel got them all as one post. */ more: PostPart[]; joined: boolean;
   formatName: string | null; state: PostState; bufferPostId: string | null; dueAt: number | null; sentAt: number | null;
   error: string | null; url: string | null; metrics: Partial<Record<MetricType, number>>; metricsAt: number | null; createdAt: number;
 };

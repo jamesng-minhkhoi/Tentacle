@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, PostThumb } from "@/components/ui";
 import type { MediaItem } from "@/lib/types";
+import { PartList } from "./words-card";
 
 /** Shows that a post has several pictures, and which one is on screen. */
 export function MediaDots({ count, active = 0, size = "sm" }: { count: number; active?: number; size?: "sm" | "md" }) {
@@ -18,14 +19,14 @@ export function PostGrid({ children }: { children: ReactNode }) {
 }
 
 /** A post as a tall picture with its name below. The whole tile is the link. */
-export function PostTile({ href, media, text, title, detail }: {
-  href: string; media: MediaItem[]; text: string; title: string; detail: string;
+export function PostTile({ href, media, text, parts, title, detail }: {
+  href: string; media: MediaItem[]; text: string; /** A thread shows its parts instead of a picture. */ parts?: string[]; title: string; detail: string;
 }) {
   return (
     <li className="min-w-0">
       <Link href={href} unstyled className="focus-ring flex w-full flex-col gap-2.5 rounded-card text-primary">
         <span className="relative block h-97 w-full overflow-hidden rounded-card">
-          <PostThumb media={media[0]} text={text} size="tile" />
+          {parts && parts.length > 1 ? <span className="block size-full rounded-card px-3.5 py-4.5 shadow-[inset_0_0_0_1px_var(--border-default)]"><PartList parts={parts} size="variant" /></span> : <PostThumb media={media[0]} text={text} size="tile" />}
           <MediaDots count={media.length} />
         </span>
         <span className="block">

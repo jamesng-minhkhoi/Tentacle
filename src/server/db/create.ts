@@ -56,7 +56,7 @@ export async function getFormat(id: string) {
 export const saveFormat = (f: Format) =>
   run(
     `INSERT INTO format (id, name, type, example, why, has_image, source, created_at) VALUES (?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET name=excluded.name, type=excluded.type, example=excluded.example, why=excluded.why, has_image=excluded.has_image`,
+     ON CONFLICT(id) DO UPDATE SET name=excluded.name, type=excluded.type, example=excluded.example, why=excluded.why, has_image=excluded.has_image, created_at=excluded.created_at`,
     [f.id, f.name, f.type, f.example, f.why, Number(f.hasImage), f.source, f.createdAt],
   );
 
@@ -64,7 +64,7 @@ export const setFormatRemoved = (id: string, removed: boolean) => run("UPDATE fo
 
 const toRemix = (r: Row): RemixSession => ({
   id: String(r.id), productId: String(r.product_id), formatId: String(r.format_id), assetId: text(r.asset_id), rounds: json(r.rounds),
-  learned: json(r.learned), draftId: text(r.draft_id), createdAt: Number(r.created_at), updatedAt: Number(r.updated_at),
+  learned: json(r.learned), draftId: text(r.draft_id), brief: json(r.brief), createdAt: Number(r.created_at), updatedAt: Number(r.updated_at),
 });
 
 export async function getRemix(id: string) {
@@ -74,7 +74,7 @@ export async function getRemix(id: string) {
 
 export const saveRemix = (s: RemixSession) =>
   run(
-    `INSERT INTO remix_session (id, product_id, format_id, asset_id, rounds, learned, draft_id, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET rounds=excluded.rounds, learned=excluded.learned, draft_id=excluded.draft_id, updated_at=excluded.updated_at`,
-    [s.id, s.productId, s.formatId, s.assetId, JSON.stringify(s.rounds), JSON.stringify(s.learned), s.draftId, s.createdAt, s.updatedAt],
+    `INSERT INTO remix_session (id, product_id, format_id, asset_id, rounds, learned, draft_id, created_at, updated_at, brief) VALUES (?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET rounds=excluded.rounds, learned=excluded.learned, draft_id=excluded.draft_id, brief=excluded.brief, updated_at=excluded.updated_at`,
+    [s.id, s.productId, s.formatId, s.assetId, JSON.stringify(s.rounds), JSON.stringify(s.learned), s.draftId, s.createdAt, s.updatedAt, JSON.stringify(s.brief)],
   );

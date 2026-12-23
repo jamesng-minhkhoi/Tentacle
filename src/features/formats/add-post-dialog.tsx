@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import { LovedPostBox } from "@/components/shared";
 import { Button, Dialog, Inline, Input, Pill, Stack, Text, toast } from "@/components/ui";
-import { cleanLink, maxLovedText } from "@/lib/format-rules";
+import { cleanLink, maxLovedText, savedTypes } from "@/lib/format-rules";
 import { formatTypes } from "@/lib/remix-rules";
 import type { FormatType } from "@/lib/types";
 import { addLovedPost } from "./actions";
 
-const types = Object.entries(formatTypes) as [FormatType, string][];
+const types = savedTypes.map((t): [FormatType, string] => [t, formatTypes[t]]);
 
 export function AddPostDialog({ open, onOpenChange, onAdded, onUndo }: { open: boolean; onOpenChange: (open: boolean) => void; onAdded: () => void; onUndo: (id: string) => void }) {
   const [text, setText] = useState("");

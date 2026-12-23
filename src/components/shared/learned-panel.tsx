@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui";
 
 export function LearnedPanel({ title, note, children }: { title: string; note?: string; children?: ReactNode }) {
   return (
-    <aside aria-label={title} className="flex min-w-0 flex-1 flex-col gap-2.5 self-stretch rounded-row bg-surface p-4 min-[1240px]:max-w-[420px]">
+    <aside aria-label={title} className="flex min-w-0 flex-1 flex-col gap-2.5 self-stretch rounded-row bg-surface p-4 min-[1240px]:max-w-[420px] min-[1240px]:self-start">
       <h2 className="type-body text-primary">{title}</h2>
       {children}
       {note && <p className="rounded-tile border border-dashed border-(color:--border-dashed) px-3 py-3.5 type-caption !leading-[1.4] text-secondary">{note}</p>}

@@ -3,7 +3,7 @@ import { Fragment, useId, useState, type ReactNode } from "react";
 
 export type TrailStep = { label: string; state: "done" | "current" | "todo"; /** Set when this step can be opened. */ onOpen?: () => void };
 
-/** Direction, Hook, Look. Steps with something in them can be clicked to go back. */
+/** The steps of a remix. Steps with something in them can be clicked to go back. */
 export function StepTrail({ steps }: { steps: TrailStep[] }) {
   return (
     <ol className="flex flex-wrap items-center gap-3">
@@ -36,31 +36,32 @@ export function RemixLayout({ question, children, aside }: { question: string; c
   );
 }
 
+/** Cards line up: every card is as tall as the tallest one, and the names below start on one line. */
 export function VariantRow({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-4">{children}</div>;
+  return <div className="grid grid-cols-[repeat(auto-fill,218px)] gap-4">{children}</div>;
 }
 
 export function VariantCard({ name, why, picked, disabled, onPick, children }: { name: string; why: string; picked: boolean; disabled?: boolean; onPick: () => void; children: ReactNode }) {
   const id = useId();
   return (
     <button type="button" aria-label={`Pick ${name}`} aria-describedby={id} aria-pressed={picked} disabled={disabled} onClick={onPick}
-      className="focus-ring flex w-[218px] flex-col gap-2.5 rounded-card text-left text-primary">
+      className="focus-ring row-span-2 grid w-[218px] grid-rows-subgrid gap-y-2.5 rounded-card text-left text-primary">
       <span id={id} className={`block rounded-card transition-shadow duration-(--duration-quick) ease-(--ease-smooth-out) ${picked ? "shadow-[0_0_0_3px_var(--accent)]" : ""}`}>{children}</span>
       <span className="block">
-        <span className="block type-compact">{name}</span>
-        <span className="mt-0.5 block type-caption !leading-[1.3] text-secondary">{why}</span>
+        <span className="block type-body">{name}</span>
+        <span className="mt-0.5 block type-small !leading-[1.35] text-secondary">{why}</span>
       </span>
     </button>
   );
 }
 
 /** Holds the place of the three options while they are being written. */
-export function VariantsLoading({ label }: { label: string }) {
+export function VariantsLoading({ label, pictures }: { label: string; /** Pictures are taller than words. */ pictures?: boolean }) {
   return (
     <div role="status" aria-label={label} className="flex flex-wrap gap-4">
       {[0, 1, 2].map((i) => (
         <div key={i} aria-hidden className="flex w-[218px] flex-col gap-2.5">
-          <div className="t-skel-pulse h-97 rounded-card bg-muted" />
+          <div className={`t-skel-pulse rounded-card bg-muted ${pictures ? "h-97" : "h-84"}`} />
           <div className="flex h-[34px] flex-col justify-between">
             <div className="t-skel-pulse h-3.5 w-24 rounded-full bg-muted" />
             <div className="t-skel-pulse h-3 w-40 rounded-full bg-muted" />

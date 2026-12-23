@@ -8,7 +8,8 @@ import { loadComposer, toComposerChannel } from "./composer-data";
 import { groupPosts } from "./groups";
 import { BufferNotes, describe, loadScreen, QueueActions, SyncOnOpen, type ScreenProps } from "./load";
 import { monthPost, monthSummary, sentPost } from "./month";
-import { SentDialog } from "./sent-dialog";
+import { loadResult } from "./result";
+import { ResultDialog, SentDialog } from "./sent-dialog";
 
 /** A month of posts: what went out with its views, and what is still to come. */
 export async function CalendarScreen(props: ScreenProps) {
@@ -23,6 +24,7 @@ export async function CalendarScreen(props: ScreenProps) {
   const href = (key: string) => `${home}/calendar?month=${key}`;
   const here = href(month);
   const opened = groups.find((g) => g.state === "published" && g.id === query.sent);
+  const result = opened ? await loadResult(opened, { posts, channels, zone, now, home }) : null;
 
   return (
     <Page>
@@ -39,8 +41,9 @@ export async function CalendarScreen(props: ScreenProps) {
         ))}
       </MonthGrid>
       <SyncOnOpen shownAt={syncedAt} />
-      {opened && <SentDialog key={opened.id} {...sentPost(opened, channels, zone)} backHref={here} />}
-      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} backHref={here} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
+      {opened && result && <ResultDialog key={opened.id} {...result} backHref={here} />}
+      {opened && !result && <SentDialog key={opened.id} {...sentPost(opened, channels, zone)} backHref={here} />}
+      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} link={product.siteUrl} backHref={here} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );
 }

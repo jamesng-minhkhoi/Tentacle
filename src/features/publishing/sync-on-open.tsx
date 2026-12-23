@@ -1,11 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ComposerFooter } from "@/components/shared";
-import { Button, Text, TextButton, toast } from "@/components/ui";
+import { Button, Inline, Text, TextButton, toast } from "@/components/ui";
 import { formatAgo } from "@/lib/when";
 import { syncAction } from "./actions";
-import { retryPosts } from "./use-composer";
+import { retryPosts } from "./retry";
 import { reportUnsent } from "./send-flow";
 
 /** Shows what a sync just brought in. */
@@ -32,10 +31,10 @@ export function LastChecked({ checkedAt, now, zone }: { checkedAt: number | null
     } catch { toast.error("Couldn't refresh", "Try again."); } finally { setChecking(false); }
   };
   return (
-    <ComposerFooter action={null}>
+    <Inline gap={1.5}>
       <Text variant="small" tone="secondary">{checking ? "Checking Buffer…" : checkedAt ? `Buffer checked ${formatAgo(checkedAt, now, zone)}` : "Buffer not checked yet"}</Text>
       <TextButton disabled={checking} onClick={refresh}>Refresh</TextButton>
-    </ComposerFooter>
+    </Inline>
   );
 }
 

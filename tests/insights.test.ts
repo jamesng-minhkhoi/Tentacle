@@ -8,7 +8,7 @@ const now = new Date(2026, 11, 23, 12).getTime();
 const day = 86_400_000;
 let n = 0;
 const post = (over: Partial<Post> = {}): Post => ({
-  id: `p${++n}`, groupId: `g${n}`, productId: "x", channelId: "c", title: "", caption: "words", media: [], formatName: "Question", state: "published",
+  id: `p${++n}`, groupId: `g${n}`, productId: "x", channelId: "c", title: "", caption: "words", media: [], more: [], joined: false, formatName: "Question", state: "published",
   bufferPostId: null, dueAt: null, sentAt: now - day, error: null, url: null, metrics: {}, metricsAt: null, createdAt: now, ...over,
 });
 

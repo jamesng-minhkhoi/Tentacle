@@ -10,7 +10,7 @@ const channel = (id: string, service: string): Channel => ({
 const channels = [channel("a", "threads"), channel("b", "tiktok")];
 const now = Date.parse("2026-12-17T08:00Z");
 const post = (part: Partial<Post>): Post => ({
-  id: "1", groupId: "g", productId: "p", channelId: "a", title: "", caption: "first line\nrest", media: [], formatName: null, state: "scheduled", bufferPostId: null,
+  id: "1", groupId: "g", productId: "p", channelId: "a", title: "", caption: "first line\nrest", media: [], more: [], joined: false, formatName: null, state: "scheduled", bufferPostId: null,
   dueAt: null, sentAt: null, error: null, url: null, metrics: {}, metricsAt: null, createdAt: 0, ...part,
 });
 

@@ -11,9 +11,12 @@ import { getSetting, setSetting } from "./db/products";
 export type FormatWithImage = Format & { image: MediaItem | null };
 const imageKey = (id: string) => `format-image:${id}`;
 
-/** Adds each starter once. getFormat also finds removed ones, so a removed starter never comes back. */
+/** Adds each starter once and keeps its text current. A removed starter stays removed, because saving never touches that. */
 export async function ensureStarterFormats() {
-  for (const format of starterFormats) if (!(await getFormat(format.id))) await saveFormat(format);
+  for (const format of starterFormats) {
+    const saved = await getFormat(format.id);
+    if (!saved || (["name", "type", "example", "why", "hasImage", "createdAt"] as const).some((k) => saved[k] !== format[k])) await saveFormat(format);
+  }
 }
 
 export async function formatImage(id: string): Promise<MediaItem | null> {

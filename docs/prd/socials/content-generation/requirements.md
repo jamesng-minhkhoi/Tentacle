@@ -18,7 +18,9 @@ I can build products but I'm not good at marketing. I recognise a good post when
 ### R0: A format bank I can browse by looking
 When I want to post, I want to scroll a wall of formats that work, so I can point at one and say "that".
 
-- [ ] Formats show as visual previews. v1 has five Threads types: question, confession, build in public, screenshot, opinion. They show under All; the ones I added show under Saved. Slideshows, Video and Memes keep their tab and say "Not in this version"
+- [ ] Formats show as visual previews. There are seven Threads formats: thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. They show under Text, which opens first; the ones I added show under Saved. Slideshows, Video and Memes keep their tab and say "Not in this version"
+- [x] Each card says what the format is and how sure we are that it works, in plain words. The numbers behind that open on a click, and say they count likes and replies, not installs (2026-12-23)
+- [x] Words in a card are labelled Example, because nobody posted them (2026-12-23)
 - [ ] The bank ships with one example of each type. The [20 visual starter formats](starter-formats.md) come later
 - [ ] Each format can be removed, with Undo. A removed starter stays removed. Editing comes later
 
@@ -31,14 +33,28 @@ When I see a post I wish I'd made, I want to drop it in, so its format joins my 
 ### R2: Remix it for my product, 1 of 3 at a time
 When I pick a format, I want to choose between three variants and narrow down in rounds, so I never create from scratch and every choice teaches Tentacle about me. The word is **Remix** everywhere (as in Fastlane), never "remake". Swiping and multi-select grids were both replaced by this (2026-12-17).
 
-- [ ] Round 1, direction: three clearly different angles on the format
-- [ ] Round 2, hook: three hooks inside the direction I picked
-- [ ] Round 3, look: three treatments of the post I've narrowed to. v1 looks: words only, words with a picture from Assets, words with a quote card (light or dark)
+- [x] Round 1, direction: a moment, a routine and a lesson, each a whole post I can read to the end
+- [x] Round 2, first line: the post's own first line and two others. Then one short question for each blank
+- [x] Round 3, a picture, optional: one from Assets, or a quote card (light or dark). Its words are copied from the post. "Use words only" skips it
 - [ ] Each variant is a finished preview with a short name and why it's different
 - [ ] In any round I can say what I'm going for in my own words and get three new ones; I can go back by clicking a completed step
-- [ ] Clicking a variant picks it: rounds 1 and 2 advance immediately, round 3 selects it and shows one action, Add to queue. Nothing is queued without that; leaving keeps it as a draft
+- [ ] Clicking a variant picks it: rounds 1 and 2 advance immediately, round 3 selects it and "Open the post" shows it in the composer. Nothing is queued without Add to queue; leaving keeps it as a draft
 - [ ] Media comes from the product's Assets (R6). With no pictures there, Remix offers quote cards. A photo library comes later
 - [ ] A post never reuses the media or sentences of the post it was learned from
+- [x] Nothing is made up. A detail only I know is a blank, like `[what you stopped checking]`, and a post with an open blank can't be queued. A number nobody gave is refused
+- [x] At least two of the three directions don't name the product. One may name it once, at the end, without a link
+
+### R2a: A story that really happened (built 2026-12-23)
+When I want to write about my own work, I want to start from something true, so the post isn't made up.
+
+- [x] Maker story asks first. It offers real numbers from Revenue, Queue and Development, people before money, and leaves out a zero
+- [x] I can type my own number, or write without one. My words are all it uses
+- [x] It says that only I can see the numbers
+
+### R2b: Four apps I use (built 2026-12-23)
+- [x] I pick three apps by searching the App Store. Tentacle never picks them for me
+- [x] My product takes place 2, 3 or 4, never the first
+- [x] The line is a suggestion I can edit. The picture is drawn on this Mac
 
 ### R3: Every pick improves the product's memory
 When I choose one variant over two others, I want Tentacle to learn from it, so the next remix starts closer to right.
@@ -56,7 +72,9 @@ When I come back to make another post, I don't want to explain my product or my 
 - [ ] Each item shows where it came from (my words, a source, or how often I picked it) and is editable
 - [ ] I can add items by hand, and copy a product's taste to another product as a starting point
 
-### R5: Learn what works (Later)
+### R5: Learn what works
+- [x] Three days after a post went out, opening it says in one sentence if it did better than my normal post, with both numbers and one next step (2026-12-23)
+- [x] Normal is the middle of my last 12 posts. With fewer than 10 posts it says "Too early to tell." 10 is a starting guess (`unverified`)
 - [ ] Formats show how their posts performed, and the best rise in the bank
 
 ### R6: Posts are made from my real assets (Now, approved 2026-12-17)
@@ -95,7 +113,7 @@ When a post does much better than usual, I want to notice it where I already loo
 Placement is being picked from three options on the [proposal page](https://claude.ai/artifact/DGhwKVkTiZn4etMW3JjAYg): indicator on Sent, banner on Queue, or card on the Socials overview. Buffer's docs say post metrics are readable with a personal key (`attributed`, read 2026-12-17); which ones Threads returns is checked in phase 0 of the build plan.
 
 ## Under consideration
-- **A post with a reply.** Threads posts often put the link or the punchline in the first reply. Buffer supports it. Proposed 2026-12-17, not decided.
+- None. A post with a reply is now a thread (built 2026-12-23).
 
 ## Order of difficulty
 1. Image posts: slideshows, memes, before / after, wall of text

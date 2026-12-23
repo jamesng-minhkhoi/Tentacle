@@ -1,88 +1,131 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ErrorState, FormatPreview, Page, PageHeader, RemixLayout, SteerField, StepTrail, VariantCard, VariantRow, VariantsLoading } from "@/components/shared";
+import { BlankText, ErrorState, FormatPreview, Page, PageHeader, RemixLayout, SteerField, StepTrail, VariantCard, VariantRow, VariantsLoading, WordsCard } from "@/components/shared";
 import { Button, IconButton, Inline, Text, toast } from "@/components/ui";
-import { maxSteering, roundNames } from "@/lib/remix-rules";
-import type { MemoryItem, RemixRoundName, RemixSession } from "@/lib/types";
+import { blanksIn, fillBlanks } from "@/lib/blanks";
+import type { MakerNumber } from "@/lib/maker-numbers";
+import { asksStory, maxSteering } from "@/lib/remix-rules";
+import type { FormatType, MemoryItem, RemixRound, RemixRoundName, RemixSession } from "@/lib/types";
 import { finish } from "./actions";
+import { FirstLineStep } from "./first-line-step";
 import { Learning } from "./learning";
-import { safely, useRemix } from "./use-remix";
+import { StoryStep } from "./story-step";
+import { hasStep, roundOf, safely, stepsFor, useRemix, type Remix, type Step } from "./use-remix";
 
-const labels = ["Direction", "Hook", "Look"];
-const things = ["directions", "hooks", "looks"];
-const placeholders = ["None of these? Say what you’re going for", "None of these? “more casual”, “mention revenue”", "None of these? “use my screenshot”, “no picture”"];
-const questions = (product: string) => [`Which one feels most like ${product}?`, "Same direction. Which hook would you say?", "Last one. Which look?"];
+const labels: Record<Step, string> = { story: "Your story", direction: "Direction", hook: "First line", look: "Add a picture (optional)" };
+const things: Record<RemixRoundName, string> = { direction: "directions", hook: "first lines", look: "pictures" };
+const placeholders = { direction: "None of these? Say what you’re going for", hook: "None of these? “more casual”, “shorter”", look: "None of these? “use my screenshot”" };
 
-function Writing({ view }: { view: number }) {
+function questionFor(step: Step, product: string, withNumber: boolean) {
+  if (step === "story") return withNumber ? "Which number is the story about?" : "What are you stuck on this week?";
+  return { direction: `Which one feels most like ${product}?`, hook: "Which first line sounds like you?", look: "Want a picture with it?" }[step];
+}
+
+function Writing({ step }: { step: RemixRoundName }) {
   return (
     <>
-      <VariantsLoading label={`Writing 3 ${things[view]}`} />
+      <VariantsLoading label={`Writing 3 ${things[step]}`} pictures={step === "look"} />
       <Text variant="small" tone="secondary">This takes 10 to 40 seconds. Your picks are saved, so you can leave and come back.</Text>
     </>
   );
 }
 
-function Round({ remix, locked }: { remix: ReturnType<typeof useRemix>; locked: boolean }) {
-  const { session, view, failure } = remix;
-  const round = session.rounds[view];
-  const failed = failure?.round === view ? failure : null;
+/** Explains the blue words, and where a stated fact came from. */
+function Legend({ round, facts, sources }: { round: RemixRound; facts: RemixSession["brief"]["facts"]; sources: Record<string, string> }) {
+  const blanks = blanksIn(...round.variants.flatMap((v) => [v.text, ...(v.more ?? [])])).length > 0;
+  const said = facts.map((f) => ({ ...f, source: sources[f.from] })).filter((f) => f.source);
+  if (!blanks && !said.length) return null;
+  return (
+    <Text variant="small" tone="secondary">
+      {blanks && <BlankText text="[Blue blanks] are for you to fill in. " />}
+      {said.map((f) => `“${f.words}” comes ${f.source}.`).join(" ")}
+    </Text>
+  );
+}
+
+function Options({ remix, step, round, sources, locked }: { remix: Remix; step: "direction" | "look"; round: RemixRound; sources: Record<string, string>; locked: boolean }) {
+  const { answers, facts } = remix.session.brief;
   return (
     <>
-      {round && (
-        <VariantRow>
-          {round.variants.map((v) => (
-            <VariantCard key={v.id} name={v.name} why={v.why} picked={v.id === round.pickedId} disabled={locked} onPick={() => remix.choose(view, v.id)}>
-              <FormatPreview size="variant" text={v.text} media={v.media?.[0]} whole={v.look?.startsWith("card")} />
-            </VariantCard>
-          ))}
-        </VariantRow>
-      )}
-      {failed && <ErrorState title={`Couldn’t write 3 ${things[view]}`} description={failed.message} onRetry={() => remix.writeRound(view, failed.steering)} />}
-      {!round && !failed && <Inline><Button variant="primary" disabled={locked} onClick={() => remix.writeRound(view, null)}>{`Show me 3 ${things[view]}`}</Button></Inline>}
-      {round && <SteerField key={`${view}-${round.variants[0].id}`} placeholder={placeholders[view]} maxLength={maxSteering} disabled={locked} onSend={(words) => remix.writeRound(view, words)} />}
+      <VariantRow>
+        {round.variants.map((v) => (
+          <VariantCard key={v.id} name={v.name} why={v.why} picked={v.id === round.pickedId} disabled={locked} onPick={() => void remix.choose(step, v.id)}>
+            {step === "direction" ? <WordsCard parts={[v.text, ...(v.more ?? [])]} /> : <FormatPreview text={fillBlanks(v.text, answers)} media={v.media?.[0]} whole={v.look?.startsWith("card")} />}
+          </VariantCard>
+        ))}
+      </VariantRow>
+      <SteerField key={round.variants[0].id} placeholder={placeholders[step]} maxLength={maxSteering} disabled={locked} onSend={(words) => void remix.writeRound(step, words)} />
+      {step === "direction" && <Legend round={round} facts={facts} sources={sources} />}
     </>
   );
 }
 
-type Props = { initial: RemixSession; writing: RemixRoundName | null; known: MemoryItem | null; slug: string; productName: string; formatName: string };
+type Finishing = "words" | "picture" | null;
 
-export function RemixView({ initial, writing, known, slug, productName, formatName }: Props) {
+/** A picture is optional, so the words can leave without waiting for one. */
+function Finish({ remix, finishing, onFinish }: { remix: Remix; finishing: Finishing; onFinish: (wordsOnly: boolean) => void }) {
+  const picked = roundOf(remix.session, "look")?.pickedId;
+  return (
+    <Inline gap={3}>
+      <Button variant="primary" loading={finishing === "picture"} disabled={Boolean(remix.busy ?? finishing) || !picked} onClick={() => onFinish(false)}>Open the post</Button>
+      <Button variant="quiet" loading={finishing === "words"} disabled={remix.busy === "saving" || Boolean(finishing)} onClick={() => onFinish(true)}>Use words only</Button>
+    </Inline>
+  );
+}
+
+function Round({ remix, step, sources, locked }: { remix: Remix; step: RemixRoundName; sources: Record<string, string>; locked: boolean }) {
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const round = roundOf(remix.session, step);
+  const failed = remix.failure?.round === step ? remix.failure : null;
+  if (remix.busy === "writing") return <Writing step={step} />;
+  return (
+    <>
+      {round && (step === "hook" ? <FirstLineStep remix={remix} round={round} skipped={skipped} onSkip={setSkipped} /> : <Options remix={remix} step={step} round={round} sources={sources} locked={locked} />)}
+      {failed && <ErrorState title={`Couldn’t write 3 ${things[step]}`} description={failed.message} onRetry={() => remix.writeRound(step, failed.steering)} />}
+    </>
+  );
+}
+
+type Props = {
+  initial: RemixSession; writing: RemixRoundName | null; known: MemoryItem | null; /** Where each saved fact came from, by its words. */ sources: Record<string, string>;
+  numbers: MakerNumber[]; slug: string; productName: string; formatName: string; formatType: FormatType | null;
+};
+
+export function RemixView({ initial, writing, known, sources, numbers, slug, productName, formatName, formatType }: Props) {
   const router = useRouter();
-  const remix = useRemix(initial, writing);
+  const storyFirst = formatType !== null && asksStory(formatType);
+  const remix = useRemix(initial, writing, storyFirst);
   const { session, view, busy } = remix;
-  const [finishing, setFinishing] = useState(false);
-  const round = session.rounds[view];
-  const isWriting = busy === "writing";
-  const locked = Boolean(busy) || finishing;
-  const ready = view === roundNames.length - 1 && Boolean(round?.pickedId) && !isWriting;
+  const { story } = session.brief;
+  const [withNumber, setWithNumber] = useState(story ? story.number !== null : numbers.length > 0);
+  const [finishing, setFinishing] = useState<Finishing>(null);
+  const locked = Boolean(busy ?? finishing);
 
-  const addToQueue = async () => {
-    setFinishing(true);
-    const result = await safely(finish(session.id));
-    setFinishing(false);
-    if (result.ok) router.push(`/p/${slug}/socials/queue?draft=${result.data}`);
-    else toast.error("Couldn't save this post", result.error);
+  const openPost = async (wordsOnly: boolean) => {
+    setFinishing(wordsOnly ? "words" : "picture");
+    const result = await safely(finish(session.id, wordsOnly));
+    if (result.ok) return router.push(`/p/${slug}/socials/queue?draft=${result.data}`);
+    setFinishing(null);
+    toast.error("Couldn't open this post", result.error);
   };
 
-  const steps = labels.map((label, i) => ({
-    label,
-    state: i === view ? "current" as const : session.rounds[i]?.pickedId ? "done" as const : "todo" as const,
-    onOpen: i !== view && session.rounds[i] && !locked ? () => remix.setView(i) : undefined,
+  const all = stepsFor(storyFirst);
+  const steps = all.map((step, i) => ({
+    label: labels[step],
+    state: step === view ? "current" as const : i < all.indexOf(view) ? "done" as const : "todo" as const,
+    onOpen: step !== view && hasStep(session, step) && !locked ? () => remix.setView(step) : undefined,
   }));
 
   return (
     <Page>
-      <PageHeader title="Remix" description={`${formatName} · ${productName}`} actions={(
-        <>
-          {ready && <Button variant="primary" loading={finishing} disabled={locked} onClick={addToQueue}>Add to queue</Button>}
-          <IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/socials/formats`)} />
-        </>
-      )} />
+      <PageHeader title="Remix" description={`${formatName} · ${productName}`} actions={<IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/socials/formats`)} />} />
       <StepTrail steps={steps} />
-      <RemixLayout question={isWriting ? `Writing 3 ${things[view]} for ${productName}` : questions(productName)[view]}
-        aside={<Learning productId={session.productId} productName={productName} round={view} known={known} learned={session.learned} disabled={locked} onChange={remix.changeLearned} />}>
-        {isWriting ? <Writing view={view} /> : <Round remix={remix} locked={locked} />}
+      <RemixLayout question={busy === "writing" && view !== "story" ? `Writing 3 ${things[view]} for ${productName}` : questionFor(view, productName, withNumber)}
+        aside={<Learning productId={session.productId} productName={productName} step={view} known={known} learned={session.learned} disabled={locked} onChange={remix.changeLearned} />}>
+        {view === "story" ? <StoryStep story={story} numbers={numbers} withNumber={withNumber} busy={locked} onNumber={setWithNumber} onTell={(told) => void remix.tellStory(told)} />
+          : <Round key={view} remix={remix} step={view} sources={sources} locked={locked} />}
+        {view === "look" && <Finish remix={remix} finishing={finishing} onFinish={(wordsOnly) => void openPost(wordsOnly)} />}
       </RemixLayout>
     </Page>
   );

@@ -3,61 +3,57 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "@/components/ui";
 import { withParam } from "@/lib/address";
-import { checkPost, type PostMedia } from "@/lib/threads-limits";
 import type { Draft, Result } from "@/lib/types";
 import { formatWhen } from "@/lib/when";
-import { nextFreeSlotAction, retryPostAction, saveDraftAction, sendDraftAction, setDraftRemovedAction, undoSendAction, updatePostAction, uploadMediaAction } from "./actions";
-import type { ComposerChannel, ComposerData, ComposerWhen } from "./composer-data";
+import { readTimesAction, saveDraftAction, sendDraftAction, setDraftRemovedAction, undoSendAction, updatePostAction, uploadMediaAction } from "./actions";
+import type { ComposerChannel, ComposerData, ComposerWhen, EditorPart } from "./composer-data";
+import { checkAll } from "./post-checks";
+import { retryPosts } from "./retry";
 import { announceSent, postNow, type SendContext } from "./send-flow";
+import { plain, useParts } from "./use-parts";
+import type { Times } from "@/server/posts";
 
-export type ComposerProps = { data: ComposerData; channels: ComposerChannel[]; productId: string; /** Where closing the composer leads. */ backHref: string; /** Where this product's accounts are picked. */ accountsHref: string; zone: string; now: number };
-type Fields = { caption: string; media: PostMedia[]; channelIds: string[]; dueAt: number | null };
+export type ComposerProps = { data: ComposerData; channels: ComposerChannel[]; productId: string; /** The product's website, for "Add your link". */ link: string | null; /** Where closing the composer leads. */ backHref: string; /** Where this product's accounts are picked. */ accountsHref: string; zone: string; now: number };
+type Fields = { parts: EditorPart[]; channelIds: string[]; joined: string[]; dueAt: number | null };
 
 const largestUpload = 60 * 1024 * 1024;
-const files = (media: PostMedia[]) => media.map((m) => m.file).join("|");
-const same = (a: Fields, b: Fields) => a.caption === b.caption && files(a.media) === files(b.media) && a.channelIds.join() === b.channelIds.join() && a.dueAt === b.dueAt;
+const words = (parts: EditorPart[]) => JSON.stringify(parts.map((p) => [p.text, p.media.map((m) => m.file)]));
+const same = (a: Fields, b: Fields) => words(a.parts) === words(b.parts) && a.channelIds.join() === b.channelIds.join() && a.joined.join() === b.joined.join() && a.dueAt === b.dueAt;
 const report = (result: Result<unknown>) => { if (!result.ok) toast.error(result.error); };
 
-function useNextSlot(channelIds: string[]) {
-  const [slot, setSlot] = useState<number | null>(null);
+/** Free and taken times on the chosen channels. Null until they are known. */
+function useTimes(channelIds: string[], except: string | null) {
+  const [times, setTimes] = useState<Times | null>(null);
   const key = channelIds.join();
   useEffect(() => {
     let current = true;
-    nextFreeSlotAction(key ? key.split(",") : []).then((r) => { if (current) setSlot(r.ok ? r.data : null); }, () => undefined);
+    readTimesAction(key ? key.split(",") : [], except).then((r) => { if (current) setTimes(r.ok ? r.data : null); }, () => undefined);
     return () => { current = false; };
-  }, [key]);
-  return slot;
-}
-
-function findProblems(selected: ComposerChannel[], caption: string, media: PostMedia[]) {
-  const found = selected.flatMap((c) => checkPost(c.service, caption, media));
-  const of = (field: "caption" | "media") => [...new Set(found.filter((p) => p.field === field).map((p) => p.text))];
-  return {
-    channels: selected.filter((c) => c.disconnected).map((c) => `${c.label} is disconnected. Reconnect it in Buffer or leave it out.`),
-    caption: of("caption"), media: of("media"),
-  };
+  }, [key, except]);
+  return times;
 }
 
 export function useComposer({ data, channels, productId, backHref, zone }: ComposerProps) {
   const router = useRouter();
   const [open, setOpen] = useState(true);
   const [draftId, setDraftId] = useState(data.mode === "draft" ? data.id : null);
-  const [caption, setCaption] = useState(data.caption);
-  const [media, setMedia] = useState(data.media);
+  const post = useParts(data.parts);
   const [channelIds, setChannelIds] = useState(data.channelIds);
+  const [joined, setJoined] = useState(data.joined);
   const [when, setWhen] = useState<ComposerWhen>(data.when);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const nextSlot = useNextSlot(channelIds);
+  const times = useTimes(channelIds, data.mode === "post" ? data.id : null);
 
-  const fieldsNow = (): Fields => ({ caption, media, channelIds, dueAt: data.mode === "post" && when.mode === "schedule" ? when.dueAt : null });
-  const original: Fields = { caption: data.caption, media: data.media, channelIds: data.channelIds, dueAt: data.mode === "post" && data.when.mode === "schedule" ? data.when.dueAt : null };
+  const parts = plain(post.parts);
+  const cover = { media: parts[0].media[0], text: parts[0].text };
+  const fieldsNow = (): Fields => ({ parts, channelIds, joined, dueAt: data.mode === "post" && when.mode === "schedule" ? when.dueAt : null });
+  const original: Fields = { parts: data.parts, channelIds: data.channelIds, joined: data.joined, dueAt: data.mode === "post" && data.when.mode === "schedule" ? data.when.dueAt : null };
   const [saved, setSaved] = useState(original);
 
   const selected = channels.filter((c) => channelIds.includes(c.id));
-  const problems = findProblems(selected, caption, media);
-  const hasContent = Boolean(caption.trim()) || media.length > 0;
-  const blocked = !hasContent || !selected.length || Object.values(problems).some((p) => p.length) || (when.mode === "schedule" && when.dueAt === null);
+  const checks = checkAll({ parts, selected, joined, when, times });
+  const { hasContent } = checks;
 
   const names = (ids: string[]) => channels.filter((c) => ids.includes(c.id)).map((c) => c.label).join(", ");
   const context: SendContext = { zone, names, openDraft: (id) => router.push(withParam(backHref, "draft", id)) };
@@ -71,7 +67,7 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
   };
 
   const save = async (id = draftId): Promise<Draft | null> => {
-    const result = await saveDraftAction({ id, productId, caption, media, channelIds });
+    const result = await saveDraftAction({ id, productId, parts, channelIds, joined });
     if (!result.ok) { toast.error(result.error); return null; }
     return result.data;
   };
@@ -93,14 +89,14 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
     const id = data.id ?? "";
     const next = fieldsNow();
     const pick = (from: Fields) => ({
-      ...(next.caption !== original.caption && { caption: from.caption }), ...(files(next.media) !== files(original.media) && { media: from.media }),
+      ...(words(next.parts) !== words(original.parts) && { parts: from.parts }),
       ...(next.dueAt !== original.dueAt && from.dueAt !== null && { dueAt: from.dueAt }),
     });
     const result = await updatePostAction(id, pick(next));
     if (!result.ok) { toast.error(result.error); return; }
     leave();
     toast.undo({
-      title: "Saved", description: next.dueAt ? `Goes out ${formatWhen(next.dueAt, Date.now(), zone)}` : undefined, post: { media: media[0], text: caption },
+      title: "Saved", description: next.dueAt ? `Goes out ${formatWhen(next.dueAt, Date.now(), zone)}` : undefined, post: cover,
       onUndo: async () => report(await updatePostAction(id, pick(original))),
     });
   };
@@ -112,7 +108,7 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
     leave();
     if (data.mode === "post") { toast.show("Your changes are in Drafts", "The queued post stays as it was."); return; }
     toast.undo({
-      title: "Saved to Drafts", post: { media: media[0], text: caption },
+      title: "Saved to Drafts", post: cover,
       onUndo: async () => report(before ? await saveDraftAction({ id: before, productId, ...saved }) : await setDraftRemovedAction(draft.id, true)),
     });
   };
@@ -121,7 +117,7 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
     if (busy || uploading) return;
     const changed = !same(fieldsNow(), saved) && (hasContent || draftId !== null);
     if (!changed || (data.mode === "post" && data.state !== "scheduled")) return leave();
-    void work(data.mode === "post" && !blocked ? updatePost : keepAsDraft);
+    void work(data.mode === "post" && checks.ready ? updatePost : keepAsDraft);
   };
 
   const removeDraft = () => work(async () => {
@@ -129,7 +125,7 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
     const result = await setDraftRemovedAction(draftId, true);
     if (!result.ok) { toast.error(result.error); return; }
     leave();
-    toast.undo({ title: "Draft deleted", post: { media: media[0], text: caption }, onUndo: async () => report(await setDraftRemovedAction(draftId, false)) });
+    toast.undo({ title: "Draft deleted", post: cover, onUndo: async () => report(await setDraftRemovedAction(draftId, false)) });
   });
 
   const unqueue = () => work(async () => {
@@ -150,6 +146,7 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
 
   const upload = async (chosen: File[]) => {
     if (busy || uploading) return;
+    const key = post.current;
     setUploading(true);
     try {
       for (const file of chosen) {
@@ -157,29 +154,16 @@ export function useComposer({ data, channels, productId, backHref, zone }: Compo
         const form = new FormData();
         form.set("file", file);
         const result = await uploadMediaAction(form);
-        if (result.ok) setMedia((m) => [...m, result.data]);
+        if (result.ok) post.addMedia(key, result.data);
         else toast.error(result.error, file.name);
       }
     } catch { toast.error("That file didn't upload", "Try again."); } finally { setUploading(false); }
   };
 
+  const turn = (id: string, on: boolean) => setChannelIds((all) => channels.map((c) => c.id).filter((x) => (x === id ? on : all.includes(x))));
   return {
-    open, close, caption, setCaption, media, setMedia, channelIds, setChannelIds, when, setWhen, nextSlot, selected, problems, blocked, busy, uploading, draftId,
-    hasContent, send, savePost: () => work(updatePost), keepAsDraft: () => work(keepAsDraft), removeDraft, unqueue, retry, upload,
+    open, close, post, joined, join: (id: string) => setJoined((all) => [...all, id]), channelIds, turn, when, setWhen, times, selected, checks, busy, uploading, draftId,
+    send, savePost: () => work(updatePost), removeDraft, unqueue, retry, upload,
   };
 }
-
-/** Tries failed channels again one by one and says how each ended. True when none is still failing. */
-export async function retryPosts(ids: string[]) {
-  let fine = true;
-  for (const id of ids) {
-    const result = await retryPostAction(id);
-    if (!result.ok) { toast.error(result.error); fine = false; continue; }
-    const { state, error } = result.data;
-    if (state === "failed") { toast.error("Still not going through", error ?? undefined); fine = false; }
-    else if (state === "published") toast.success("This post already went out", "Nothing was sent twice.");
-    else if (state === "sending") toast.show("Waiting for Buffer to confirm", "Check again in a minute.");
-    else toast.success("Back in the queue");
-  }
-  return fine;
-}
+export type ComposerState = ReturnType<typeof useComposer>;

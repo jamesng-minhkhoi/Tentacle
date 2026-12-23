@@ -26,7 +26,7 @@ export function announceSent(draft: Draft, posts: Post[], mode: When["mode"], { 
   toast.undo({
     title: problem ? `Added to queue for ${label(accepted)}` : "Added to queue",
     description: problem ?? (dueAt.length ? `Goes out ${formatWhen(Math.min(...dueAt), Date.now(), zone)}` : undefined),
-    post: picture(draft),
+    post: draft.media.length ? picture(draft) : undefined,
     onUndo: async () => {
       const result = await undoSendAction(draft.id);
       if (result.ok) openDraft(result.data.id);

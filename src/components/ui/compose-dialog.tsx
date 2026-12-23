@@ -5,10 +5,12 @@ import { Icon } from "./icon";
 
 const places = {
   compose: "top-[max(1rem,calc(50dvh-314px))] max-h-[calc(100dvh-max(1rem,50dvh-314px)-1rem)] max-w-[980px]",
+  write: "top-1/2 max-h-[calc(100dvh-2rem)] max-w-[680px] -translate-y-1/2",
+  result: "top-1/2 max-h-[calc(100dvh-2rem)] max-w-[640px] -translate-y-1/2",
   post: "top-1/2 max-h-[calc(100dvh-2rem)] max-w-[720px] -translate-y-1/2",
 };
 
-/** A preview on the left, words on the right: 980px for writing, 720px for looking at one post. */
+/** A preview on the left, words on the right. `write` is 680px without a preview, `result` 640px, `post` 720px. */
 export function ComposeDialog({ title, open, onOpenChange, preview, actions, size = "compose", children }: {
   title: string; open: boolean; onOpenChange: (open: boolean) => void; preview?: ReactNode; size?: keyof typeof places; /** Sits beside the close button. */ actions?: ReactNode; children: ReactNode;
 }) {

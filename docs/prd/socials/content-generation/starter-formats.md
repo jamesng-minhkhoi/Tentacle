@@ -4,7 +4,7 @@ The 20 visual formats the bank ships with. Draft: chosen from common short-form 
 
 [Requirements](requirements.md)
 
-Not in v1. v1 ships five Threads formats instead, in [starter-formats.ts](../../../../src/lib/starter-formats.ts).
+Not in v1. v1 ships seven Threads formats instead, in [starter-formats.ts](../../../../src/lib/starter-formats.ts).
 
 ## Slideshows
 1. Listicle: [n] things that [outcome]

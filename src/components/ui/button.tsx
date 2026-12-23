@@ -6,15 +6,15 @@ import { Link } from "./link";
 import { IconSwap } from "./motion-primitives";
 
 const buttonVariants = cva(
-  "focus-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-full type-label transition-[opacity,background-color,color] duration-(--duration-quick) ease-(--ease-smooth-out) disabled:pointer-events-none disabled:opacity-40",
+  "focus-ring inline-flex shrink-0 items-center justify-center gap-2 rounded-full type-label transition-[opacity,background-color,color] duration-(--duration-quick) ease-(--ease-smooth-out) disabled:pointer-events-none",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-on-accent shadow-[var(--button-primary-shadow)] hover:opacity-90",
-        secondary: "bg-canvas text-primary shadow-[var(--button-secondary-shadow)] hover:bg-surface",
-        soft: "bg-surface text-primary hover:bg-muted",
-        quiet: "text-secondary hover:text-primary hover:bg-surface",
-        danger: "bg-danger-bg text-danger hover:opacity-80",
+        primary: "bg-accent text-on-accent shadow-[var(--button-primary-shadow)] hover:opacity-90 disabled:not-aria-busy:bg-muted disabled:not-aria-busy:text-neutral disabled:not-aria-busy:shadow-none aria-busy:opacity-60",
+        secondary: "bg-canvas text-primary shadow-[var(--button-secondary-shadow)] hover:bg-surface disabled:opacity-40",
+        soft: "bg-surface text-primary hover:bg-muted disabled:opacity-40",
+        quiet: "text-secondary hover:text-primary hover:bg-surface disabled:opacity-40",
+        danger: "bg-danger-bg text-danger hover:opacity-80 disabled:opacity-40",
       },
       size: { sm: "h-9", md: "h-11", lg: "h-13" },
       iconOnly: { false: "", true: "" },

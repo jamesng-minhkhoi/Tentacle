@@ -11,6 +11,7 @@ export { Link } from "./link";
 export { Menu, type MenuItem } from "./menu";
 export { IconSwap, Notice, SkeletonReveal, TextSwap } from "./motion-primitives";
 export { Pill } from "./pill";
+export { Popover, PopoverRow } from "./popover";
 export { PostThumb, mediaUrl } from "./post-thumb";
 export { Select, type SelectOption } from "./select";
 export { Tabs, type TabItem } from "./tabs";

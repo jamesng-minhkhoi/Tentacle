@@ -2,14 +2,16 @@ import "server-only";
 import type { Channel, MediaItem, MetricType, PostingSlot } from "@/lib/types";
 import { readMedia } from "../media";
 import { call, graphql, uploadUrl } from "./http";
-import { PublishError, type NewPost, type Publisher, type RemotePost, type UploadedMedia } from ".";
+import { PublishError, type NewPart, type NewPost, type Publisher, type RemotePost, type UploadedMedia } from ".";
 
 const postFields = `id channelId text status dueAt sentAt createdAt externalLink error { message }
-  assets { mimeType } metrics { type value } metricsUpdatedAt`;
+  assets { mimeType } metrics { type value } metricsUpdatedAt
+  metadata { ... on ThreadsPostMetadata { thread { text } } ... on TwitterPostMetadata { thread { text } } }`;
 
 type ApiPost = {
   id: string; channelId: string; text: string; status: string; dueAt: string | null; sentAt: string | null; createdAt: string; externalLink: string | null;
   error: { message: string } | null; assets: { mimeType: string }[]; metrics: { type: string; value: number }[] | null; metricsUpdatedAt: string | null;
+  metadata: { thread?: { text: string | null }[] | null } | null;
 };
 
 const states: Record<string, RemotePost["state"]> = { scheduled: "scheduled", sending: "sending", sent: "published", error: "failed" };
@@ -29,6 +31,7 @@ const toPost = (p: ApiPost): RemotePost => ({
   id: p.id, channelId: p.channelId, text: p.text, state: states[p.status] ?? "scheduled", dueAt: time(p.dueAt), sentAt: time(p.sentAt),
   createdAt: Date.parse(p.createdAt), url: p.externalLink, error: p.error?.message ?? null, metrics: toMetrics(p.metrics),
   metricsAt: time(p.metricsUpdatedAt), hasMedia: p.assets.length > 0,
+  thread: p.metadata?.thread?.length ? p.metadata.thread.map((t) => t.text ?? "") : null,
 });
 
 type MutationReply = { post?: ApiPost; id?: string; message?: string };
@@ -40,6 +43,13 @@ function accepted(reply: MutationReply): RemotePost {
 }
 
 const assetInput = ({ id, kind, alt }: UploadedMedia) => ({ [kind]: { id, ...(alt && kind === "image" ? { metadata: { altText: alt } } : {}) } });
+/** Buffer keeps a thread per network. Every part goes in, the first one too, and the post's own text repeats that first part. */
+function threadInput(service: string, parts: NewPart[]) {
+  const network = service === "threads" ? "threads" : service === "twitter" || service === "x" ? "twitter" : null;
+  if (!network) throw new PublishError("rejected", "This channel can't post a thread.");
+  return { metadata: { [network]: { thread: parts.map((p) => ({ text: p.text, assets: p.assetIds.map(assetInput) })) } } };
+}
+const firstPart = ([first]: NewPart[]) => ({ text: first?.text ?? "", assets: (first?.assetIds ?? []).map(assetInput) });
 const iso = (at: number) => new Date(at).toISOString();
 
 function modeInput(when: NewPost["when"]) {
@@ -83,16 +93,16 @@ async function upload(organizationId: string, media: MediaItem): Promise<Uploade
   return { id: asset.id, kind: media.mime.startsWith("video/") ? "video" : "image", alt: media.alt };
 }
 
-async function create({ channel, text, assetIds, when }: NewPost): Promise<RemotePost> {
-  const metadata = channel.service === "instagram" ? { metadata: { instagram: { type: "post", shouldShareToFeed: true } } } : {};
-  const input = { channelId: channel.id, text, assets: assetIds.map(assetInput), schedulingType: "automatic", ...modeInput(when), ...metadata };
+async function create({ channel, parts, when }: NewPost): Promise<RemotePost> {
+  const metadata = channel.service === "instagram" ? { metadata: { instagram: { type: "post", shouldShareToFeed: true } } } : parts.length > 1 ? threadInput(channel.service, parts) : {};
+  const input = { channelId: channel.id, ...firstPart(parts), schedulingType: "automatic", ...modeInput(when), ...metadata };
   const data = await graphql<{ createPost: MutationReply }>(
     `mutation ($input: CreatePostInput!) { createPost(input: $input) { ... on PostActionSuccess { post { ${postFields} } } ... on MutationError { message } } }`, { input });
   return accepted(data.createPost);
 }
 
-async function edit(id: string, { text, assetIds, dueAt }: { text?: string; assetIds?: UploadedMedia[]; dueAt?: number }): Promise<RemotePost> {
-  const input = { id, text, assets: assetIds?.map(assetInput), ...(dueAt ? modeInput({ mode: "schedule", dueAt }) : {}) };
+async function edit(id: string, { service, parts, thread, dueAt }: { service: string; parts?: NewPart[]; thread?: boolean; dueAt?: number }): Promise<RemotePost> {
+  const input = { id, ...(parts && firstPart(parts)), ...(parts && thread && threadInput(service, parts)), ...(dueAt ? modeInput({ mode: "schedule", dueAt }) : {}) };
   const data = await graphql<{ editPost: MutationReply }>(
     `mutation ($input: EditPostInput!) { editPost(input: $input) { ... on PostActionSuccess { post { ${postFields} } } ... on MutationError { message } } }`, { input });
   return accepted(data.editPost);

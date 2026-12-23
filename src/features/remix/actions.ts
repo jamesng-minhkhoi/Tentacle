@@ -1,9 +1,10 @@
 "use server";
+import { maxOwnNumber, maxStory } from "@/lib/maker-numbers";
 import { maxSteering, roundNames } from "@/lib/remix-rules";
-import type { Learned, RemixRoundName, RemixSession, Result } from "@/lib/types";
+import type { Learned, RemixRoundName, RemixSession, Result, Story } from "@/lib/types";
 import { act, UserError } from "@/server/action";
 import { listMemory, saveMemory, setMemoryRemoved } from "@/server/db/create";
-import { changeLearned, finishRemix, pickVariant, startRemix, writeRound } from "@/server/remix";
+import { answerBlank, changeLearned, finishRemix, pickVariant, startRemix, tellStory, writeRound } from "@/server/remix";
 
 /** Actions are open endpoints, so nothing about the arguments is taken for granted. */
 function id(value: unknown): string {
@@ -33,8 +34,24 @@ export async function pick(sessionId: string, round: RemixRoundName, variantId: 
   return act(() => pickVariant(id(sessionId), roundName(round), id(variantId)));
 }
 
-export async function finish(sessionId: string): Promise<Result<string>> {
-  return act(() => finishRemix(id(sessionId)));
+const words = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
+
+/** What really happened. The options are written from these words and nothing else. */
+export async function tell(sessionId: string, story: Story): Promise<Result<RemixSession>> {
+  return act(() => {
+    const text = words(story.text, maxStory);
+    if (!text) throw new UserError("Write a sentence first.");
+    const number = words(story.number, maxOwnNumber) || null;
+    return tellStory(id(sessionId), { number, source: number ? words(story.source, 100) || null : null, text });
+  });
+}
+
+export async function fillBlank(sessionId: string, blank: string, answer: string): Promise<Result<RemixSession>> {
+  return act(() => answerBlank(id(sessionId), id(blank), typeof answer === "string" ? answer : ""));
+}
+
+export async function finish(sessionId: string, wordsOnly: boolean): Promise<Result<string>> {
+  return act(() => finishRemix(id(sessionId), Boolean(wordsOnly)));
 }
 
 const lesson = (item: Learned | null): Learned | null =>

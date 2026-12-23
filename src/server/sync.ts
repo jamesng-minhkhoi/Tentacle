@@ -1,4 +1,5 @@
 import "server-only";
+import { outgoing, partsOf } from "@/lib/thread";
 import type { Post } from "@/lib/types";
 import { getConnection, noteBuffer } from "./connections";
 import { newId } from "./db";
@@ -12,19 +13,29 @@ const live: Post["state"][] = ["sending", "scheduled", "failed", "published"];
 /** Networks and link shorteners may change spacing and links, so compare the words only. */
 const words = (value: string) => value.replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
 
+/** The first words Buffer has for this post. */
+const sentWords = (post: Post) => words(outgoing(partsOf(post), post.joined)[0].text);
+
 /** Finds a post whose create call never got an answer. */
 export function findLost(post: Post, remote: RemotePost[], known: Set<string>) {
-  return remote.find((r) => r.channelId === post.channelId && !known.has(r.id) && r.createdAt >= post.createdAt - 120_000 && words(r.text) === words(post.caption));
+  return remote.find((r) => r.channelId === post.channelId && !known.has(r.id) && r.createdAt >= post.createdAt - 120_000 && words(r.text) === sentWords(post));
 }
 
 export const fromRemote = (r: RemotePost) => ({
   state: r.state, bufferPostId: r.id, dueAt: r.dueAt, sentAt: r.sentAt, error: r.error, url: r.url,
 });
 
+/** Words changed in Buffer. A post joined into one can't be cut into parts again, so it keeps its own. */
+function changedWords(post: Post, r: RemotePost): Partial<Pick<Post, "caption" | "more">> {
+  if (post.joined && post.more.length) return {};
+  const same = r.thread?.length === post.more.length + 1;
+  return { caption: r.text || post.caption, ...(same && post.more.length && { more: post.more.map((p, i) => ({ ...p, text: r.thread?.[i + 1] || p.text })) }) };
+}
+
 async function update(post: Post, r: RemotePost) {
-  // Words changed in Buffer show up here too. Metrics stop after 30 days, so an empty answer never erases old numbers.
+  // Metrics stop after 30 days, so an empty answer never erases old numbers.
   const metrics = r.metricsAt ? { metrics: r.metrics, metricsAt: r.metricsAt } : {};
-  const changed = await patchPost(post.id, { ...fromRemote(r), caption: r.text || post.caption, ...metrics }, live);
+  const changed = await patchPost(post.id, { ...fromRemote(r), ...changedWords(post, r), ...metrics }, live);
   if (changed && r.metricsAt) await saveMetricDay(post.id, new Date(r.metricsAt).toISOString().slice(0, 10), r.metrics);
 }
 
@@ -35,7 +46,7 @@ const worthShowing = (r: RemotePost) => r.state !== "failed" || (r.dueAt ?? r.cr
 async function adopt(r: RemotePost, productId: string) {
   const id = newId();
   await insertPost({
-    id, groupId: `buffer-${r.id}`, productId, channelId: r.channelId, title: "", caption: r.text, media: [], formatName: null,
+    id, groupId: `buffer-${r.id}`, productId, channelId: r.channelId, title: "", caption: r.text, media: [], more: (r.thread ?? []).slice(1).map((text) => ({ text, media: [] })), joined: false, formatName: null,
     ...fromRemote(r), metrics: r.metrics, metricsAt: r.metricsAt, createdAt: r.createdAt,
   });
 }

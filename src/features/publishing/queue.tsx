@@ -1,5 +1,6 @@
 import { EmptyState, FreeSlot, Page, PageBody, PageHeader, QueueDay, QueueList, QueueRow, StatusChip } from "@/components/shared";
 import { settingsOf } from "@/lib/modules";
+import { partsOf } from "@/lib/thread";
 import type { Channel } from "@/lib/types";
 import { dayTitle, formatTime, formatWhen } from "@/lib/when";
 import { listPosts } from "@/server/db/posts";
@@ -13,7 +14,7 @@ function Row({ group, href, zone, now, channels }: { group: PostGroup; href: str
   const failed = group.state === "failed";
   const missed = failed && group.at !== null ? `was due ${formatWhen(group.at, now, zone)}` : null;
   return (
-    <QueueRow at={group.at === null ? "Now" : formatTime(group.at, zone)} href={`${href}?post=${group.id}`} media={group.first.media[0]} text={group.first.caption} title={group.title}
+    <QueueRow at={group.at === null ? "Now" : formatTime(group.at, zone)} href={`${href}?post=${group.id}`} media={group.first.media[0]} text={group.first.caption} parts={partsOf(group.first).length} title={group.title}
       detail={[group.first.formatName, group.channels, missed].filter(Boolean).join(" · ")} problem={failed ? failureText(group, channels) : undefined}
       status={<StatusChip object="post" state={group.state === "failed" || group.state === "sending" ? group.state : "scheduled"} />}
       action={failed && !group.id.startsWith("buffer-") && <RetryButton ids={group.posts.filter((p) => p.state === "failed").map((p) => p.id)} />} />
@@ -50,7 +51,7 @@ export async function QueueScreen(props: ScreenProps) {
         </QueueList>
       </PageBody>
       <SyncOnOpen shownAt={syncedAt} />
-      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} backHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
+      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} link={product.siteUrl} backHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );
 }

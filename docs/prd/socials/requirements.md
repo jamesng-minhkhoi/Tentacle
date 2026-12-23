@@ -18,19 +18,25 @@ Social posts for each product are scattered, written by hand and easy to drop fo
 ### R1: Write a post (Now)
 When I want to post about a product, I want one composer for all its channels, so I write once and see how it will look.
 
-- [ ] New post opens a dialog with this product's channels, the text, a preview per channel and a character count per channel
-- [ ] If the product has a Threads channel, it is listed first, selected by default, and its preview is the one shown first
+- [ ] New post opens a dialog with this product's channels, and the post in the shape people will read it. Its count shows the channel with the least room left
+- [ ] If the product has a Threads channel, it is listed first and selected by default
 - [ ] A text-only post, or text with one image, is a complete Threads post: media is not required for Threads
 - [ ] I can write it myself, generate it, or tell the AI what to change
 - [ ] Save draft keeps the post in Drafts without sending anything to Buffer
 - [ ] A post over a selected channel's character limit cannot be queued, and the channel is named
 - [ ] A post can carry images or video, shown as it will appear
+- [x] A post can have parts. I can add, split, move and remove them, and add my link with one click. It is never added for me (2026-12-23)
+- [x] LinkedIn, Instagram and TikTok can't post a thread. I can join the parts into one post for them, or leave them out (2026-12-23)
+- [x] A long first part gets one tip, which never stops the post (2026-12-23)
 
 ### R2: Queue and schedule it (Now)
 When a post is ready, I want to drop it into the next free slot or pick a time, so it goes out without me being there.
 
 - [ ] The primary action is Add to queue (next free slot), Schedule (chosen time) or Post now
 - [ ] Nothing is sent to Buffer until I press that action
+- [x] The time shows as a sentence, "Goes out tomorrow at 18:30". Clicking it lists free times (2026-12-23)
+- [x] A time another post already has can't be picked, and that post is never moved (2026-12-23)
+- [x] A post that isn't ready says what is missing, and its button is grey (2026-12-23)
 - [ ] A scheduled post can be edited or cancelled before it goes out
 - [ ] A failed post shows the reason and can be retried without posting twice
 
@@ -71,7 +77,6 @@ Targets are proposed (`unverified`) until confirmed.
 
 ## Publishing in v1 (added 2026-12-23)
 - Closing a post saves it in Drafts, with Undo. There is no Save draft button, except when the product has no channel yet
-- One preview is shown at a time. The character count of each channel, next to Caption, switches it
 - Threads: 500 counted as UTF-8 bytes, 5 links counting repeats, JPG and PNG only, up to 8 MB. X 280, LinkedIn 3000, Instagram and TikTok 2200 characters
 - Post now waits 10 seconds with Undo. If the window closes first, nothing is sent and the post stays in Drafts
 - Queue shows free times for the next 7 days. A time with a post on any channel is taken

@@ -36,16 +36,19 @@ await connectBuffer("stand-in-key-123");
 for (const id of ["ch-threads", "ch-x"]) await assignChannel(id, "p1");
 
 const numbers = (views?: number) => (views === undefined ? {} : { views, likes: Math.round(views / 24), replies: Math.round(views / 160), reposts: Math.round(views / 300) });
+const threadOf = (first: string, rest: string[]) => (rest.length ? { thread: [first, ...rest].map((text) => ({ text })) } : null);
 const toApi = (metrics: ReturnType<typeof numbers>) => (metrics.views === undefined ? null
   : [{ type: "views", value: metrics.views }, { type: "reactions", value: metrics.likes }, { type: "comments", value: metrics.replies }, { type: "reposts", value: metrics.reposts }]);
 
-async function post(id: string, title: string, formatName: string, at: number, change: { channels?: string[]; image?: number; error?: string; views?: number } = {}) {
+async function post(id: string, title: string, formatName: string, at: number, change: { channels?: string[]; image?: number; error?: string; views?: number; more?: string[] } = {}) {
   const sent = at < now;
-  for (const channelId of change.channels ?? ["ch-threads"]) {
+  const { channels = ["ch-threads"], more: words = [] } = change;
+  const more = words.map((text) => ({ text, media: [] }));
+  for (const channelId of channels) {
     const state = change.error ? "failed" as const : sent ? "published" as const : "scheduled" as const;
     const metrics = numbers(change.views);
     const row = {
-      id: `${id}-${channelId}`, groupId: id, productId: "p1", channelId, title, caption: title, media: change.image === undefined ? [] : media(change.image), formatName, state,
+      id: `${id}-${channelId}`, groupId: id, productId: "p1", channelId, title, caption: title, media: change.image === undefined ? [] : media(change.image), more, joined: false, formatName, state,
       bufferPostId: `demo-${id}-${channelId}`, dueAt: at, sentAt: sent && !change.error ? at : null, error: change.error ?? null, url: null, metrics,
       metricsAt: change.views === undefined ? null : now, createdAt: at - 24 * hour,
     };
@@ -54,7 +57,7 @@ async function post(id: string, title: string, formatName: string, at: number, c
     fake.state.posts.push({
       id: row.bufferPostId, channelId, text: title, status: change.error ? "error" : sent ? "sent" : "scheduled", dueAt: date(at), sentAt: date(row.sentAt), createdAt: date(row.createdAt),
       externalLink: null, error: change.error ? { message: change.error } : null, assets: [], metricsUpdatedAt: date(row.metricsAt),
-      metrics: toApi(metrics),
+      metrics: toApi(metrics), metadata: threadOf(title, words),
     });
   }
 }
@@ -63,6 +66,8 @@ const next = channelSlots({ timezone: "Europe/London", schedule: ["mon", "tue", 
 await post("q1", "I run 4 products alone", "Question", next[1], { image: 3 });
 await post("q2", "4 tabs I closed forever", "Build in public", next[2], { image: 1, channels: ["ch-threads", "ch-x"] });
 await post("q3", "me opening 9 dashboards to see if anyone used my app", "Confession", next[4]);
+const list = ["1. yesterday’s likes\n2. your store page\n3. the thing you shipped this morning", "look when you can act on it."];
+await post("q4", "check less. what can wait until Friday:", "Thread with a list", next[5], { more: list });
 const names = ["Question", "Confession", "Build in public", "Screenshot", "Short opinion"];
 const words = ["what 90 days of posting taught me", "unpopular opinion: you don’t need more features.", "building in public, week 1", "nobody tells you that the hard part starts the day after launch", "what tab do you open first in the morning?"];
 for (let i = 0; i < 28; i++) await post(`s${i}`, words[i % words.length], names[(i * 3) % 5], now - (i * 25 + 5) * hour, { views: i === 0 ? undefined : 900 + ((i * 7919) % 6400), image: i % 2 ? undefined : i });
@@ -70,8 +75,10 @@ await post("f1", "I stopped paying for 6 tools", "Short opinion", now - 30 * hou
 
 const drafts: [string, string, number][] = [["4 tabs I closed forever", "Build in public", 2], ["wait, you can do that?", "Screenshot", 20], ["it’s 2am and I have one (1) user", "Confession", 50], ["i shipped something boring today and it’s the best thing i’ve made", "Short opinion", 70]];
 for (const [i, [caption, formatName, ago]] of drafts.entries()) {
-  await saveDraft({ id: `d${i}`, productId: "p1", title: caption, caption, media: i < 2 ? media(i + 4) : [], channelIds: ["ch-threads"], formatName, remixId: null, createdAt: now - ago * hour, updatedAt: now - ago * hour });
+  await saveDraft({ id: `d${i}`, productId: "p1", title: caption, caption, media: i < 2 ? media(i + 4) : [], source: null, more: [], joined: [], channelIds: ["ch-threads"], formatName, remixId: null, createdAt: now - ago * hour, updatedAt: now - ago * hour });
 }
+
+await saveDraft({ id: "d9", productId: "p1", title: "this week I stopped checking", caption: "this week I stopped checking [what you stopped checking]. here’s what I noticed:", media: [], source: null, more: list.map((text) => ({ text, media: [] })), joined: [], channelIds: ["ch-threads"], formatName: "Thread with a list", remixId: null, createdAt: now - hour, updatedAt: now - hour });
 
 const asset = { productId: "p1", mime: null, file: null, width: null, height: null, text: null, usedCount: 0 };
 await saveAsset({ ...asset, id: "a1", kind: "quote", name: "A nice review", text: "this replaced four tabs for me", source: "You saved this", createdAt: now - 72 * hour });

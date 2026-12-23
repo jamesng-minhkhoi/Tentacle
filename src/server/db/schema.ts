@@ -32,4 +32,13 @@ export const migrations: string[][] = [
   [`UPDATE product SET areas = replace(areas, '"growth"', '"posts","website","mobile"')`],
   // Replaces icon_asset_id, which was never filled in.
   [`ALTER TABLE product ADD COLUMN icon TEXT`],
+  // Threads: the parts after the first, channels that get them as one post, and what the owner told Remix.
+  [
+    `ALTER TABLE draft ADD COLUMN more TEXT NOT NULL DEFAULT '[]'`,
+    `ALTER TABLE draft ADD COLUMN joined TEXT NOT NULL DEFAULT '[]'`,
+    `ALTER TABLE draft ADD COLUMN source TEXT`,
+    `ALTER TABLE post ADD COLUMN more TEXT NOT NULL DEFAULT '[]'`,
+    `ALTER TABLE post ADD COLUMN joined INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE remix_session ADD COLUMN brief TEXT NOT NULL DEFAULT '{"story":null,"answers":{},"facts":[],"kept":null}'`,
+  ],
 ];

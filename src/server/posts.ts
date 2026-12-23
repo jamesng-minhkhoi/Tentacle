@@ -1,13 +1,15 @@
 import "server-only";
 import { channelSlots, freeSlots } from "@/lib/slots";
+import { blanksIn } from "@/lib/blanks";
 import { retitle } from "@/lib/post-title";
-import type { Channel, Draft, MediaItem, Post } from "@/lib/types";
+import { findIssues, fromParts, outgoing, partsOf, tidyParts } from "@/lib/thread";
+import type { Channel, Draft, Post, PostPart } from "@/lib/types";
 import { UserError } from "./action";
 import { noteBuffer } from "./connections";
 import { newId, run } from "./db";
 import { getDraft, getPost, insertPost, listAllPosts, listGroup, patchPost, saveDraft, setDraftRemoved } from "./db/posts";
 import { listChannels } from "./db/products";
-import { PublishError, publisher, type UploadedMedia } from "./publisher";
+import { PublishError, publisher, type NewPart } from "./publisher";
 import { findLost, fromRemote } from "./sync";
 
 export { syncPosts } from "./sync";
@@ -41,9 +43,19 @@ async function targets(draft: Draft): Promise<Channel[]> {
   return found as Channel[];
 }
 
-function checkWords(channel: Channel, caption: string, media: MediaItem[]) {
-  if (!caption.trim() && !media.length) throw new UserError("Write something or add a picture first.");
-  if (channel.service === "threads" && Buffer.byteLength(caption) > 500) throw new UserError("This is too long for Threads. The limit is 500.");
+function checkWords(channel: Channel, parts: PostPart[], joined: boolean) {
+  if (parts.some((p) => !p.text.trim() && !p.media.length)) throw new UserError("Write something or add a picture first.");
+  const [blank] = blanksIn(...parts.map((p) => p.text));
+  if (blank) throw new UserError(`Fill in [${blank}] first.`);
+  const [issue] = findIssues(channel.service, parts, joined);
+  if (issue) throw new UserError(issue.text);
+}
+
+const minuteOf = (at: number | null) => at !== null && Math.floor(at / 60_000);
+/** Two posts never share a time on one channel, and a post that has a time keeps it. */
+function checkFree(channelIds: string[], dueAt: number, posts: Post[]) {
+  const other = posts.find((p) => channelIds.includes(p.channelId) && ["scheduled", "sending"].includes(p.state) && minuteOf(p.dueAt) === minuteOf(dueAt));
+  if (other) throw new UserError(`That time is taken by “${other.title || "another post"}”. Pick another time.`);
 }
 
 async function checkRoom(channel: Channel, when: When, posts: Post[]) {
@@ -52,16 +64,29 @@ async function checkRoom(channel: Channel, when: When, posts: Post[]) {
   if (when.mode !== "now" && waiting >= queueLimit) throw new UserError(`The queue for ${channel.displayName} is full. Buffer's Free plan holds ${queueLimit} posts per channel.`);
 }
 
-async function uploadAll(channels: Channel[], media: MediaItem[]) {
-  const uploads = new Map<string, UploadedMedia[]>();
-  for (const id of new Set(channels.map((c) => c.organizationId))) uploads.set(id, await Promise.all(media.map((m) => publisher.upload(id, m))));
+/** Every part with its pictures already at Buffer, for each Buffer organization. */
+async function uploadAll(channels: Channel[], parts: PostPart[]) {
+  const uploads = new Map<string, NewPart[]>();
+  for (const id of new Set(channels.map((c) => c.organizationId))) {
+    uploads.set(id, await Promise.all(parts.map(async (p) => ({ text: p.text, assetIds: await Promise.all(p.media.map((m) => publisher.upload(id, m))) }))));
+  }
   return uploads;
 }
 
+/** The same parts as one post, for a channel that can't post a thread. The words come from the same rule the form shows. */
+const forChannel = (uploaded: NewPart[], parts: PostPart[], joined: boolean): NewPart[] =>
+  joined && parts.length > 1 ? [{ text: outgoing(parts, true)[0].text, assetIds: uploaded.flatMap((p) => p.assetIds) }] : uploaded;
+
 /** Hands one saved post to Buffer and records exactly what is known afterwards. */
-async function deliver(post: Post, channel: Channel, assetIds: UploadedMedia[], when: When): Promise<Post> {
+async function deliver(post: Post, channel: Channel, uploaded: NewPart[], when: When): Promise<Post> {
   try {
-    const remote = await publisher.create({ channel, text: post.caption, assetIds, when });
+    const parts = forChannel(uploaded, partsOf(post), post.joined);
+    const remote = await publisher.create({ channel, parts, when });
+    // Half a thread must not go out. It can only be stopped while it still waits for its time.
+    if (parts.length > 1 && remote.thread && remote.thread.length !== parts.length && remote.state === "scheduled") {
+      await publisher.remove(remote.id);
+      throw new PublishError("rejected", `Buffer kept ${remote.thread.length} of ${parts.length} parts, so this post was taken back out.`);
+    }
     await patchPost(post.id, fromRemote(remote));
     await noteBuffer(null);
   } catch (error) {
@@ -81,13 +106,15 @@ export async function sendDraft(draft: Draft, when: When): Promise<Post[]> {
     const channels = await targets(saved);
     if (when.mode === "schedule" && !(when.dueAt > Date.now())) throw new UserError("Pick a time that hasn't passed yet.");
     const existing = await listAllPosts();
-    for (const channel of channels) { checkWords(channel, saved.caption, saved.media); await checkRoom(channel, when, existing); }
-    const uploads = await withBuffer(() => uploadAll(channels, saved.media));
+    const parts = tidyParts(partsOf(saved));
+    if (when.mode === "schedule") checkFree(channels.map((c) => c.id), when.dueAt, existing);
+    for (const channel of channels) { checkWords(channel, parts, saved.joined.includes(channel.id)); await checkRoom(channel, when, existing); }
+    const uploads = await withBuffer(() => uploadAll(channels, parts));
     // Taking the draft off the list is the claim: only one request can win it.
     if ((await run("UPDATE draft SET removed_at = ? WHERE id = ? AND removed_at IS NULL", [Date.now(), saved.id])) !== 1) throw new UserError("This post was already sent.");
     const rows = channels.map((channel): Post => ({
-      id: newId(), groupId: saved.id, productId: saved.productId, channelId: channel.id, title: saved.title, caption: saved.caption, media: saved.media,
-      formatName: saved.formatName, state: "sending", bufferPostId: null, dueAt: when.mode === "schedule" ? when.dueAt : null, sentAt: null, error: null,
+      id: newId(), groupId: saved.id, productId: saved.productId, channelId: channel.id, title: saved.title, caption: parts[0].text, media: parts[0].media,
+      more: parts.slice(1), joined: saved.joined.includes(channel.id), formatName: saved.formatName, state: "sending", bufferPostId: null, dueAt: when.mode === "schedule" ? when.dueAt : null, sentAt: null, error: null,
       url: null, metrics: {}, metricsAt: null, createdAt: Date.now(),
     }));
     for (const row of rows) await insertPost(row);
@@ -124,27 +151,43 @@ export async function undoSend(groupId: string): Promise<Draft> {
       for (const p of posts.filter((x) => !x.bufferPostId)) await patchPost(p.id, { state: "cancelled" });
     });
     const latest = posts[0];
-    await saveDraft({ ...draft, caption: latest.caption, media: latest.media, updatedAt: Date.now() });
+    await saveDraft({ ...draft, caption: latest.caption, media: latest.media, more: latest.more, updatedAt: Date.now() });
     await setDraftRemoved(groupId, false);
     return await getDraft(groupId) ?? draft;
   });
 }
 
-export async function updateScheduled(groupId: string, change: { caption?: string; media?: MediaItem[]; dueAt?: number }): Promise<Post[]> {
+type Change = { parts?: PostPart[]; dueAt?: number };
+
+async function sendChange(posts: Post[], channels: Channel[], { parts, dueAt }: Change) {
+  // Buffer's docs don't say if a thread survives an edit that leaves it out, so a thread is always sent whole.
+  const whole = posts.some((p) => p.more.length && !p.joined);
+  const sent = parts ?? (whole ? partsOf(posts[0]) : null);
+  const uploads = sent ? await uploadAll(channels, sent) : null;
+  const changed = (post: Post) => {
+    if (!parts) return {};
+    const { caption, media, more } = fromParts(parts);
+    return { caption, media, more, title: retitle(post, caption) };
+  };
+  for (const post of posts) {
+    const { service = "", organizationId = "" } = channels.find((c) => c.id === post.channelId) ?? {};
+    const uploaded = uploads?.get(organizationId);
+    const thread = !post.joined && Math.max(post.more.length + 1, sent?.length ?? 0) > 1;
+    const remote = await publisher.edit(post.bufferPostId ?? "", { service, dueAt, thread, parts: sent && uploaded ? forChannel(uploaded, sent, post.joined) : undefined });
+    await patchPost(post.id, { ...fromRemote(remote), ...changed(post) });
+  }
+}
+
+export async function updateScheduled(groupId: string, change: Change): Promise<Post[]> {
   return exclusive(groupId, async () => {
     const posts = await liveGroup(groupId);
     if (!posts.length || posts.some((p) => p.state !== "scheduled" || !p.bufferPostId)) throw new UserError("Only posts waiting in the queue can be changed.");
     if (change.dueAt !== undefined && !(change.dueAt > Date.now())) throw new UserError("Pick a time that hasn't passed yet.");
     const channels = (await listChannels()).filter((c) => posts.some((p) => p.channelId === c.id));
-    for (const channel of channels) checkWords(channel, change.caption ?? posts[0].caption, change.media ?? posts[0].media);
-    await withBuffer(async () => {
-      const uploads = change.media ? await uploadAll(channels, change.media) : null;
-      for (const post of posts) {
-        const organizationId = channels.find((c) => c.id === post.channelId)?.organizationId ?? "";
-        const remote = await publisher.edit(post.bufferPostId ?? "", { text: change.caption, dueAt: change.dueAt, assetIds: uploads?.get(organizationId) });
-        await patchPost(post.id, { ...fromRemote(remote), caption: change.caption ?? post.caption, title: retitle(post, change.caption ?? post.caption), media: change.media ?? post.media });
-      }
-    });
+    const parts = change.parts && tidyParts(change.parts);
+    if (change.dueAt !== undefined) checkFree(channels.map((c) => c.id), change.dueAt, (await listAllPosts()).filter((p) => p.groupId !== groupId));
+    if (parts) for (const channel of channels) checkWords(channel, parts, posts.some((p) => p.channelId === channel.id && p.joined));
+    await withBuffer(() => sendChange(posts, channels, { parts, dueAt: change.dueAt }));
     return liveGroup(groupId);
   });
 }
@@ -172,7 +215,7 @@ export async function retryPost(postId: string): Promise<Post> {
       }
       const when: When = post.dueAt && post.dueAt > Date.now() ? { mode: "schedule", dueAt: post.dueAt } : { mode: "queue" };
       await checkRoom(channel, when, (await listAllPosts()).filter((p) => p.id !== post.id));
-      const uploads = await uploadAll([channel], post.media);
+      const uploads = await uploadAll([channel], partsOf(post));
       if (post.bufferPostId) await publisher.remove(post.bufferPostId).catch(() => undefined);
       await patchPost(post.id, { state: "sending", bufferPostId: null, error: null });
       return deliver(post, channel, uploads.get(channel.organizationId) ?? [], when);
@@ -180,11 +223,16 @@ export async function retryPost(postId: string): Promise<Post> {
   });
 }
 
-/** Next free time across these channels' Buffer slots, or null when no slots are known. */
-export async function nextFreeSlot(channelIds: string[]): Promise<number | null> {
+export type Times = { /** Next free times, soonest first. */ free: number[]; taken: { at: number; title: string }[] };
+
+/** Free and taken times on these channels. A time counts as free when none of them uses it. `except` is the post being edited. */
+export async function readTimes(channelIds: string[], except: string | null = null): Promise<Times> {
   const channels = (await listChannels()).filter((c) => channelIds.includes(c.id));
-  const waiting = (await listAllPosts()).filter((p) => p.state === "scheduled" || p.state === "sending");
+  const waiting = (await listAllPosts()).filter((p) => (p.state === "scheduled" || p.state === "sending") && channelIds.includes(p.channelId) && p.groupId !== except);
   const now = Date.now();
-  const next = channels.flatMap((c) => freeSlots(channelSlots(c, now, now + 14 * 86_400_000), waiting.filter((p) => p.channelId === c.id).map((p) => p.dueAt))[0] ?? []);
-  return next.length ? Math.min(...next) : null;
+  const slots = [...new Set(channels.flatMap((c) => channelSlots(c, now, now + 14 * 86_400_000)))].sort((a, b) => a - b);
+  return {
+    free: freeSlots(slots, waiting.map((p) => p.dueAt)).slice(0, 12),
+    taken: waiting.flatMap((p) => (p.dueAt === null ? [] : { at: p.dueAt, title: p.title || p.caption.split("\n")[0] })),
+  };
 }

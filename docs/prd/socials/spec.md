@@ -12,7 +12,7 @@ Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No re
 | Queue, Calendar view | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Calendar) |
 | Drafts | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Drafts) |
 | A sent post, opened (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Sent) |
-| New post (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Composer) |
+| New post, threads, the time and the result after 3 days | [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) |
 
 ## Interface states (described, not designed)
 loading, empty, typical, error with retry, stale (with last sync time), Buffer not connected (links to Settings).

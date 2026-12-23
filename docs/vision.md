@@ -12,7 +12,7 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 - **A central space organised by product.** I pick a product first, and everything about it is inside: its socials, growth, development and revenue.
 - **Content generation** inside Socials, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep them in my taste. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
 - **A content scheduler** inside Socials: queue the post and Buffer publishes it.
-- **In v1, five Threads formats:** question, confession or lesson, build-in-public update, screenshot with one line, short opinion. Posts are in English. Slideshows and video come later (decided 2026-12-23).
+- **In v1, seven Threads formats:** thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Tentacle never makes up a fact, a number or a story: it leaves a blank for me to fill. Posts are in English. Slideshows and video come later (decided 2026-12-23).
 - **An overview per product** that shows what's going on with it.
 - **Development and Revenue show real numbers** (decided 2026-12-23): Development reads GitHub through the `gh` login on this Mac, Revenue adds up RevenueCat (the app stores, one key per product) and Polar (my own checkout, one token for all). All of them only read.
 - **Search, inside Growth:** how people find a product through Google, the app stores and AI answers. It shows the numbers, says what to fix next, and drafts each fix for me to approve (decided and built 2026-12-23).

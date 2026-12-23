@@ -1,16 +1,17 @@
 "use server";
 import { retitle } from "@/lib/post-title";
 import type { PostMedia } from "@/lib/threads-limits";
-import type { Draft, MediaItem, Post, Result } from "@/lib/types";
+import { fromParts, partsOf, tidyParts } from "@/lib/thread";
+import type { Draft, Post, PostPart, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
 import { newId } from "@/server/db";
 import { getDraft, listDrafts, listGroup, saveDraft, setDraftRemoved } from "@/server/db/posts";
 import { listProductChannels } from "@/server/db/products";
 import { saveMedia } from "@/server/media";
-import { nextFreeSlot, retryPost, sendDraft, syncPosts, undoSend, updateScheduled, type When } from "@/server/posts";
-import { assertPostable, readChannels, readId, readMediaList, readProductId, readText, readTime } from "./input";
+import { readTimes, retryPost, sendDraft, syncPosts, undoSend, updateScheduled, type Times, type When } from "@/server/posts";
+import { assertPostable, readChannels, readId, readParts, readProductId, readTime } from "./input";
 
-export type DraftInput = { id: string | null; productId: string; caption: string; media: MediaItem[]; channelIds: string[] };
+export type DraftInput = { id: string | null; productId: string; parts: PostPart[]; channelIds: string[]; /** Channels that get every part as one post. */ joined: string[] };
 
 /** Drafts still in the list. A removed or already sent one is not. */
 async function openDraft(id: string): Promise<Draft> {
@@ -24,10 +25,11 @@ export async function saveDraftAction(input: DraftInput): Promise<Result<Draft>>
   return act(async () => {
     const before = input.id === null ? null : await openDraft(readId(input.id));
     const productId = before?.productId ?? await readProductId(input.productId);
-    const caption = readText(input.caption);
+    const words = fromParts(tidyParts(await readParts(input.parts)));
+    const channelIds = await readChannels(input.channelIds, productId);
     const draft: Draft = {
-      id: before?.id ?? newId(), productId, caption, title: retitle(before, caption), media: await readMediaList(input.media),
-      channelIds: await readChannels(input.channelIds, productId), formatName: before?.formatName ?? null, remixId: before?.remixId ?? null,
+      id: before?.id ?? newId(), productId, ...words, title: retitle(before, words.caption),
+      channelIds, joined: (await readChannels(input.joined, productId)).filter((c) => channelIds.includes(c)), formatName: before?.formatName ?? null, remixId: before?.remixId ?? null,
       createdAt: before?.createdAt ?? Date.now(), updatedAt: Date.now(),
     };
     await saveDraft(draft);
@@ -64,33 +66,33 @@ export async function sendDraftAction(draftId: string, when: When): Promise<Resu
   return act(async () => {
     const time = readWhen(when);
     const draft = await openDraft(readId(draftId));
-    await assertPostable(draft, (await listProductChannels(draft.productId)).filter((c) => draft.channelIds.includes(c.id)));
+    await assertPostable(tidyParts(partsOf(draft)), (await listProductChannels(draft.productId)).filter((c) => draft.channelIds.includes(c.id)), draft.joined);
     return sendDraft(draft, time);
   });
 }
 
 export const undoSendAction = async (groupId: string): Promise<Result<Draft>> => act(() => undoSend(readId(groupId)));
 
-export async function updatePostAction(groupId: string, change: { caption?: string; media?: MediaItem[]; dueAt?: number }): Promise<Result<Post[]>> {
+export async function updatePostAction(groupId: string, change: { parts?: PostPart[]; dueAt?: number }): Promise<Result<Post[]>> {
   return act(async () => {
     const id = readId(groupId);
     const posts = (await listGroup(id)).filter((p) => p.state !== "cancelled");
     if (!posts.length) throw new UserError("This post is no longer in the queue.");
     const next = {
-      ...(change.caption !== undefined && { caption: readText(change.caption) }),
-      ...(change.media !== undefined && { media: await readMediaList(change.media) }),
+      ...(change.parts !== undefined && { parts: tidyParts(await readParts(change.parts)) }),
       ...(change.dueAt !== undefined && { dueAt: readTime(change.dueAt) }),
     };
     const channels = (await listProductChannels(posts[0].productId)).filter((c) => posts.some((p) => p.channelId === c.id));
-    if (next.caption !== undefined || next.media) await assertPostable({ caption: next.caption ?? posts[0].caption, media: next.media ?? posts[0].media }, channels);
+    if (next.parts) await assertPostable(next.parts, channels, posts.flatMap((p) => (p.joined ? [p.channelId] : [])));
     return updateScheduled(id, next);
   });
 }
 
 export const retryPostAction = async (postId: string): Promise<Result<Post>> => act(() => retryPost(readId(postId)));
 
-export async function nextFreeSlotAction(channelIds: string[]): Promise<Result<number | null>> {
-  return act(async () => nextFreeSlot(Array.isArray(channelIds) ? channelIds.slice(0, 50).map(readId) : []), { refresh: false });
+/** Free and taken times on these channels. `except` is the post being edited. */
+export async function readTimesAction(channelIds: string[], except: string | null): Promise<Result<Times>> {
+  return act(async () => readTimes(Array.isArray(channelIds) ? channelIds.slice(0, 50).map(readId) : [], except === null ? null : readId(except)), { refresh: false });
 }
 
 export const syncAction = async (force = false): Promise<Result<{ syncedAt: number | null; error: string | null }>> =>

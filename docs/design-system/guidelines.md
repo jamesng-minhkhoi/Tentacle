@@ -37,6 +37,7 @@ White page, near-black text, soft gray panels with large radii, pill controls, a
 
 ## Components
 - **K1 Primary button**: pill, 44 high (52 for a hero action), accent fill, white label, `shadow-accent`. One per screen. Trailing arrow only when it moves you to another screen.
+- **K1a Primary button, not ready**: solid `bg-muted` with `text-neutral`, no shadow. Never a faded orange. The line next to it says what is missing. Decided 2026-12-23.
 - **K2 Secondary button**: pill, white, `shadow-hairline`, ink label.
 - **K3 Quiet action**: text only in `text-secondary`, e.g. "see more details →".
 - **K4 Input**: pill, white, `shadow-hairline`, leading icon optional. The primary button may sit inside the input's right end.
