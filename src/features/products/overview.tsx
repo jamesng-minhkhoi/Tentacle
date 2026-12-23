@@ -1,5 +1,5 @@
 import { ChartEmpty, ChartPanel, ChartRows, Dashboard, DashboardRow, Funnel, LineChart, Page, PageHeader, PostRow, RangeMenu, TrendStat } from "@/components/shared";
-import { Link } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { dayKeys, dayLabel, postTitle, readPeriod, statsFor } from "@/features/growth";
 import { FreshRevenue, mrrStat, newPaying, payingStat } from "@/features/revenue";
 import { isOn, moduleIds, modules, settingsOf } from "@/lib/modules";
@@ -36,12 +36,12 @@ function UpNext({ queued, channels, slug, now }: { queued: Post[]; channels: Cha
   );
 }
 
-/** Nothing here to draw a chart from: say what is on, and where to turn on more. */
+/** Nothing here to draw a chart from: say what is on. The Settings button is right above. */
 function NoCharts({ product }: { product: Product }) {
   const on = moduleIds.filter((m) => isOn(product, m)).map((m) => modules[m].name);
   return (
     <ChartPanel title="Nothing to show here yet">
-      <ChartEmpty>{on.length ? `${new Intl.ListFormat("en").format(on)} ${on.length > 1 ? "are" : "is"} on, with ${on.length > 1 ? "their" : "its"} own page in the sidebar.` : "Every part of Tentacle is off for this product."} This page fills in with Posts or Revenue. <Link href={settingsOf(product.slug)}>Open settings</Link></ChartEmpty>
+      <ChartEmpty>{on.length ? `${new Intl.ListFormat("en").format(on)} ${on.length > 1 ? "are" : "is"} on, with ${on.length > 1 ? "their" : "its"} own page in the sidebar.` : "Every part of Tentacle is off for this product."} This page fills in with Posts or Revenue.</ChartEmpty>
     </ChartPanel>
   );
 }
@@ -85,7 +85,7 @@ export async function ProductOverview({ product, days: asked }: { product: Produ
   const month = dayKeys(activity.now, 30).map((key) => ({ label: dayLabel(key), value: 0 }));
   return (
     <Page>
-      <PageHeader title={product.name} description="Overview" actions={charts && <RangeMenu value={days} unit="days" options={periods} />} />
+      <PageHeader title={product.name} description="Overview" actions={<>{charts && <RangeMenu value={days} unit="days" options={periods} />}<Button icon="settings" href={settingsOf(product.slug)}>Settings</Button></>} />
       <Dashboard>
         {revenue && <FreshRevenue productIds={[product.id]} fetchedAt={revenue.fetchedAt} />}
         {charts ? <Stats {...shown} /> : <NoCharts product={product} />}

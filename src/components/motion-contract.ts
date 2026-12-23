@@ -145,6 +145,7 @@ export const motionContract = {
   ConfirmDialog: { motion: "none", why: "Composes Dialog and Notice, which own open/close motion." },
   List: { motion: "none", why: "List container; loading reveal delegates to SkeletonReveal." },
   ListRow: { motion: "none", why: "List row; loading reveal delegates to SkeletonReveal." },
+  Breadcrumb: { motion: "none", why: "Color token transition only." },
   PageHeader: { motion: "none", why: "Page header; loading reveal delegates to SkeletonReveal." },
   RootDocument: { motion: "none", why: "Root document HTML/body wrapper." },
   Section: { motion: "none", why: "Section wrapper; loading reveal delegates to SkeletonReveal." },

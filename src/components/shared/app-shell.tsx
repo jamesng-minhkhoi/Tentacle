@@ -6,10 +6,12 @@ import { navCurrent, navRow, NavTree, type NavNode } from "./nav-tree";
 
 export type NavProduct = { name: string; href: string; icon?: string | null; areas: NavNode[] };
 
-function NavRow({ href, label, leading, open }: { href: string; label: string; leading?: ReactNode; open?: boolean }) {
-  const current = usePathname() === href;
+function NavRow({ href, label, leading, open, also }: { href: string; label: string; leading?: ReactNode; open?: boolean; /** A page behind this one that has no row of its own. */ also?: string }) {
+  const path = usePathname();
+  const here = path === href;
+  const current = here || path === also;
   return (
-    <Link href={href} unstyled aria-current={current ? "page" : undefined} className={`${navRow} h-9 gap-2.5 px-3 type-body ${current ? navCurrent : open ? "text-primary" : "text-secondary"}`}>
+    <Link href={href} unstyled aria-current={here ? "page" : current ? "true" : undefined} className={`${navRow} h-9 gap-2.5 px-3 type-body ${current ? navCurrent : open ? "text-primary" : "text-secondary"}`}>
       {leading}<span className="truncate">{label}</span>
     </Link>
   );
@@ -25,8 +27,8 @@ function ProductNav({ product, first }: { product: NavProduct; first: boolean })
   const open = inside || (first && !path.startsWith("/p/"));
   return (
     <>
-      <NavRow href={product.href} label={product.name} open={open} leading={<ProductAvatar name={product.name} icon={product.icon} size="sm" quiet />} />
-      {open && <NavTree id={product.href} nodes={product.areas} />}
+      <NavRow href={product.href} label={product.name} open={open} also={`${product.href}/settings`} leading={<ProductAvatar name={product.name} icon={product.icon} size="sm" quiet />} />
+      {open && product.areas.length > 0 && <NavTree id={product.href} nodes={product.areas} />}
       <div className="h-2.5 shrink-0" />
     </>
   );

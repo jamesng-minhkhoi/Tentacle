@@ -26,6 +26,7 @@ export { FormatCard, FormatGrid, FormatPreview } from "./format-parts";
 export { LearnedItem, LearnedPanel } from "./learned-panel";
 export { LovedPostBox } from "./loved-post-box";
 export { RemixLayout, SteerField, StepTrail, VariantCard, VariantRow, VariantsLoading, type TrailStep } from "./remix-parts";
+export { Breadcrumb, type Crumb } from "./breadcrumb";
 export { PageHeader } from "./page-header";
 export { MediaDots, PostGrid, PostTile } from "./post-tile";
 export { FreeSlot, QueueDay, QueueList, QueueRow } from "./queue-list";

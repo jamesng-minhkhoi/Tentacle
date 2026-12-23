@@ -3,7 +3,7 @@
  * Radix Icons (15px grid) for interface icons, Phosphor where Radix has no equivalent.
  */
 import {
-  ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckIcon, ChevronDownIcon, CircleIcon, ClockIcon,
+  ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CircleIcon, ClockIcon,
   ChatBubbleIcon, CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HamburgerMenuIcon, HomeIcon,
   FileTextIcon, GitHubLogoIcon, GlobeIcon, HeartIcon, IdCardIcon, ImageIcon, LayersIcon, Link2Icon, ListBulletIcon, LoopIcon, MobileIcon, PaperPlaneIcon, PersonIcon,
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
@@ -21,7 +21,7 @@ const Exclamation = (props: ComponentProps<typeof ExclamationMarkIcon>) => <Excl
 
 const icons = {
   alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,
-  calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, circle: CircleIcon,
+  calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, "chevron-right": ChevronRightIcon, circle: CircleIcon,
   clock: ClockIcon, code: CodeIcon, dollar: CurrencyDollarIcon, exclamation: Exclamation, tick: Tick, folder: FolderIcon, "folder-open": FolderOpenIcon, home: HomeIcon, menu: HamburgerMenuIcon, inbox: TrayIcon,
   loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
   play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,

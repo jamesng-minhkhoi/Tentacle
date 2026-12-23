@@ -17,7 +17,7 @@ When I start or adopt a product, I want to register it, so I can see and automat
 ### R2
 When I focus on one product, I want to filter Tentacle to it, so I can ignore the others.
 
-- [x] The product is the top level of navigation; its modules and its own Settings appear inside it
+- [x] The product is the top level of navigation; its modules appear inside it. Its own Settings open from a button on its overview ([rules](../settings/requirements.md#r7-where-a-products-settings-open-now))
 - [x] Each product chooses which modules it shows ([rules](../settings/requirements.md#r4-modules-per-product-now))
 - [x] Turning a module off hides it and keeps its data
 - [x] Each product has its own icon in the sidebar, which I can change ([rules](../settings/requirements.md#r6-an-icon-for-each-product-now))

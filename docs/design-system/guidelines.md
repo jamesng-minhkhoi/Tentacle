@@ -114,6 +114,7 @@ Decided 2026-12-17. Too many buttons on one screen is cognitive load; the defaul
 5. **Save automatically.** No "Save draft" button.
 6. **Rare actions go in a `⋯` menu.** Filters appear only once there is enough content to need them.
 7. **Close is an `×`.** Going back in a stepped flow is clicking a completed step.
+8. **A page the sidebar doesn't list has a breadcrumb** above its title (Petio › Settings). It is the way back, so there is no Back button next to it, and the sidebar keeps the row it belongs to marked.
 
 ## A new page is the last resort
 Decided 2026-12-17. Before adding a page, route or sidebar item, find the screen or object that can already carry the feature.

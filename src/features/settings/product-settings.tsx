@@ -41,7 +41,7 @@ export async function ProductSettings({ product, open }: { product: Product; ope
   const panel = (module: Module) => ({ ...shared, module, on: isOn(product, module) });
   return (
     <Page roomy>
-      <PageHeader title="Settings" description={name} />
+      <PageHeader title="Settings" trail={[{ label: name, href: `/p/${product.slug}` }, { label: "Settings" }]} />
       {sources.reading && <FreshSearch key={`${product.siteUrl} ${product.folderPath}`} productId={id} />}
       <SettingsList openAt={open}>
         <SettingsPanel>

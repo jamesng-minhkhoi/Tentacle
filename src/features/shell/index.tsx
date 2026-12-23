@@ -30,7 +30,6 @@ async function toNav(product: Product): Promise<NavProduct> {
     ...(growing.length ? [{ label: "Growth", href: posts ? growth : undefined, items: growing }] : []),
     ...(isOn(product, "development") ? [{ label: "Development", icon: "code" as const, href: `${home}/development` }] : []),
     ...(isOn(product, "revenue") ? [{ label: "Revenue", icon: "dollar" as const, href: `${home}/revenue` }] : []),
-    { label: "Settings", icon: "settings", href: `${home}/settings` },
   ];
   return {
     name: product.name, href: home, icon: product.icon, areas,

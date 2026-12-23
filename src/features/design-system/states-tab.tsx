@@ -152,6 +152,7 @@ function SkeletonAndEmptyStates() {
             actions={<Button variant="primary">New draft</Button>}
             loading={loading}
           />
+          <PageHeader title="Settings" trail={[{ label: "Tentacle", href: "/design-system" }, { label: "Settings" }]} loading={loading} />
           <Section title="Recent activity" description="Posts queued this week." loading={loading}>
             <Panel><Text>Loaded section content replaces the skeleton in place.</Text></Panel>
           </Section>

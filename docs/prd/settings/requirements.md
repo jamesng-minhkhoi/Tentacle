@@ -62,6 +62,15 @@ When I look at the sidebar, I want each product to have its own icon, so I find 
 
 Not included: emoji, and choosing a color for symbols or letters.
 
+### R7: Where a product's settings open (Now)
+When I work inside a product, I want its sidebar to hold only the pages I work in, so settings I rarely change stay out of the way.
+
+- [x] A Settings button sits at the top right of the product's overview, in the same corner whichever modules are on
+- [x] The sidebar has no Settings row inside a product. The shared Settings stays at the bottom
+- [x] A product's Settings has a breadcrumb, the product then Settings. The product's name goes back to its overview
+- [x] While its Settings are open, the product stays marked in the sidebar
+- [x] Links from other screens still open the exact row
+
 ## Non-goals
 - User accounts and roles
 
