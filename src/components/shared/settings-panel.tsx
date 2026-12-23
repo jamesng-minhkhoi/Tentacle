@@ -25,7 +25,7 @@ export function SettingsPanel({ icon, title, description, action, off = false, c
   icon?: IconName; title?: string; description?: string; /** A switch or a status, on the right. */ action?: ReactNode; off?: boolean; children?: ReactNode;
 }) {
   return (
-    <section className="rounded-lg bg-surface px-6 py-1">
+    <section className={`rounded-lg bg-surface px-6 py-1 ${title ? "" : "not-last:mb-4"}`}>
       {title && (
         <div className="flex items-center gap-3 py-3.5">
           {icon && <span className="flex w-5 shrink-0 justify-center text-secondary"><Icon name={icon} size="lg" /></span>}
