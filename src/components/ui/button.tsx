@@ -41,6 +41,8 @@ export type ButtonProps = Native & {
   loading?: boolean;
   /** Renders a link that looks like a button. */
   href?: string;
+  /** The link opens in a new tab. */
+  external?: boolean;
 };
 
 export function Button({
@@ -51,6 +53,7 @@ export function Button({
   trailingIcon,
   loading,
   href,
+  external,
   type = "button",
   disabled,
   ...rest
@@ -70,7 +73,7 @@ export function Button({
       {trailingIcon && <Icon name={trailingIcon} />}
     </>
   );
-  if (href && !disabled && !loading) return <Link href={href} unstyled className={className}>{content}</Link>;
+  if (href && !disabled && !loading) return <Link href={href} external={external} unstyled className={className}>{content}</Link>;
   return (
     <button {...rest} type={type} className={className} disabled={disabled || loading} aria-busy={loading || undefined}>
       {content}

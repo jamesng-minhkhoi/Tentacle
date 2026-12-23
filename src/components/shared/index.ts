@@ -39,4 +39,5 @@ export { Stat } from "./stat";
 export { EmptyState, ErrorState, LoadingState, StaleNotice } from "./states";
 export { StatusChip } from "./status-chip";
 export { ViewSwitch } from "./view-switch";
-export { WeekBar, WeekDay, WeekGrid, WeekPost } from "./week-grid";
+export { MonthBar, MonthDay, MonthGrid, MonthPost } from "./month-grid";
+export { SentPost, type SentPostProps } from "./sent-post";

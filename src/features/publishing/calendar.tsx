@@ -1,48 +1,45 @@
-import { Page, PageHeader, WeekBar, WeekDay, WeekGrid, WeekPost } from "@/components/shared";
+import { MonthBar, MonthDay, MonthGrid, MonthPost, Page, PageHeader } from "@/components/shared";
 import { withParam } from "@/lib/address";
 import { settingsOf } from "@/lib/modules";
-import { addDays, dayKey, dayNumber, formatTime, isDayKey, weekday, weekOf, weekTitle } from "@/lib/when";
+import { addMonths, dayKey, dayNumber, formatDate, isMonthKey, monthDays, monthTitle, weekday } from "@/lib/when";
 import { listPosts } from "@/server/db/posts";
 import { Composer } from "./composer";
 import { loadComposer, toComposerChannel } from "./composer-data";
-import { groupPosts, type PostGroup } from "./groups";
+import { groupPosts } from "./groups";
 import { BufferNotes, describe, loadScreen, QueueActions, SyncOnOpen, type ScreenProps } from "./load";
+import { monthPost, monthSummary, sentPost } from "./month";
+import { SentDialog } from "./sent-dialog";
 
-/** Sent posts open where they were published; the rest open here. */
-function linkTo(group: PostGroup, here: string) {
-  if (group.state !== "published") return { href: withParam(here, "post", group.id) };
-  const url = group.posts.find((p) => p.url)?.url;
-  return url ? { href: url, external: true } : {};
-}
-
+/** A month of posts: what went out with its views, and what is still to come. */
 export async function CalendarScreen(props: ScreenProps) {
   const { product, channels, buffer, zone, now, home, syncedAt } = await loadScreen(props);
   const query = await props.searchParams;
-  const { week } = query;
   const [composer, posts] = await Promise.all([loadComposer(query, product, channels), listPosts(product.id, ["scheduled", "sending", "published", "failed"])]);
   const today = dayKey(now, zone);
-  const days = weekOf(typeof week === "string" && isDayKey(week) ? week : today);
+  const month = typeof query.month === "string" && isMonthKey(query.month) ? query.month : today.slice(0, 7);
+  const days = monthDays(month);
   const groups = groupPosts(posts, channels, { apart: true }).sort((a, b) => (a.at ?? now) - (b.at ?? now));
   const status = (key: string) => (key === today ? "today" as const : key < today ? "past" as const : "next" as const);
-  const href = (key: string) => `${home}/calendar?week=${key}`;
-  const here = href(days[0]);
+  const href = (key: string) => `${home}/calendar?month=${key}`;
+  const here = href(month);
+  const opened = groups.find((g) => g.state === "published" && g.id === query.sent);
 
   return (
     <Page>
       <PageHeader title="Queue" description={describe(product)} actions={<QueueActions home={home} from={here} />} />
-      <WeekBar title={weekTitle(days)} previousHref={href(addDays(days[0], -7))} nextHref={href(addDays(days[0], 7))} />
+      <MonthBar title={monthTitle(month)} summary={monthSummary(groups, month, now, zone)} previousHref={href(addMonths(month, -1))} nextHref={href(addMonths(month, 1))} />
       <BufferNotes buffer={buffer} channels={channels} now={now} zone={zone} slug={product.slug} />
-      <WeekGrid>
+      <MonthGrid names={days.slice(0, 7).map(weekday)}>
         {days.map((key) => (
-          <WeekDay key={key} name={weekday(key)} day={dayNumber(key)} when={status(key)}>
+          <MonthDay key={key} day={dayNumber(key)} label={formatDate(key)} when={status(key)} outside={!key.startsWith(month)}>
             {groups.filter((g) => dayKey(g.at ?? now, zone) === key).map((g) => (
-              <WeekPost key={`${g.id} ${g.state}`} {...linkTo(g, here)} media={g.first.media[0]} text={g.first.caption} title={g.title}
-                at={g.at === null ? "Now" : formatTime(g.at, zone)} past={g.at !== null && g.at < now} failed={g.state === "failed"} />
+              <MonthPost key={`${g.id} ${g.state}`} href={withParam(here, g.state === "published" ? "sent" : "post", g.id)} media={g.first.media[0]} text={g.first.caption} {...monthPost(g, zone)} />
             ))}
-          </WeekDay>
+          </MonthDay>
         ))}
-      </WeekGrid>
+      </MonthGrid>
       <SyncOnOpen shownAt={syncedAt} />
+      {opened && <SentDialog key={opened.id} {...sentPost(opened, channels, zone)} backHref={here} />}
       {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} backHref={here} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );

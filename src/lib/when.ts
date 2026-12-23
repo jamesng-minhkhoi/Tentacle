@@ -32,10 +32,21 @@ export const dayKey = (at: number, timeZone: string) => new Date(wallTime(at, ti
 export const isDayKey = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(wallOf(value)) && addDays(value, 0) === value;
 export const addDays = (key: string, days: number) => new Date(wallOf(key) + days * day).toISOString().slice(0, 10);
 
-/** Monday to Sunday around that day. */
-export function weekOf(key: string) {
-  const monday = addDays(key, -((new Date(wallOf(key)).getUTCDay() + 6) % 7));
-  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+const startOfWeek = (key: string) => addDays(key, -((new Date(wallOf(key)).getUTCDay() + 6) % 7));
+
+/** "2026-12" */
+export const isMonthKey = (value: string) => /^\d{4}-\d{2}$/.test(value) && isDayKey(`${value}-01`);
+export function addMonths(month: string, count: number) {
+  const first = new Date(wallOf(`${month}-01`));
+  return new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + count, 1)).toISOString().slice(0, 7);
+}
+
+/** The days of that month, filled up to whole weeks from Monday to Sunday. */
+export function monthDays(month: string) {
+  const end = `${addMonths(month, 1)}-01`;
+  const days: string[] = [];
+  for (let key = startOfWeek(`${month}-01`); key < end || days.length % 7; key = addDays(key, 1)) days.push(key);
+  return days;
 }
 
 /** "9:00", "18:30" */
@@ -66,12 +77,13 @@ export function dayTitle(key: string, now: number, timeZone: string) {
 export const weekday = (key: string) => show(wallOf(key), { weekday: "short" });
 export const dayNumber = (key: string) => new Date(wallOf(key)).getUTCDate();
 
-/** "December 14 – 20", "December 28 – January 3" */
-export function weekTitle(days: string[]) {
-  const [first, last] = [days[0], days[days.length - 1]];
-  const end = first.slice(0, 7) === last.slice(0, 7) ? String(dayNumber(last)) : monthDay(wallOf(last), "long");
-  return `${monthDay(wallOf(first), "long")} – ${end}`;
-}
+/** "December 17", "Monday, December 14" */
+export const formatDate = (key: string) => monthDay(wallOf(key), "long");
+export const formatDay = (key: string) => show(wallOf(key), { weekday: "long", month: "long", day: "numeric" });
+
+/** "December", "December 2026" */
+export const monthName = (month: string) => show(wallOf(`${month}-01`), { month: "long" });
+export const monthTitle = (month: string) => show(wallOf(`${month}-01`), { month: "long", year: "numeric" });
 
 /** "just now", "5m ago", "2h ago", "yesterday", "Dec 15" */
 export function formatAgo(at: number, now: number, timeZone: string) {

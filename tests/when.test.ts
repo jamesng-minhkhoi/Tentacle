@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { dayTitle, formatAgo, formatDateTime, formatTime, formatWhen, fromInputTime, isDayKey, toInputTime, weekOf, weekTitle } from "@/lib/when";
+import { addMonths, dayTitle, formatAgo, formatDateTime, formatDay, formatTime, formatWhen, fromInputTime, isDayKey, isMonthKey, monthDays, monthName, monthTitle, toInputTime } from "@/lib/when";
 
 const zone = "Asia/Ho_Chi_Minh";
 const now = Date.parse("2026-12-17T08:00:00+07:00");
@@ -21,10 +21,13 @@ test("ago", () => {
   expect(formatAgo(at("2026-12-15T10:00"), now, zone)).toBe("Dec 15");
 });
 
-test("weeks start on Monday", () => {
-  expect(weekTitle(weekOf("2026-12-20"))).toBe("December 14 – 20");
-  expect(weekTitle(weekOf("2026-12-31"))).toBe("December 28 – January 3");
-  expect(isDayKey("2026-02-31")).toBe(false);
+test("a month is whole weeks from Monday", () => {
+  const december = monthDays("2026-12");
+  expect([december[0], december.at(-1), december.length]).toEqual(["2026-11-30", "2027-01-03", 35]);
+  expect(monthDays("2027-02")).toHaveLength(28);
+  expect([addMonths("2026-12", 1), addMonths("2026-01", -1)]).toEqual(["2027-01", "2025-12"]);
+  expect([monthTitle("2026-12"), monthName("2026-11"), formatDay("2026-12-14")]).toEqual(["December 2026", "November", "Monday, December 14"]);
+  expect([isMonthKey("2026-13"), isMonthKey("2026-12"), isDayKey("2026-02-31")]).toEqual([false, true, false]);
 });
 
 test("date input round trip", () => {

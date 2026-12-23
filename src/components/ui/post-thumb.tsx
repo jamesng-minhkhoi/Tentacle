@@ -3,6 +3,7 @@ import { cn } from "./cn";
 
 const sizes = {
   mini: { box: "h-[39px] w-[22px] rounded-[6px]", text: "p-[3px] text-[3px]" },
+  month: { box: "h-[54px] w-[34px] rounded-[7px]", text: "p-1 text-[4.5px]" },
   next: { box: "h-[82px] w-[46px] rounded-[10px]", text: "px-1 py-1.5 text-[7.4px]" },
   toast: { box: "h-16 w-9 rounded-sm", text: "p-1 text-[6px]" },
   row: { box: "h-[103px] w-[58px] rounded-thumb", text: "px-1.5 py-2 text-[7.4px]" },

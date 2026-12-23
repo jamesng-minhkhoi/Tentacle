@@ -1,6 +1,6 @@
 import { serviceLabel } from "@/lib/threads-limits";
 import { channelSlots, freeSlots } from "@/lib/slots";
-import type { Channel, Post, PostState } from "@/lib/types";
+import type { Channel, MetricType, Post, PostState } from "@/lib/types";
 import { dayKey, localZone } from "@/lib/when";
 
 /** Posts written together, shown as one row. */
@@ -61,12 +61,8 @@ export function queueDays(groups: PostGroup[], channels: Channel[], now: number,
   return [...days];
 }
 
-/** "1.2K views · — likes". A number nobody reported is a dash, never 0. */
-export function metricsText(posts: Post[]) {
-  const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
-  return ([["views", "view"], ["likes", "like"], ["replies", "reply"]] as const).map(([name, one]) => {
-    const known = posts.flatMap((p) => (p.metricsAt === null ? [] : p.metrics[name] ?? []));
-    const total = known.reduce((a, b) => a + b, 0);
-    return `${known.length ? short.format(total) : "—"} ${known.length && total === 1 ? one : name}`;
-  }).join(" · ");
+/** What the posts did together. Null when nobody reported it, which is not the same as 0. */
+export function totalOf(posts: Post[], metric: MetricType) {
+  const known = posts.flatMap((p) => (p.metricsAt === null ? [] : p.metrics[metric] ?? []));
+  return known.length ? known.reduce((a, b) => a + b, 0) : null;
 }

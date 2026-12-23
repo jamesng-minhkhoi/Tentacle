@@ -18,28 +18,21 @@ export function PostGrid({ children }: { children: ReactNode }) {
 }
 
 /** A post as a tall picture with its name below. The whole tile is the link. */
-export function PostTile({ href, external, media, text, title, detail, status, numbers, dimmed }: {
-  href?: string; external?: boolean; media: MediaItem[]; text: string; title: string; detail: string; status?: ReactNode;
-  /** What the post did, such as "— views · 12 likes". */ numbers?: string; dimmed?: boolean;
+export function PostTile({ href, media, text, title, detail }: {
+  href: string; media: MediaItem[]; text: string; title: string; detail: string;
 }) {
-  const body = (
-    <>
-      <span className={`relative block h-97 w-full overflow-hidden rounded-card ${dimmed ? "opacity-60" : ""}`}>
-        <PostThumb media={media[0]} text={text} size="tile" />
-        <MediaDots count={media.length} />
-      </span>
-      <span className="block">
-        <span className="block truncate type-compact">{title}</span>
-        <span className="mt-0.75 block truncate type-caption text-secondary">{detail}</span>
-      </span>
-      {status && <span className="flex">{status}</span>}
-      {numbers && <span className="block type-caption text-secondary tabular-nums">{numbers}</span>}
-    </>
-  );
-  const look = "flex w-full flex-col gap-2.5 text-primary";
   return (
     <li className="min-w-0">
-      {href ? <Link href={href} external={external} unstyled className={`focus-ring rounded-card ${look}`}>{body}</Link> : <div className={look}>{body}</div>}
+      <Link href={href} unstyled className="focus-ring flex w-full flex-col gap-2.5 rounded-card text-primary">
+        <span className="relative block h-97 w-full overflow-hidden rounded-card">
+          <PostThumb media={media[0]} text={text} size="tile" />
+          <MediaDots count={media.length} />
+        </span>
+        <span className="block">
+          <span className="block truncate type-compact">{title}</span>
+          <span className="mt-0.75 block truncate type-caption text-secondary">{detail}</span>
+        </span>
+      </Link>
     </li>
   );
 }

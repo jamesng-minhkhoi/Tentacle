@@ -11,7 +11,7 @@ Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No re
 | Optimistic action with undo | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Undo) |
 | Queue, Calendar view | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Calendar) |
 | Drafts | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Drafts) |
-| Sent | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Sent) |
+| A sent post, opened (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Sent) |
 | New post (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Composer) |
 
 ## Interface states (described, not designed)
@@ -35,6 +35,7 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - Routes: the pages are in `socials/`. `growth/search` stays. Old addresses redirect in `next.config.ts`, keeping what follows the `?`.
 - `/p/<product>/growth` redirects to `/p/<product>/socials`, because its overview lives there now.
 - The stored module value stays `posts`, so nothing in the database changed. Only its name on screen is Socials.
+- `/socials/sent` redirects to `/socials/calendar`. The calendar takes `?month=2026-12`, and `?sent=<group id>` opens a sent post.
 - The switch hides the pages with the existing module gate.
 
 ## Open questions

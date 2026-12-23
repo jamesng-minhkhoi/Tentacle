@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CaptionBox, ComposerField, ComposerFooter, FreeSlot, MediaStrip, PostGrid, PostPreview, PostTile, QueueDay, QueueList, QueueRow, Section, StatusChip, ViewSwitch, WeekBar, WeekDay, WeekGrid, WeekPost } from "@/components/shared";
+import { CaptionBox, ComposerField, ComposerFooter, FreeSlot, MediaStrip, MonthBar, MonthDay, MonthGrid, MonthPost, PostGrid, PostPreview, PostTile, QueueDay, QueueList, QueueRow, Section, StatusChip, SentPost, ViewSwitch } from "@/components/shared";
 import { Button, ComposeDialog, Inline, Pill, Stack, TextButton } from "@/components/ui";
 
 const words = "i used to start every morning in four different tabs. now it’s one.";
@@ -24,6 +24,17 @@ function ComposerExample() {
   );
 }
 
+function SentExample() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Inline>
+      <Button onClick={() => setOpen(true)}>Open a sent post</Button>
+      <SentPost title="Week 1" sent="Sent Monday, December 14 at 9:00 · Threads" text={words} media={[]} open={open} onClose={() => setOpen(false)}
+        numbers={[{ label: "views", value: "4,210" }, { label: "likes", value: "38" }, { label: "replies", value: "—" }]} links={[{ label: "Open on Threads", href: here }]} />
+    </Inline>
+  );
+}
+
 export function PublishingTab() {
   return (
     <Stack gap={12}>
@@ -37,21 +48,23 @@ export function PublishingTab() {
           </QueueDay>
         </QueueList>
       </Section>
-      <Section title="Drafts and Sent">
+      <Section title="Drafts">
         <PostGrid>
           <PostTile href={here} media={[]} text={words} title="Four tabs" detail="Confession · edited 2h ago" />
-          <PostTile href={here} media={[]} text={words} title="Four tabs" detail="Dec 16, 9:00 · Threads" status={<StatusChip object="post" state="published" />} numbers="— views · 12 likes · 3 replies" />
         </PostGrid>
       </Section>
       <Section title="Calendar">
         <Stack>
           <Inline><ViewSwitch label="View" views={[{ label: "List", href: here, current: false }, { label: "Calendar", href: here, current: true }]} /></Inline>
-          <WeekBar title="December 14 – 20" previousHref={here} nextHref={here} />
-          <WeekGrid>
-            <WeekDay name="Wed" day={16} when="past"><WeekPost href={here} text={words} title="Four tabs" at="9:00" past /></WeekDay>
-            <WeekDay name="Thu" day={17} when="today"><WeekPost href={here} text={words} title="Four tabs" at="18:30" /></WeekDay>
-            <WeekDay name="Fri" day={18} when="next" />
-          </WeekGrid>
+          <MonthBar title="December 2026" summary="1 sent this month · 4.2K views" previousHref={here} nextHref={here} />
+          <MonthGrid names={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}>
+            <MonthDay day={14} label="December 14" when="past"><MonthPost href={here} text={words} label="Four tabs, sent at 9:00, 4.2K views" note="4.2K" tone="strong" /></MonthDay>
+            <MonthDay day={15} label="December 15" when="past"><MonthPost href={here} text={words} label="Four tabs, didn’t go out at 9:00" note="Failed" tone="danger" /></MonthDay>
+            <MonthDay day={16} label="December 16" when="past" />
+            <MonthDay day={17} label="December 17" when="today"><MonthPost href={here} text={words} label="Four tabs, 18:30, Threads" note="18:30" /></MonthDay>
+            <MonthDay day={18} label="December 18" when="next" />
+          </MonthGrid>
+          <SentExample />
         </Stack>
       </Section>
     </Stack>

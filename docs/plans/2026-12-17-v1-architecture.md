@@ -47,7 +47,7 @@ One Next.js app on `127.0.0.1`. No separate backend, no daemon: Buffer owns the 
 ```
 src/
 ├── app/                     routes only: read params, render a feature
-│   ├── p/[product]/socials/{,formats,drafts,taste,assets,queue,calendar,sent}
+│   ├── p/[product]/socials/{,formats,drafts,taste,assets,queue,calendar}
 │   ├── p/[product]/         product overview
 │   └── settings/
 ├── features/                screens, built from ui + shared (existing lint rules)
@@ -94,7 +94,7 @@ Each phase ends with something I can use, `bun run check` green, and me trying i
 |---|---|---|
 | 0 | **Prove the unknowns** (throwaway code) | With my real key: a text + image Threads post is scheduled far ahead, read back and deleted. We know which metrics Threads returns. SQLite driver runs on Node and Bun. `next/og` renders Vietnamese correctly. `claude -p` returns 3 variants fast enough to sit and wait for |
 | 1 | **Products + Buffer** | I add Meowchi, paste my Buffer key, and assign its Threads channel to it |
-| 2 | **Write and queue** | I write a post with an image, add it to the queue, see it in Queue, Calendar and later Sent, and can edit or undo it. **This alone replaces opening Buffer** |
+| 2 | **Write and queue** | I write a post with an image, add it to the queue, see it in Queue and Calendar, and can edit or undo it. **This alone replaces opening Buffer** |
 | 3 | **Assets + Voice** | I drop in Meowchi's art, paste 10 of my own posts, and see proposed voice rules I can fix |
 | 4 | **Remix** | I pick a format, pick 1 of 3 three times, and queue a post made from my assets, in my voice. Includes the format bank and Add posts I love (screenshots) |
 | 5 | **What worked** | Growth and product overviews on real numbers, plus the "4× your usual" signal. Charts with no data source (MRR, signups, followers) are left out until one exists |
