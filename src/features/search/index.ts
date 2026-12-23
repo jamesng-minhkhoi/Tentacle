@@ -1,2 +1,2 @@
-export { saveAppleKey, saveCloudflareKey, saveGoogleKey } from "./actions";
+export { saveAppleKey, saveCloudflareKey, signInGoogle } from "./actions";
 export { SearchOverview } from "./overview";

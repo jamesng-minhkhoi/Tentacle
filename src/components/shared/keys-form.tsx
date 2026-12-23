@@ -6,8 +6,8 @@ export type KeyField = { name: string; label: string; hint?: string; /** Hidden 
 const hidden = "••••••••••••••••";
 
 /** For a connection that needs more than one value. Forgets everything once saved. */
-export function KeysForm({ fields, stored, saving, error, onSave }: {
-  fields: KeyField[]; stored: boolean; saving: boolean; error: string | null; onSave: (values: Record<string, string>) => Promise<boolean>;
+export function KeysForm({ fields, action, stored, saving, error, onSave }: {
+  fields: KeyField[]; /** What the button says, when it does more than connect. */ action?: string; stored: boolean; saving: boolean; error: string | null; onSave: (values: Record<string, string>) => Promise<boolean>;
 }) {
   const [values, setValues] = useState<Record<string, string>>({});
   const missing = fields.some((f) => !f.optional && !values[f.name]?.trim());
@@ -28,7 +28,7 @@ export function KeysForm({ fields, stored, saving, error, onSave }: {
         ))}
       </div>
       <Notice open={Boolean(error)}><div role="alert"><Text variant="small" tone="danger">{error ?? ""}</Text></div></Notice>
-      <div className="flex justify-end"><Button type="submit" variant={stored ? "secondary" : "primary"} loading={saving} disabled={missing}>{stored ? "Replace" : "Connect"}</Button></div>
+      <div className="flex justify-end"><Button type="submit" variant={stored ? "secondary" : "primary"} loading={saving} disabled={missing}>{action ?? (stored ? "Replace" : "Connect")}</Button></div>
     </form>
   );
 }

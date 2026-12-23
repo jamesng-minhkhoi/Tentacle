@@ -1,5 +1,5 @@
 /** A stand-in for Google, Apple, Cloudflare and a small website, all on this Mac. No test or demo ever talks to the real ones. */
-export type SearchTrouble = "none" | "unauthorized" | "no-site-access" | "site-down" | "apple-no-reviews" | "no-worker";
+export type SearchTrouble = "none" | "unauthorized" | "google-declined" | "google-ended" | "google-partly" | "no-site-access" | "site-down" | "apple-no-reviews" | "no-worker";
 const day = 86_400_000;
 const key = (at: number) => new Date(at).toISOString().slice(0, 10);
 const site = "example.com";
@@ -52,6 +52,22 @@ export function startFakeSearch(port = 0) {
     return new Response("{}", { status: 404 });
   }
 
+  /** Agrees at once, like an owner pressing Allow, and sends the browser back. */
+  function googlePage(asked: URLSearchParams) {
+    const back = new URL(asked.get("redirect_uri")!);
+    back.searchParams.set("state", asked.get("state")!);
+    if (state.trouble === "google-declined") back.searchParams.set("error", "access_denied");
+    else back.searchParams.set("code", `${asked.get("code_challenge")}~${asked.get("scope")}`);
+    return Response.redirect(back.href, 302);
+  }
+
+  function googleTokens(sent: URLSearchParams) {
+    if (sent.get("grant_type") === "refresh_token") return sent.get("refresh_token") === "again" && state.trouble !== "google-ended" ? Response.json({ access_token: "stand-in" }) : new Response("{}", { status: 400 });
+    const [challenge, scope] = (sent.get("code") ?? "").split("~");
+    const mine = new Bun.CryptoHasher("sha256").update(sent.get("code_verifier") ?? "").digest("base64url") === challenge;
+    return mine ? Response.json({ access_token: "stand-in", refresh_token: "again", scope: state.trouble === "google-partly" ? "" : scope }) : new Response("{}", { status: 400 });
+  }
+
   function website(path: string) {
     if (state.trouble === "site-down") return new Response("Payment required", { status: 402 });
     const body = files[path];
@@ -61,7 +77,8 @@ export function startFakeSearch(port = 0) {
   function answer(url: URL, where: string, body: string): Response {
     if (where.endsWith(site)) return website(url.pathname);
     if (state.trouble === "unauthorized") return new Response("{}", { status: 401 });
-    if (where === "oauth2.googleapis.com") return Response.json({ access_token: "stand-in" });
+    if (where === "accounts.google.com") return googlePage(url.searchParams);
+    if (where === "oauth2.googleapis.com") return googleTokens(new URLSearchParams(body));
     if (url.pathname === "/webmasters/v3/sites") return Response.json({ siteEntry: state.trouble === "no-site-access" ? [] : [{ siteUrl: `sc-domain:${site}`, permissionLevel: "siteRestrictedUser" }] });
     if (where === "www.googleapis.com") return Response.json(searchConsole(JSON.parse(body)));
     if (where === "itunes.apple.com") return Response.json({ results: [{ trackId: 42, trackName: "Sample", averageUserRating: 4.7, userRatingCount: 86, trackViewUrl: "https://apps.apple.com/app/id42" }] });

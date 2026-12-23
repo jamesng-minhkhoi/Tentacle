@@ -37,8 +37,8 @@ Code: `src/server/search/` (reading and drafts), `src/features/search/` (screen)
 
 | Source | Signs in with | Reads |
 |---|---|---|
-| Google Search Console | Service account key file, added in Search Console as a restricted user | Clicks per day, searches, pages with their searches |
-| Google Play | The same key file, plus the Play Console bucket name | Monthly install files |
+| Google Search Console | The owner signs in with Google, view-only, through their own Desktop app client | Clicks per day, searches, pages with their searches |
+| Google Play | The same sign-in, plus the Play Console bucket name | Monthly install files |
 | App Store Connect | Team key: issuer ID, key ID, `.p8` text, and the vendor number | Daily sales reports, new reviews, keywords per language |
 | App Store rating | No key, Apple's public lookup | US rating and number of ratings |
 | Vercel | No key: its deploys are recorded on GitHub, read through `gh` | Last production deploy |
@@ -54,7 +54,8 @@ Code: `src/server/search/` (reading and drafts), `src/features/search/` (screen)
 - Store text is copied, never sent to a store.
 
 ## Open questions
-- Search: which single App Store Connect role can read sales, reviews and app information? Not confirmed. Does Search Console accept a service account as a restricted user for every property? Try both with the real accounts first.
+- Search: which single App Store Connect role can read sales, reviews and app information? Not confirmed. Try it with the real account first.
+- Decided 2026-12-23: Google uses the owner's sign-in, not a service account. Search Console refused the service account with "email not found", [a Google bug reported since April 2026](https://support.google.com/webmasters/thread/428766086/service-account-email-not-found-when-adding-to-search-console). Making the service account an owner would have given it more than viewing.
 - Which agent and model generate text while AI agents settings are Later?
 - What puts a post in "awaiting approval" when there are no autopilots? Today I write and queue it myself, so this state may not be needed yet.
 

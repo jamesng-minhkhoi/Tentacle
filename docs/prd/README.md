@@ -38,7 +38,7 @@ By product, not by domain.
 | [Workflows (Autopilots)](growth/workflows/requirements.md) | Later | NOT_READY: builder design (B2 step list is recommended) and run log are unconfirmed | [spec](growth/workflows/spec.md) |
 | [Approvals](growth/workflows/approvals/requirements.md) | Later | READY_WITH_CONDITIONS: screens need design | [spec](growth/workflows/approvals/spec.md) |
 | [Quality checks (Evals)](growth/workflows/evals/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (E1), needs workflows first; cost measure is open | [spec](growth/workflows/evals/spec.md) |
-| [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet. Search is built, its Google, App Store and Cloudflare keys are not connected yet | [spec](growth/spec.md) |
+| [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet. Search is built, Cloudflare is connected, Google and App Store are not yet | [spec](growth/spec.md) |
 | [Development](development/requirements.md) | Now | READY_WITH_CONDITIONS: overview built; agent tasks and last deploy are Later | [spec](development/spec.md) |
 | [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: connected to a real project; churn and plans not compared yet | [spec](revenue/spec.md) |
 | [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: Connections built, real Buffer account connected | [spec](settings/spec.md) |

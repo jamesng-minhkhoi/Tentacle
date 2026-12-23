@@ -3,12 +3,14 @@ import { host, type AppleData, type ClaimCheck, type GoogleData, type SitePages,
 import { dayKey } from "@/lib/days";
 import type { Product } from "@/lib/types";
 import { isUserError, UserError } from "../action";
+import { getProduct } from "../db/products";
 import { freshFor } from "../freshness";
 import { lastDeploy } from "../github";
 import { parseAppleKey, readApple, readListing, type AppleKey } from "./apple";
 import { applyDraft, checkClaims, doneFixes, draftFor, markFix, undoDraft } from "./drafts";
 import { findPlace, type Place } from "./folder";
-import { parseGoogleKey, readGoogle, type GoogleKey } from "./google";
+import { readGoogle } from "./google";
+import { beginSignIn, finishSignIn, parseGoogleClient, productIdIn, readNote, takeWaiting, writeNote, type GoogleKey } from "./google-sign-in";
 import { askJson, searchStandIn, SourceError } from "./http";
 import { rankFixes } from "./rank";
 import { clearDays, lastDay, listDays, readKey, readSaved, refreshPart, save, saveDays, writeKey } from "./saved";
@@ -64,14 +66,31 @@ async function connecting<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-export const connectGoogle = (product: Product, file: string, bucket: string) => connecting(async () => {
-  const key = searchStandIn() ? { email: "stand-in", key: "", bucket: bucket || null } : parseGoogleKey(file, bucket);
-  if (!key) throw new UserError("That isn't a Google key file. Open the .json file Google downloaded, and paste everything in it. The bucket name starts with pubsite.");
-  const read = await pullGoogle(product, key, null);
-  await writeKey(product.id, "google", key);
-  await read.store();
-  await save(product.id, "google", read.data);
+/** The first step. Empty boxes mean: use the client that is already stored. */
+export const startGoogle = (product: Product, input: { client: string; secret: string; bucket: string } | null, port: string) => connecting(async () => {
+  const client = input && parseGoogleClient(input.client, input.secret, input.bucket);
+  if (input && !client) throw new UserError("Check the client ID and secret. The ID ends in .apps.googleusercontent.com, and the bucket name starts with pubsite.");
+  return beginSignIn(product, client, port);
 });
+
+/** The second step, when Google sends the owner back. A sign-in that can't read the numbers changes nothing. */
+export async function answerGoogle(state: string, code: string | null) {
+  const product = await getProduct(productIdIn(state));
+  if (!product) return;
+  try {
+    const waiting = await takeWaiting(product, state);
+    if (!waiting) return;
+    if (!code) throw new SourceError("permission", "You left Google's page before allowing it. Sign in again when you're ready.");
+    const key = await finishSignIn(waiting, code);
+    const read = await pullGoogle(product, key, null);
+    await writeKey(product.id, "google", key);
+    await read.store();
+    await save(product.id, "google", read.data);
+  } catch (error) {
+    if (!(error instanceof SourceError)) console.error(error);
+    await writeNote(product.id, error instanceof SourceError ? error.message : "Something went wrong. Sign in again.");
+  }
+}
 
 export const connectApple = (product: Product, input: { issuer: string; keyId: string; vendor: string; key: string }) => connecting(async () => {
   const key = searchStandIn() ? { ...input } : parseAppleKey(input);
@@ -127,8 +146,9 @@ export async function refreshSearch(product: Product, part: "quick" | "slow"): P
 /** Which keys a product has, for Settings. */
 export async function searchSources(productId: string) {
   const [google, apple, cloudflare] = await Promise.all(["google", "apple", "cloudflare"].map((source) => readSaved<Partial<GoogleData & Deploy>>(productId, source)));
+  const signIn = await readNote(productId);
   const plain = (saved: typeof google) => saved && { state: saved.state, problem: saved.problem };
-  return { google: google && { ...plain(google)!, property: google.data.property ?? null }, apple: plain(apple), cloudflare: cloudflare && { ...plain(cloudflare)!, deployed: typeof cloudflare.data.at === "number" } };
+  return { signIn, google: google && { ...plain(google)!, property: google.data.property ?? null }, apple: plain(apple), cloudflare: cloudflare && { ...plain(cloudflare)!, deployed: typeof cloudflare.data.at === "number" } };
 }
 
 const dataOf = async <T>(productId: string, part: string) => (await readSaved<T>(productId, part))?.data ?? null;

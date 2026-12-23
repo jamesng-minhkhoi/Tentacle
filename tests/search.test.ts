@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, mock, test } from "bun:test";
-import { createVerify, generateKeyPairSync, verify } from "node:crypto";
+import { generateKeyPairSync, verify } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,7 +16,8 @@ const work = realpathSync(mkdtempSync(join(homedir(), ".tentacle-test-")));
 const saved = { dir: process.env.TENTACLE_DATA_DIR, fake: process.env.TENTACLE_FAKE_SEARCH_URL, claude: process.env.TENTACLE_CLAUDE_BIN };
 process.env.TENTACLE_DATA_DIR = data;
 const fake = startFakeSearch();
-const { googleAssertion, installsPerDay, parseGoogleKey, pickProperty } = await import("@/server/search/google");
+const { installsPerDay, pickProperty } = await import("@/server/search/google");
+const { parseGoogleClient } = await import("@/server/search/google-sign-in");
 const { appleToken, parseAppleKey, unitsIn } = await import("@/server/search/apple");
 const search = await import("@/server/search");
 const { swapText } = await import("@/server/search/folder");
@@ -48,6 +49,15 @@ afterAll(() => {
   for (const [name, value] of [["TENTACLE_DATA_DIR", saved.dir], ["TENTACLE_FAKE_SEARCH_URL", saved.fake], ["TENTACLE_CLAUDE_BIN", saved.claude]] as const) { if (value === undefined) delete process.env[name]; else process.env[name] = value; }
 });
 
+const client = { client: "123-abc.apps.googleusercontent.com", secret: "made-up-secret-1", bucket: "" };
+/** Follows Google's page back to Tentacle, like the owner's browser does. */
+async function signIn(p: Product, input: typeof client | null = client) {
+  const page = await fetch(await search.startGoogle(p, input, "3000"), { redirect: "manual" });
+  const back = new URL(page.headers.get("location")!);
+  await search.answerGoogle(back.searchParams.get("state")!, back.searchParams.get("code"));
+  return back;
+}
+
 /** Stands in for Claude: answers every question with the same JSON. */
 function claudeSays(answer: object) {
   const file = join(data, "claude");
@@ -56,20 +66,14 @@ function claudeSays(answer: object) {
 }
 
 test("keys are read from pasted files and sign what Google and Apple expect", () => {
-  const rsa = generateKeyPairSync("rsa", { modulusLength: 2048 });
-  const pem = rsa.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
-  const google = parseGoogleKey(JSON.stringify({ client_email: "a@b.iam", private_key: pem }, null, 2).replaceAll("\n", ""), "gs://pubsite_prod_rev_1/stats")!;
-  expect(google.bucket).toBe("pubsite_prod_rev_1");
-  const [h, c, s] = googleAssertion(google, "scope", 1_000_000).split(".");
-  expect(createVerify("RSA-SHA256").update(`${h}.${c}`).verify(rsa.publicKey, s, "base64url")).toBe(true);
-  expect(JSON.parse(Buffer.from(c, "base64url").toString())).toMatchObject({ iss: "a@b.iam", iat: 1000, exp: 4600 });
+  expect(parseGoogleClient(` ${client.client} `, client.secret, "gs://pubsite_prod_rev_1/stats")).toEqual({ ...client, bucket: "pubsite_prod_rev_1" });
+  expect(parseGoogleClient("nope", client.secret, "")).toBeNull();
   const ec = generateKeyPairSync("ec", { namedCurve: "P-256" });
   const p8 = ec.privateKey.export({ type: "pkcs8", format: "pem" }).toString().replaceAll("\n", "");
   const apple = parseAppleKey({ issuer: "57246542-96fe-1a63-e053-0824d011072a", keyId: "ABC123DEFG", vendor: "85012345", key: p8 })!;
   delete process.env.TENTACLE_FAKE_SEARCH_URL;
   const [ah, ac, as] = appleToken(apple, 1_000_000).split(".");
   expect(verify("sha256", Buffer.from(`${ah}.${ac}`), { key: ec.publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(as, "base64url"))).toBe(true);
-  expect(parseGoogleKey("nope", "")).toBeNull();
   expect(parseAppleKey({ ...apple, vendor: "x" })).toBeNull();
 });
 
@@ -129,7 +133,7 @@ test("fixes come with a reason, most to gain first, and stay away once done", ()
 test("connecting reads everything, saves it by day, and only new days are asked for later", async () => {
   const p = await product();
   await search.refreshSearch(p, "quick");
-  await search.connectGoogle(p, "", "");
+  await signIn(p);
   await search.connectApple(p, { issuer: "", keyId: "", vendor: "1", key: "" });
   await search.refreshSearch(p, "slow");
   const now = await search.searchActivity(p);
@@ -151,7 +155,8 @@ test("connecting reads everything, saves it by day, and only new days are asked 
 test("a key that fails changes nothing, and a down site is said to be down", async () => {
   const p = await product();
   fake.state.trouble = "no-site-access";
-  expect(search.connectGoogle(p, "", "")).rejects.toThrow("restricted user");
+  await signIn(p);
+  expect((await search.searchSources(p.id)).signIn.problem).toContain("Sign in with the account that owns it");
   fake.state.trouble = "unauthorized";
   expect(search.connectApple(p, { issuer: "", keyId: "", vendor: "1", key: "" })).rejects.toThrow("didn't accept");
   expect((await search.searchSources(p.id)).google).toBeNull();
@@ -162,6 +167,33 @@ test("a key that fails changes nothing, and a down site is said to be down", asy
   expect(status).toMatchObject({ up: false, status: 402 });
   expect(site).toBeNull();
   expect(fixes[0]).toMatchObject({ kind: "site-down", reason: "Website · answers 402, hosting asks for payment" });
+});
+
+test("signing in with Google only asks to view, works once, and keeps what worked before", async () => {
+  const p = await product();
+  const asked = new URL(await search.startGoogle(p, client, "3000")).searchParams;
+  expect(asked.get("scope")).toBe("https://www.googleapis.com/auth/webmasters.readonly");
+  expect(asked.get("redirect_uri")).toBe("http://127.0.0.1:3000/google/callback");
+  const google = async () => (await search.searchSources(p.id)).google;
+  await search.answerGoogle(`${p.id}.guessed`, "code"); // Someone else's answer is ignored.
+  expect(await google()).toBeNull();
+  for (const [trouble, says] of [["google-declined", "before allowing"], ["google-partly", "every box"]] as const) {
+    fake.state.trouble = trouble;
+    await signIn(p);
+    expect(await google()).toBeNull();
+    expect((await search.searchSources(p.id)).signIn).toEqual({ ready: true, problem: expect.stringContaining(says) });
+  }
+  fake.state.trouble = "none";
+  const used = await signIn(p, null); // The stored client is enough the next time.
+  expect(await google()).toMatchObject({ state: "connected", property: "sc-domain:example.com" });
+  expect((await search.searchSources(p.id)).signIn.problem).toBeNull();
+  const before = fake.state.asked.length;
+  await search.answerGoogle(used.searchParams.get("state")!, used.searchParams.get("code"));
+  expect(fake.state.asked.length).toBe(before);
+  fake.state.trouble = "google-ended";
+  await signIn(p, null);
+  expect(await google()).toMatchObject({ state: "connected" });
+  expect((await search.searchSources(p.id)).signIn.problem).toContain("Sign in again");
 });
 
 test("Cloudflare connects before the site is deployed there, but not with a bad key", async () => {
@@ -183,7 +215,7 @@ test("Cloudflare connects before the site is deployed there, but not with a bad 
 test("an approved draft changes one line in the site's folder, and Undo puts it back", async () => {
   const p = await product();
   await search.refreshSearch(p, "quick");
-  await search.connectGoogle(p, "", "");
+  await signIn(p);
   const file = join(web, "content/take-notes.mdx");
   const original = readFileSync(file, "utf8");
   const title = (await search.searchActivity(p)).fixes.find((f) => f.kind === "title")!;

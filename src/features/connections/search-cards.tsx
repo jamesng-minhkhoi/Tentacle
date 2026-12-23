@@ -2,15 +2,13 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { ConnectionCard, KeysForm, StatusChip, type KeyField } from "@/components/shared";
 import { Button, Link, Stack, Text, toast } from "@/components/ui";
-import type { StateOf } from "@/lib/ontology";
 import type { Result } from "@/lib/types";
 import type { SourceState } from "@/server/search";
+import { sourceLabels } from "./labels";
 
 type Connect = (productId: string, values: Record<string, string>) => Promise<Result<void>>;
 type Source = { state: SourceState; problem: string | null } | null;
-type Sources = { google: (NonNullable<Source> & { property: string | null }) | null; apple: Source; cloudflare: (NonNullable<Source> & { deployed: boolean }) | null };
-
-const labels: Record<SourceState, StateOf<"connection">> = { connected: "connected", "key-rejected": "key rejected", offline: "offline" };
+type Sources = { apple: Source; cloudflare: (NonNullable<Source> & { deployed: boolean }) | null };
 
 /** The boxes stay folded until they are needed, so Settings stays short. */
 function SourceCard({ name, productId, productName, description, source, reads, fields, help, onConnect }: {
@@ -31,7 +29,7 @@ function SourceCard({ name, productId, productName, description, source, reads, 
   });
   const problem = rejected ?? source?.problem ?? null;
   return (
-    <ConnectionCard title={`${name} for ${productName}`} description={description} status={<StatusChip object="connection" state={saving ? "checking" : source ? labels[source.state] : "not connected"} />}>
+    <ConnectionCard title={`${name} for ${productName}`} description={description} status={<StatusChip object="connection" state={saving ? "checking" : source ? sourceLabels[source.state] : "not connected"} />}>
       {open ? <>
         <Text variant="small" tone="secondary">{help}</Text>
         <KeysForm fields={fields} stored={source !== null} saving={saving} error={saving ? null : problem} onSave={save} />
@@ -45,17 +43,10 @@ function SourceCard({ name, productId, productName, description, source, reads, 
   );
 }
 
-export function SearchCards({ productId, productName, sources, onGoogle, onApple, onCloudflare }: { productId: string; productName: string; sources: Sources; onGoogle: Connect; onApple: Connect; onCloudflare: Connect }) {
+export function SearchCards({ productId, productName, sources, onApple, onCloudflare }: { productId: string; productName: string; sources: Sources; onApple: Connect; onCloudflare: Connect }) {
   const shared = { productId, productName };
   return (
     <>
-      <SourceCard {...shared} name="Google" description="Search Console clicks, and Google Play installs" source={sources.google} onConnect={onGoogle}
-        reads={sources.google?.property ? `Reads ${sources.google.property.replace("sc-domain:", "")}. Stored in your macOS Keychain` : undefined}
-        fields={[
-          { name: "key", label: "Key file", secret: true, hint: "Everything inside the .json file Google downloads" },
-          { name: "bucket", label: "Google Play bucket", optional: true, hint: "In Play Console, Download reports, Statistics. Starts with pubsite" },
-        ]}
-        help={<>In <Link href="https://console.cloud.google.com/iam-admin/serviceaccounts" external>Google Cloud</Link>, turn on the Search Console API, make a service account with no roles, and add a JSON key to it. Then in <Link href="https://search.google.com/search-console/users" external>Search Console</Link>, add the service account&apos;s email as a restricted user. Tentacle only reads.</>} />
       <SourceCard {...shared} name="App Store" description="Installs, new reviews and keywords" source={sources.apple} onConnect={onApple}
         reads={sources.apple ? "Stored in your macOS Keychain" : undefined}
         fields={[

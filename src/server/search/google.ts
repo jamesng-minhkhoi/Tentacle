@@ -1,45 +1,11 @@
 import "server-only";
-import { createSign } from "node:crypto";
 import { addDays, daysBetween, host, searchPeriods, type DayCount, type GoogleData, type PageRow, type QueryRow } from "@/lib/search";
 import { utcDay } from "@/lib/revenue";
-import { ask, askJson, optional, searchStandIn, SourceError } from "./http";
+import { accessToken, type GoogleKey } from "./google-sign-in";
+import { ask, askJson, optional, SourceError } from "./http";
 
-/** What is kept of a service account's key file. `bucket` is Google Play's report folder, when there is one. */
-export type GoogleKey = { email: string; key: string; bucket: string | null };
 const who = "Google Search Console";
 const store = "Google Play";
-
-/** Accepts the whole JSON file, also when a one-line box removed its line breaks. */
-export function parseGoogleKey(file: string, bucket: string): GoogleKey | null {
-  try {
-    const { client_email, private_key } = JSON.parse(file) as { client_email?: unknown; private_key?: unknown };
-    if (typeof client_email !== "string" || typeof private_key !== "string" || !private_key.includes("PRIVATE KEY")) return null;
-    const name = bucket.trim().replace(/^gs:\/\//, "").split("/")[0];
-    if (name && !/^[a-z0-9][\w.-]{2,220}$/.test(name)) return null;
-    return { email: client_email, key: private_key, bucket: name || null };
-  } catch { return null; }
-}
-
-const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-
-export function googleAssertion(key: GoogleKey, scope: string, now: number) {
-  const at = Math.floor(now / 1000);
-  const text = `${part({ alg: "RS256", typ: "JWT" })}.${part({ iss: key.email, scope, aud: "https://oauth2.googleapis.com/token", iat: at, exp: at + 3600 })}`;
-  try {
-    return `${text}.${createSign("RSA-SHA256").update(text).sign(key.key, "base64url")}`;
-  } catch { throw new SourceError("rejected", "Google's key file is damaged. Download a new one and paste it again."); }
-}
-
-async function signIn(key: GoogleKey, scope: string): Promise<string> {
-  const assertion = searchStandIn() ? "stand-in" : googleAssertion(key, `https://www.googleapis.com/auth/${scope}`, Date.now());
-  const body = new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }).toString();
-  try {
-    return (await askJson<{ access_token: string }>("Google", "https://oauth2.googleapis.com/token", { body, type: "application/x-www-form-urlencoded" })).access_token;
-  } catch (error) {
-    if (error instanceof SourceError && error.kind === "unreadable") throw new SourceError("rejected", "Google didn't accept this key. It may have been deleted. Create a new one.");
-    throw error;
-  }
-}
 
 /** The whole domain when it is there, otherwise the site's own address. */
 export function pickProperty(names: string[], site: string): string | null {
@@ -88,27 +54,27 @@ export function installsPerDay(file: ArrayBuffer): DayCount[] {
 }
 
 /** Six months the first time, then this month and the one before it, which may still change. */
-async function readPlay(key: GoogleKey, app: string, first: boolean, now: number): Promise<DayCount[] | null> {
-  const token = await signIn(key, "devstorage.read_only");
+async function readPlay(token: string, bucket: string, app: string, first: boolean, now: number): Promise<DayCount[] | null> {
   const date = new Date(now);
   const months = Array.from({ length: first ? 7 : 2 }, (_, back) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - back, 1)).toISOString().slice(0, 7).replace("-", ""));
   const files = await Promise.all(months.map((month) => optional(ask(store,
-    `https://storage.googleapis.com/storage/v1/b/${key.bucket}/o/${encodeURIComponent(`stats/installs/installs_${app}_${month}_country.csv`)}`, { token, query: { alt: "media" } }).then((r) => r.arrayBuffer()).then(installsPerDay))));
+    `https://storage.googleapis.com/storage/v1/b/${bucket}/o/${encodeURIComponent(`stats/installs/installs_${app}_${month}_country.csv`)}`, { token, query: { alt: "media" } }).then((r) => r.arrayBuffer()).then(installsPerDay))));
   const found = files.filter((f) => f !== null);
   return found.length ? found.flat() : null;
 }
 
-function nothingToRead(site: string | null, email: string | undefined) {
+function nothingToRead(site: string | null) {
   if (!site) return new SourceError("permission", "Add this product's website first, so Tentacle knows which one to read.");
-  return new SourceError("permission", `This account can't open ${host(site)} in Search Console yet. In Search Console, open Settings, then Users and permissions, and add ${email ?? "its email"} as a restricted user.`);
+  return new SourceError("permission", `This Google account can't open ${host(site)} in Search Console. Sign in with the account that owns it.`);
 }
 
 export type GoogleRead = { data: GoogleData; clicks: DayCount[]; installs: DayCount[] };
 
 export async function readGoogle(key: GoogleKey, about: { site: string | null; playApp: string | null; lastClick: string | null; before: GoogleData | null }, now = Date.now()): Promise<GoogleRead> {
-  const search = about.site ? await readSearchConsole(await signIn(key, "webmasters.readonly"), about.site, about.lastClick, now) : null;
-  const installs = key.bucket && about.playApp ? await readPlay(key, about.playApp, !about.before?.play, now) : null;
-  if (!search && !installs) throw nothingToRead(about.site, key.email);
+  const token = await accessToken(key);
+  const search = about.site ? await readSearchConsole(token, about.site, about.lastClick, now) : null;
+  const installs = key.bucket && about.playApp ? await readPlay(token, key.bucket, about.playApp, !about.before?.play, now) : null;
+  if (!search && !installs) throw nothingToRead(about.site);
   const { clicks, ...found } = search ?? { property: null, queries: {}, pages: [], clicks: [] };
   return { data: { ...found, play: installs !== null }, clicks, installs: installs ?? [] };
 }

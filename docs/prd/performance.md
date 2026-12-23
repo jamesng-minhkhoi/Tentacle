@@ -41,7 +41,7 @@ Applies to every feature. Decided 2026-12-23.
 | Website pages, `robots.txt`, `llms.txt` | 24 hours | Pages change slowly | Up to 60 pages from the sitemap | Built |
 | Website is up | 15 minutes | One small request, and an outage is urgent | The home page's status | Built |
 
-Search intervals come from the official docs, read 2026-12-23. The Google, App Store Connect and Cloudflare reads haven't been tried with a real account yet.
+Search intervals come from the official docs, read 2026-12-23. The Google and App Store Connect reads haven't been tried with a real account yet.
 
 ## Budgets
 

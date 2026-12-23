@@ -24,11 +24,13 @@ When I set up Tentacle, I want to connect Buffer and assign its channels to my p
 - [ ] An invalid or revoked key shows as disconnected with a way to replace it
 
 ### R3: Connect Search sources (Now)
-When I want Search numbers for a product, I want to add its Google, App Store and Cloudflare keys here, so each product reads its own accounts.
+When I want Search numbers for a product, I want to sign in to Google and add its App Store and Cloudflare keys here, so each product reads its own accounts.
 
 - [x] One card per source and product. The boxes stay closed until I press Set up
 - [x] A key is tried before it is kept. If it fails, the card says why and nothing changes
 - [x] Keys are stored in macOS Keychain and never shown again
+- [x] Google uses "Sign in with Google" and only asks to view. The client ID and secret are typed once; after that it is one button
+- [x] A sign-in that is refused, cancelled or can't read the website says why, and an earlier working sign-in stays
 
 ## Non-goals
 - User accounts and roles

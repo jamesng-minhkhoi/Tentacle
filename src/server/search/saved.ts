@@ -41,15 +41,17 @@ export async function refreshPart<T>(productId: string, part: string, every: num
   });
 }
 
-const secretOf = (productId: string, source: SearchSource) => `search-${source}:${productId}`;
+type KeyName = SearchSource | "google-client";
+const secretOf = (productId: string, source: KeyName) => `search-${source}:${productId}`;
 
-/** Keys hold line breaks and quotes, which Keychain's command line can't take, so they are stored encoded. */
-export async function writeKey(productId: string, source: SearchSource, key: object) {
-  if (!searchStandIn()) await writeSecret(secretOf(productId, source), Buffer.from(JSON.stringify(key)).toString("base64url"));
+/** Keys hold line breaks and quotes, which Keychain's command line can't take, so they are stored encoded. Made-up keys never reach Keychain. */
+export async function writeKey(productId: string, source: KeyName, key: object) {
+  const value = Buffer.from(JSON.stringify(key)).toString("base64url");
+  await (searchStandIn() ? setSetting(`stand-in:${secretOf(productId, source)}`, value) : writeSecret(secretOf(productId, source), value));
 }
 
-export async function readKey<T>(product: Product, source: SearchSource): Promise<T> {
-  const stored = searchStandIn() ? "e30" : await readSecret(secretOf(product.id, source));
+export async function readKey<T>(product: Product, source: KeyName): Promise<T> {
+  const stored = await (searchStandIn() ? getSetting(`stand-in:${secretOf(product.id, source)}`) : readSecret(secretOf(product.id, source)));
   if (!stored) throw new SourceError("rejected", "The key is no longer in your Keychain. Paste it again.");
   return JSON.parse(Buffer.from(stored, "base64url").toString("utf8")) as T;
 }
