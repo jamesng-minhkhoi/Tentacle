@@ -20,8 +20,7 @@ async function toNav(product: Product): Promise<NavProduct> {
     { label: "Drafts", icon: "draft", href: `${socials}/drafts`, count: drafts.length },
     { label: "Taste", icon: "heart", href: `${socials}/taste` },
     { label: "Assets", icon: "image", href: `${socials}/assets` },
-    { label: "Queue", icon: "queue", href: `${socials}/queue`, count: new Set(queued.map((p) => p.groupId)).size },
-    { label: "Calendar", icon: "calendar", href: `${socials}/calendar` },
+    { label: "Queue", icon: "queue", href: `${socials}/queue`, also: `${socials}/calendar`, count: new Set(queued.map((p) => p.groupId)).size },
     { label: "Sent", icon: "send", href: `${socials}/sent` },
   ];
   const areas: NavNode[] = [

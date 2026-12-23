@@ -6,7 +6,7 @@ import { listPosts } from "@/server/db/posts";
 import { Composer } from "./composer";
 import { loadComposer, toComposerChannel } from "./composer-data";
 import { failureText, groupPosts, queueDays, type PostGroup } from "./groups";
-import { BufferNotes, describe, loadScreen, NewPost, SyncOnOpen, type ScreenProps } from "./load";
+import { BufferNotes, describe, loadScreen, QueueActions, SyncOnOpen, type ScreenProps } from "./load";
 import { LastChecked, RetryButton } from "./sync-on-open";
 
 function Row({ group, href, zone, now, channels }: { group: PostGroup; href: string; zone: string; now: number; channels: Channel[] }) {
@@ -34,7 +34,7 @@ export async function QueueScreen(props: ScreenProps) {
 
   return (
     <Page>
-      <PageHeader title="Queue" description={describe(product)} actions={<NewPost home={home} />} />
+      <PageHeader title="Queue" description={describe(product)} actions={<QueueActions home={home} />} />
       <PageBody width="reading">
         <QueueList>
           <BufferNotes buffer={buffer} channels={channels} waiting={posts.filter((p) => p.state !== "failed")} now={now} zone={zone} slug={product.slug} />
@@ -50,7 +50,7 @@ export async function QueueScreen(props: ScreenProps) {
         </QueueList>
       </PageBody>
       <SyncOnOpen shownAt={syncedAt} />
-      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} queueHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
+      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} backHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );
 }

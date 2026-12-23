@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "@/components/ui";
+import { withParam } from "@/lib/address";
 import { checkPost, type PostMedia } from "@/lib/threads-limits";
 import type { Draft, Result } from "@/lib/types";
 import { formatWhen } from "@/lib/when";
@@ -9,7 +10,7 @@ import { nextFreeSlotAction, retryPostAction, saveDraftAction, sendDraftAction, 
 import type { ComposerChannel, ComposerData, ComposerWhen } from "./composer-data";
 import { announceSent, postNow, type SendContext } from "./send-flow";
 
-export type ComposerProps = { data: ComposerData; channels: ComposerChannel[]; productId: string; queueHref: string; /** Where this product's accounts are picked. */ accountsHref: string; zone: string; now: number };
+export type ComposerProps = { data: ComposerData; channels: ComposerChannel[]; productId: string; /** Where closing the composer leads. */ backHref: string; /** Where this product's accounts are picked. */ accountsHref: string; zone: string; now: number };
 type Fields = { caption: string; media: PostMedia[]; channelIds: string[]; dueAt: number | null };
 
 const largestUpload = 60 * 1024 * 1024;
@@ -37,7 +38,7 @@ function findProblems(selected: ComposerChannel[], caption: string, media: PostM
   };
 }
 
-export function useComposer({ data, channels, productId, queueHref, zone }: ComposerProps) {
+export function useComposer({ data, channels, productId, backHref, zone }: ComposerProps) {
   const router = useRouter();
   const [open, setOpen] = useState(true);
   const [draftId, setDraftId] = useState(data.mode === "draft" ? data.id : null);
@@ -59,8 +60,8 @@ export function useComposer({ data, channels, productId, queueHref, zone }: Comp
   const blocked = !hasContent || !selected.length || Object.values(problems).some((p) => p.length) || (when.mode === "schedule" && when.dueAt === null);
 
   const names = (ids: string[]) => channels.filter((c) => ids.includes(c.id)).map((c) => c.label).join(", ");
-  const context: SendContext = { zone, names, openDraft: (id) => router.push(`${queueHref}?draft=${id}`) };
-  const leave = () => { setOpen(false); router.replace(queueHref, { scroll: false }); };
+  const context: SendContext = { zone, names, openDraft: (id) => router.push(withParam(backHref, "draft", id)) };
+  const leave = () => { setOpen(false); router.replace(backHref, { scroll: false }); };
 
   /** Runs one change at a time. A lost connection must not leave the dialog stuck. */
   const work = async (task: () => Promise<void>) => {

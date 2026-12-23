@@ -7,9 +7,9 @@ Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No re
 ## Screens
 | Screen | Design |
 |---|---|
-| Queue | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Queue) |
+| Queue, List view | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Queue) |
 | Optimistic action with undo | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Undo) |
-| Calendar | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Calendar) |
+| Queue, Calendar view | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Calendar) |
 | Drafts | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Drafts) |
 | Sent | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Sent) |
 | New post (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Composer) |

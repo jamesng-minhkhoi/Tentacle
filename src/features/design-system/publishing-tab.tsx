@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CaptionBox, ComposerField, ComposerFooter, FreeSlot, MediaStrip, PostGrid, PostPreview, PostTile, QueueDay, QueueList, QueueRow, Section, StatusChip, WeekBar, WeekDay, WeekGrid, WeekPost } from "@/components/shared";
+import { CaptionBox, ComposerField, ComposerFooter, FreeSlot, MediaStrip, PostGrid, PostPreview, PostTile, QueueDay, QueueList, QueueRow, Section, StatusChip, ViewSwitch, WeekBar, WeekDay, WeekGrid, WeekPost } from "@/components/shared";
 import { Button, ComposeDialog, Inline, Pill, Stack, TextButton } from "@/components/ui";
 
 const words = "i used to start every morning in four different tabs. now it’s one.";
@@ -45,6 +45,7 @@ export function PublishingTab() {
       </Section>
       <Section title="Calendar">
         <Stack>
+          <Inline><ViewSwitch label="View" views={[{ label: "List", href: here, current: false }, { label: "Calendar", href: here, current: true }]} /></Inline>
           <WeekBar title="December 14 – 20" previousHref={here} nextHref={here} />
           <WeekGrid>
             <WeekDay name="Wed" day={16} when="past"><WeekPost href={here} text={words} title="Four tabs" at="9:00" past /></WeekDay>

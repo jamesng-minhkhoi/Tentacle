@@ -122,6 +122,7 @@ export const motionContract = {
   QueueDay: { motion: "none", why: "Static list group." },
   QueueRow: { motion: "none", why: "Static card; StatusChip owns the state change." },
   FreeSlot: { motion: "none", why: "Color token transition only." },
+  ViewSwitch: { motion: "none", why: "Opens another address; color token transition only." },
   WeekBar: { motion: "none", why: "Layout row (deliberately no motion)." },
   WeekGrid: { motion: "none", why: "Layout grid (deliberately no motion)." },
   WeekDay: { motion: "none", why: "Static column." },

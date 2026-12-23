@@ -38,4 +38,5 @@ export { SidebarButton } from "./sidebar-button";
 export { Stat } from "./stat";
 export { EmptyState, ErrorState, LoadingState, StaleNotice } from "./states";
 export { StatusChip } from "./status-chip";
+export { ViewSwitch } from "./view-switch";
 export { WeekBar, WeekDay, WeekGrid, WeekPost } from "./week-grid";

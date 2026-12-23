@@ -2,11 +2,12 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { StaleNotice } from "@/components/shared";
+import { StaleNotice, ViewSwitch } from "@/components/shared";
 import { Button, Link, Notice, Stack, Text } from "@/components/ui";
 import { serviceLabel } from "@/lib/threads-limits";
 import { settingsOf } from "@/lib/modules";
 import type { Channel, Post, Product } from "@/lib/types";
+import { withParam } from "@/lib/address";
 import { formatAgo } from "@/lib/when";
 import { getConnection, type BufferConnection } from "@/server/connections";
 import { getProductBySlug, getSetting, listProductChannels } from "@/server/db/products";
@@ -44,7 +45,16 @@ export const SyncOnOpen = ({ shownAt }: { shownAt: number | null }) => <><Suspen
 
 export const describe = (product: Product) => `${product.name} · Socials`;
 
-export const NewPost = ({ home }: { home: string }) => <Button variant="primary" href={`${home}/queue?compose=new`}>+ New post</Button>;
+export const NewPost = ({ home, from = `${home}/queue` }: { home: string; /** The page the composer opens over. */ from?: string }) =>
+  <Button variant="primary" href={withParam(from, "compose", "new")}>+ New post</Button>;
+
+/** The queue is one page with two views. */
+export const QueueActions = ({ home, from }: { home: string; from?: string }) => (
+  <>
+    <ViewSwitch label="View" views={[{ label: "List", href: `${home}/queue`, current: !from }, { label: "Calendar", href: `${home}/calendar`, current: Boolean(from) }]} />
+    <NewPost home={home} from={from} />
+  </>
+);
 
 function channelNotes(channels: Channel[], waiting: Post[]) {
   return channels.flatMap((c) => {

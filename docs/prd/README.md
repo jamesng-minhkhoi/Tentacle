@@ -20,7 +20,7 @@ By product, not by domain.
 
 - **App level:** Home, Products, Settings.
 - **Inside each product:** Socials, Growth, Development, Revenue and its own Settings. Each product turns on only the modules it uses (Socials, Website, Mobile app, Development, Revenue), and each module's data belongs to that product.
-- **Inside Socials:** Formats, Drafts, Taste, Assets, Queue, Calendar and Sent, in one flat list.
+- **Inside Socials:** Formats, Drafts, Taste, Assets, Queue and Sent, in one flat list. Queue has two views, List and Calendar.
 - **Inside Growth:** Search. Later, Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
 
 ## Key feature
@@ -64,7 +64,7 @@ Rules for every feature that reads another service: [performance requirements](p
 - Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
 - Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
 - The sidebar is a folder tree: lines and folder icons show what belongs where, everything is open until I close a folder, and Socials itself opens its overview, so there is no separate Overview row (2026-12-23)
-- Navigation: an area's views are sub pages in the sidebar, never tabs. Socials = Formats, Drafts, Taste, Assets, Queue, Calendar, Sent, in one flat list with no folders inside. Growth = Search (2026-12-17, changed 2026-12-23)
+- Navigation: an area's views are sub pages in the sidebar, never tabs. The one exception is Queue: List and Calendar show the same posts, so they share a row and a switch at the top, and each keeps its own address. Socials = Formats, Drafts, Taste, Assets, Queue, Sent, in one flat list with no folders inside. Growth = Search (2026-12-17, changed 2026-12-23)
 - Each product has Assets (the real media posts are made from) and a Voice (how it writes, as part of Taste) (2026-12-17)
 - What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
 - No Moments page. Things worth posting about (a sale, a release, a review) are assets, shown first in Assets and remixed from there (2026-12-17)

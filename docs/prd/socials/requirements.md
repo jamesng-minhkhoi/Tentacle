@@ -37,11 +37,12 @@ When a post is ready, I want to drop it into the next free slot or pick a time, 
 ### R3: See what's going out (Now)
 When I open Socials, I want the week's posts and its gaps, so I know what to write next.
 
-- [x] Socials is a folder in the sidebar tree, no tabs. Its name opens the overview; inside, in one flat list: Formats, Drafts, Taste, Assets, Queue, Calendar, Sent (2026-12-23)
+- [x] Socials is a folder in the sidebar tree, no tabs. Its name opens the overview; inside, in one flat list: Formats, Drafts, Taste, Assets, Queue, Sent (2026-12-23)
 - [x] A folder can be closed and stays closed after a restart. Closed, it shows the total of its counts and is highlighted when the current page is inside
 - [ ] Each sub page has its own URL; Drafts and Queue show a count in the sidebar
 - [ ] Queue shows posts by day, with empty slots that open the composer at that time
-- [ ] Calendar shows the same scheduled posts as a week
+- [ ] Queue has a List / Calendar switch; Calendar shows the same scheduled posts as a week
+- [x] A post opened or started from the calendar closes back to the same week (2026-12-23)
 - [ ] Everything is scoped to the current product's channels
 - [ ] If Buffer can't be reached, the last known posts are shown marked as stale
 
