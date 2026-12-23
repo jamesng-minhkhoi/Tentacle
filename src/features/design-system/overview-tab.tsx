@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import {
-  AutoSaveField, BarList, ChangeChart, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, CheckRow, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, KeyForm, KeysForm, LineChart, PostRow,
+  AutoSaveField, BarList, ChangeChart, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, CheckRow, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, IconPicker, KeyForm, KeysForm, LineChart, PostRow,
   ProductRow, ProductRows, Section, SeriesChart, SettingsList, SettingsPanel, SettingsRow, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
 } from "@/components/shared";
-import { Button, Field, Input, Stack, Switch, toast } from "@/components/ui";
+import { Button, Field, Input, ProductAvatar, Stack, Switch, toast } from "@/components/ui";
 
 const views = [2100, 2400, 2200, 3000, 2800, 3500, 9200, 7100, 5000, 4200, 4600, 3900, 4400, 7600].map((value, i) => ({ label: `Dec ${i + 4}`, value }));
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -12,6 +12,7 @@ const heat = [1, 2, 3].map((row) => days.map((_, i) => ((row + i) % 4 === 0 ? { 
 
 export function OverviewTab() {
   const [mobile, setMobile] = useState(true);
+  const [icon, setIcon] = useState<string>("symbol:rocket");
   return (
     <Stack gap={12}>
       <Section title="Overview charts" description="Unknown is a dash, never zero. Point at a chart, or focus it and use the arrow keys.">
@@ -60,6 +61,9 @@ export function OverviewTab() {
         <SettingsList openAt="API key">
           <SettingsPanel icon="buffer" title="Buffer" description="Publishes your posts, also when this Mac is off" action={<StatusChip object="connection" state="connected" />}>
             <SettingsRow icon="key" name="API key" value="Stored in your macOS Keychain"><KeyForm label="API key" stored={false} saving={false} error="Buffer didn't accept this key." onSave={async () => false} /></SettingsRow>
+            <SettingsRow icon="image" name="Icon" status={<ProductAvatar name="Tentacle" icon={icon} size="sm" />}>
+              <IconPicker name="Tentacle" value={icon} pictures={[]} note="IconPicker: each pick saves at once" problem="That file is a PDF. Use a PNG, JPG or WebP." onPick={setIcon} onAdd={() => undefined} />
+            </SettingsRow>
             <SettingsRow icon="threads" name="@tentacle" value="Threads · Tentacle" />
             <SettingsRow icon="linkedin" name="Tentacle" value="LinkedIn · Reconnect it in Buffer" status={<StatusChip object="channel" state="disconnected" />} />
           </SettingsPanel>

@@ -4,6 +4,7 @@ import type { Module } from "@/lib/types";
 import { act, UserError } from "@/server/action";
 import { connectBuffer, disconnectBuffer, refreshChannels } from "@/server/connections";
 import { assignChannel, getProduct, listChannels, type ProductDetail } from "@/server/db/products";
+import { addIcon, changeIcon } from "@/server/icons";
 import { changeDetail, setModule } from "@/server/products";
 import { saveGoogleClient } from "@/server/search";
 
@@ -14,6 +15,19 @@ export const saveDetail = async (id: string, detail: ProductDetail, value: strin
   act(async () => {
     if (!short(id) || !details.includes(detail) || !short(value)) throw new UserError("That value can't be used.");
     return changeDetail(id, detail, value);
+  });
+
+export const pickIcon = async (id: string, icon: string | null) =>
+  act(async () => {
+    if (!short(id) || (icon !== null && !short(icon, 100))) throw new UserError("That icon can't be used.");
+    await changeIcon(id, icon);
+  });
+
+export const uploadIcon = async (id: string, form: FormData) =>
+  act(async () => {
+    const file = form instanceof FormData ? form.get("file") : null;
+    if (!short(id) || !(file instanceof File) || file.size === 0) throw new UserError("That file is empty.");
+    return addIcon(id, file.name, Buffer.from(await file.arrayBuffer()));
   });
 
 export const switchModule = async (id: string, module: Module, on: boolean) =>

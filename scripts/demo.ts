@@ -29,7 +29,7 @@ const images: MediaItem[] = [];
 for (const name of imageDir ? readdirSync(imageDir).sort() : []) images.push(await saveMedia(readFileSync(join(imageDir ?? "", name))));
 const media = (i: number) => (images.length ? [images[i % images.length]] : []);
 
-const product = { siteUrl: "https://tentacle.example", repoUrl: null, modules: ["posts" as const, "website" as const, "mobile" as const, "development" as const, "revenue" as const], iconAssetId: null };
+const product = { siteUrl: "https://tentacle.example", repoUrl: null, modules: ["posts" as const, "website" as const, "mobile" as const, "development" as const, "revenue" as const], icon: null };
 await saveProduct({ ...product, id: "p1", slug: "tentacle", name: "Tentacle", folderPath: process.cwd(), createdAt: 1 });
 await saveProduct({ ...product, id: "p2", slug: "side-project", name: "Side project", folderPath: process.cwd(), createdAt: 2 });
 await connectBuffer("stand-in-key-123");

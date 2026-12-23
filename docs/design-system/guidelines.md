@@ -24,7 +24,7 @@ White page, near-black text, soft gray panels with large radii, pill controls, a
 ## Shape and depth
 - **S1** Anything you press or type into is a pill: buttons, inputs, chips, tabs.
 - **S2** Panels use `radius-lg` (20). Large feature panels may use `radius-xl` (48). Small inner elements use `radius-sm` or `radius-md`.
-- **S3** Product avatars are squircles at `product-icon-radius` (22%), like app icons.
+- **S3** Product avatars are squircles at `product-icon-radius` (22%), like app icons. They show the product's picture in its own colors, a symbol in the neutral text tint, or the first letter.
 - **S4** Three depths only: flat on `bg-surface`, `shadow-hairline` for controls, `shadow-float` for menus, popovers and toasts.
 - **S5** `shadow-accent` (1px ring, soft drop, inner highlight) belongs to the primary button alone.
 

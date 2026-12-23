@@ -69,7 +69,7 @@ function Primitives() {
           <Panel><Text>A panel groups content without a border.</Text></Panel>
           <Separator />
           <Inline gap={3}>
-            <ProductAvatar name="Tentacle" size="sm" /><ProductAvatar name="Tentacle" /><ProductAvatar name="Tentacle" size="lg" />
+            <ProductAvatar name="Tentacle" size="sm" /><ProductAvatar name="Tentacle" /><ProductAvatar name="Tentacle" size="lg" /><ProductAvatar icon="symbol:paw" size="sm" /><ProductAvatar icon="symbol:rocket" size="lg" />
             <Spinner />
           </Inline>
         </Stack>

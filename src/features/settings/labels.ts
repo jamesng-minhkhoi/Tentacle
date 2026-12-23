@@ -1,3 +1,4 @@
+import type { FoundIcons } from "@/lib/product-icon";
 import type { IconName } from "@/components/ui";
 import type { StateOf } from "@/lib/ontology";
 import type { Channel } from "@/lib/types";
@@ -16,3 +17,11 @@ export const serviceIcon = (service: string): IconName => icons[service] ?? "acc
 
 const handles = ["threads", "twitter", "instagram", "tiktok"];
 export const channelName = ({ service, name, displayName }: Pick<Channel, "service" | "name" | "displayName">) => (handles.includes(service) ? `@${name.replace(/^@/, "")}` : displayName || name);
+
+const addYours = "Add your own as PNG, JPG or WebP.";
+const leftOut = { placeholder: "Only the Expo placeholder was found in the folder", blank: "Only a blank icon was found in the folder" };
+export function iconNote({ pictures, skipped }: FoundIcons, chosen: boolean) {
+  if (pictures.length) return `Found in the product's folder. ${addYours}`;
+  if (!skipped) return `No icon was found in the product's folder. ${addYours}`;
+  return `${leftOut[skipped]}${chosen ? "" : ", so Tentacle uses the first letter"}. ${addYours}`;
+}

@@ -1,5 +1,4 @@
 import { ChartPanel, Dashboard, DashboardRow, EmptyState, LineChart, Page, PageHeader, ProductRow, ProductRows, RangeMenu, SeriesChart, TrendStat, seriesColors } from "@/components/shared";
-import { mediaUrl } from "@/components/ui";
 import { countIn, dayKeys, dayLabel, plural, readPeriod, series, statsFor, toPieces } from "@/features/growth";
 import { NewProduct } from "@/features/products";
 import { FreshRevenue, mrrPerWeek, mrrStat } from "@/features/revenue";
@@ -7,7 +6,6 @@ import { isOn } from "@/lib/modules";
 import { money, utcDays, type RevenueData } from "@/lib/revenue";
 import type { Product } from "@/lib/types";
 import { getActivity, type Activity } from "@/server/activity";
-import { getAsset } from "@/server/db/create";
 import { listProducts } from "@/server/db/products";
 import { savedRevenue } from "@/server/revenue";
 
@@ -23,12 +21,11 @@ function FirstRun() {
   );
 }
 
-async function ProductLine({ product, activity, weeks, index, revenue }: { product: Product; revenue: RevenueData | null; activity: Activity; weeks: number; index: number }) {
+function ProductLine({ product, activity, weeks, index, revenue }: { product: Product; revenue: RevenueData | null; activity: Activity; weeks: number; index: number }) {
   const { now } = activity;
   const pieces = toPieces(activity.posts.filter((p) => p.productId === product.id));
-  const icon = product.iconAssetId ? await getAsset(product.iconAssetId) : null;
   return (
-    <ProductRow href={`/p/${product.slug}`} name={product.name} iconSrc={icon?.file ? mediaUrl(icon.file) : undefined} revenue={!isOn(product, "revenue") ? "" : revenue ? `${money(revenue.mrr)} MRR` : "MRR not connected"}
+    <ProductRow href={`/p/${product.slug}`} name={product.name} icon={product.icon} revenue={!isOn(product, "revenue") ? "" : revenue ? `${money(revenue.mrr)} MRR` : "MRR not connected"}
       activity={isOn(product, "posts") ? `${plural(countIn(pieces, dayKeys(now, 7)), "post")} this week` : ""}
       points={revenue ? mrrPerWeek(revenue, now, weeks).map((p) => p.value) : isOn(product, "posts") ? series(now, weeks, 7, (keys) => countIn(pieces, keys)) : []} color={seriesColors[index % seriesColors.length]} />
   );

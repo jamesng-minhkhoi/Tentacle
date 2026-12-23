@@ -1,19 +1,17 @@
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { AppShell, type NavNode, type NavProduct } from "@/components/shared";
-import { mediaUrl } from "@/components/ui";
 import { NewProduct } from "@/features/products";
 import { isOn } from "@/lib/modules";
 import type { Product } from "@/lib/types";
-import { getAsset } from "@/server/db/create";
 import { listDrafts, listPosts } from "@/server/db/posts";
 import { listProducts } from "@/server/db/products";
 
 async function toNav(product: Product): Promise<NavProduct> {
   const home = `/p/${product.slug}`;
   const growth = `${home}/growth`;
-  const [drafts, queued, icon] = await Promise.all([
-    listDrafts(product.id), listPosts(product.id, ["scheduled", "sending"]), product.iconAssetId ? getAsset(product.iconAssetId) : null,
+  const [drafts, queued] = await Promise.all([
+    listDrafts(product.id), listPosts(product.id, ["scheduled", "sending"])
   ]);
   const [posts, search] = [isOn(product, "posts"), isOn(product, "website", "mobile")];
   const create: NavNode[] = [
@@ -35,7 +33,7 @@ async function toNav(product: Product): Promise<NavProduct> {
     { label: "Settings", icon: "settings", href: `${home}/settings` },
   ];
   return {
-    name: product.name, href: home, iconSrc: icon?.file ? mediaUrl(icon.file) : undefined, areas,
+    name: product.name, href: home, icon: product.icon, areas,
   };
 }
 

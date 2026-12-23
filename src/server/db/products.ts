@@ -4,7 +4,7 @@ import { all, json, num, one, run, text, type Row } from ".";
 
 const toProduct = (r: Row): Product => ({
   id: String(r.id), slug: String(r.slug), name: String(r.name), folderPath: String(r.folder_path), siteUrl: text(r.site_url),
-  repoUrl: text(r.repo_url), modules: json<Module[]>(r.areas), iconAssetId: text(r.icon_asset_id), createdAt: Number(r.created_at),
+  repoUrl: text(r.repo_url), modules: json<Module[]>(r.areas), icon: text(r.icon), createdAt: Number(r.created_at),
 });
 
 export const listProducts = async () => (await all("SELECT * FROM product WHERE removed_at IS NULL ORDER BY created_at")).map(toProduct);
@@ -21,10 +21,10 @@ export async function getProduct(id: string) {
 
 export async function saveProduct(p: Product) {
   await run(
-    `INSERT INTO product (id, slug, name, folder_path, site_url, repo_url, areas, icon_asset_id, created_at) VALUES (?,?,?,?,?,?,?,?,?)
+    `INSERT INTO product (id, slug, name, folder_path, site_url, repo_url, areas, icon, created_at) VALUES (?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, name=excluded.name, folder_path=excluded.folder_path, site_url=excluded.site_url,
-     repo_url=excluded.repo_url, areas=excluded.areas, icon_asset_id=excluded.icon_asset_id`,
-    [p.id, p.slug, p.name, p.folderPath, p.siteUrl, p.repoUrl, JSON.stringify(p.modules), p.iconAssetId, p.createdAt],
+     repo_url=excluded.repo_url, areas=excluded.areas, icon=excluded.icon`,
+    [p.id, p.slug, p.name, p.folderPath, p.siteUrl, p.repoUrl, JSON.stringify(p.modules), p.icon, p.createdAt],
   );
 }
 
@@ -37,6 +37,10 @@ export const setProductDetail = (id: string, detail: ProductDetail, value: strin
 
 /** The column kept its first name, from when these were called areas. */
 export const setProductModules = (id: string, modules: Module[]) => run("UPDATE product SET areas = ? WHERE id = ?", [JSON.stringify(modules), id]);
+
+export const setProductIcon = (id: string, icon: string | null) => run("UPDATE product SET icon = ? WHERE id = ?", [icon, id]);
+/** Never over one that was chosen in the meantime. */
+export const setFoundIcon = (id: string, icon: string) => run("UPDATE product SET icon = ? WHERE id = ? AND icon IS NULL", [icon, id]);
 
 export const setProductRemoved = (id: string, removed: boolean) =>
   run("UPDATE product SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);

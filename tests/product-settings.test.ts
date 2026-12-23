@@ -23,7 +23,7 @@ const folder = (name: string) => { const path = join(work, name); mkdirSync(path
 let count = 0;
 async function product(): Promise<Product> {
   const id = `s${++count}`;
-  const p: Product = { id, slug: id, name: "Sample", folderPath: folder(id), siteUrl: "https://www.example.com", repoUrl: null, modules: ["posts", "website", "mobile", "development", "revenue"], iconAssetId: null, createdAt: 1 };
+  const p: Product = { id, slug: id, name: "Sample", folderPath: folder(id), siteUrl: "https://www.example.com", repoUrl: null, modules: ["posts", "website", "mobile", "development", "revenue"], icon: null, createdAt: 1 };
   await saveProduct(p);
   return p;
 }

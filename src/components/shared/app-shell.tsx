@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Icon, IconButton, Link, ProductAvatar, Skeleton, Text, type IconName } from "@/components/ui";
 import { navCurrent, navRow, NavTree, type NavNode } from "./nav-tree";
 
-export type NavProduct = { name: string; href: string; iconSrc?: string; areas: NavNode[] };
+export type NavProduct = { name: string; href: string; icon?: string | null; areas: NavNode[] };
 
 function NavRow({ href, label, leading, open }: { href: string; label: string; leading?: ReactNode; open?: boolean }) {
   const current = usePathname() === href;
@@ -25,7 +25,7 @@ function ProductNav({ product, first }: { product: NavProduct; first: boolean })
   const open = inside || (first && !path.startsWith("/p/"));
   return (
     <>
-      <NavRow href={product.href} label={product.name} open={open} leading={<ProductAvatar name={product.name} src={product.iconSrc} size="sm" quiet />} />
+      <NavRow href={product.href} label={product.name} open={open} leading={<ProductAvatar name={product.name} icon={product.icon} size="sm" quiet />} />
       {open && <NavTree id={product.href} nodes={product.areas} />}
       <div className="h-2.5 shrink-0" />
     </>

@@ -367,6 +367,7 @@
 }
 .t-skel[data-inline="true"] {
   display: inline-grid;
+  vertical-align: middle;
 }
 .t-skel-skeleton,
 .t-skel-content {

@@ -9,6 +9,7 @@ import type { Module, Product } from "@/lib/types";
 import { UserError } from "./action";
 import { all, newId } from "./db";
 import { getProduct, listProducts, saveProduct, setProductDetail, setProductModules, type ProductDetail } from "./db/products";
+import { findIcons } from "./icons";
 import { forgetFound } from "./search/saved";
 
 export type FolderFacts = { folderPath: string; name: string; siteUrl: string; repoUrl: string };
@@ -110,7 +111,7 @@ export async function addProduct(input: NewProductInput): Promise<Product> {
   const [siteUrl, repoUrl] = [optionalUrl(input.siteUrl, "site"), optionalUrl(input.repoUrl, "repo")];
   const product: Product = {
     id: newId(), slug: await freeSlug(name), name, folderPath, siteUrl, repoUrl, modules: await modulesFor(folderPath, siteUrl, repoUrl),
-    iconAssetId: null, createdAt: Date.now(),
+    icon: (await findIcons(folderPath)).pictures[0]?.value ?? null, createdAt: Date.now(),
   };
   await saveProduct(product);
   return product;

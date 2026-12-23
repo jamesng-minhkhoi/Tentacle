@@ -9,13 +9,13 @@ export function ProductRows({ children }: { children: ReactNode }) {
   return <ul>{children}</ul>;
 }
 
-export function ProductRow({ href, name, iconSrc, revenue, activity, points, color }: {
-  href: string; name: string; iconSrc?: string; revenue: string; activity: string; points: number[]; color: SeriesColor;
+export function ProductRow({ href, name, icon, revenue, activity, points, color }: {
+  href: string; name: string; icon?: string | null; revenue: string; activity: string; points: number[]; color: SeriesColor;
 }) {
   return (
     <li className="border-t border-chart-grid">
       <Link href={href} unstyled className="focus-ring grid grid-cols-[1.4fr_1fr_1fr_90px] items-center rounded-xs py-2.5 type-compact text-primary transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:bg-surface">
-        <span className="flex min-w-0 items-center gap-2.5"><ProductAvatar name={name} src={iconSrc} size="sm" /><span className="truncate">{name}</span></span>
+        <span className="flex min-w-0 items-center gap-2.5"><ProductAvatar name={name} icon={icon} size="sm" /><span className="truncate">{name}</span></span>
         <span className="text-secondary">{revenue}</span>
         <span className="text-secondary">{activity}</span>
         <Sparkline points={points} width={90} color={color} />

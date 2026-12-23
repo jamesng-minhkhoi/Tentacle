@@ -10,10 +10,11 @@ loading, empty, typical, error with retry. Add stale (with last sync time) where
 ## Technical spec
 - Routes: `/settings` (shared) and `/p/<product>/settings`. `?open=<row name>` opens one row, so other screens link straight to what is missing.
 - Modules live in `src/lib/modules.ts` and are saved per product. `ModuleGate` stands in front of every module's screens, and the background reader skips modules that are off.
+- A product's icon is one value in `product.icon`: `letter`, `symbol:<id>` or `file:<name>` (`src/lib/product-icon.ts`). Empty means nothing was chosen, so `src/server/icons.ts` may fill it from the folder when Tentacle starts. Pictures are 256 px square copies in the media folder, and never show up in Assets.
 - The Google client is stored once in Keychain; each product keeps its own sign-in.
 
 ## Open questions
-- Where the icon is changed ([R6](requirements.md#r6-an-icon-for-each-product-now-not-built-waiting-for-the-owner-to-pick-a-design)): a row in the product's Settings (recommended) or a click on the icon in the sidebar. [Options](https://claude.ai/artifact/CVdma2Sr3oBofoc3VurXA8#artboard-IconSettings)
+- None yet
 
 ## Design
 - [Settings, shared and per product](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Connections)

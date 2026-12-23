@@ -65,6 +65,7 @@ export const motionContract = {
   TextButton: { motion: "none", why: "Color token transition only." },
 
   // Shared components
+  IconPicker: { motion: "panel-reveal" },
   FormatCard: { motion: "none", why: "Card link; its remove control fades with a token only." },
   FormatGrid: { motion: "none", why: "Layout grid (deliberately no motion)." },
   FormatPreview: { motion: "none", why: "Static picture of a post." },

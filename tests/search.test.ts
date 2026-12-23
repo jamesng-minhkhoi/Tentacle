@@ -28,7 +28,7 @@ const app = join(work, "app");
 const web = join(work, "web");
 let count = 0;
 async function product(): Promise<Product> {
-  const p: Product = { id: `p${++count}`, slug: `p${count}`, name: "Sample", folderPath: app, siteUrl: "https://www.example.com", repoUrl: null, modules: ["posts", "website", "mobile", "development", "revenue"], iconAssetId: null, createdAt: 1 };
+  const p: Product = { id: `p${++count}`, slug: `p${count}`, name: "Sample", folderPath: app, siteUrl: "https://www.example.com", repoUrl: null, modules: ["posts", "website", "mobile", "development", "revenue"], icon: null, createdAt: 1 };
   await saveProduct(p);
   return p;
 }

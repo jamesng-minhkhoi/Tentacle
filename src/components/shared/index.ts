@@ -16,6 +16,7 @@ export { KeysForm, type KeyField } from "./keys-form";
 export { ConfirmDialog } from "./confirm-dialog";
 export { FileDrop } from "./file-drop";
 export { FormStack } from "./form-stack";
+export { IconPicker } from "./icon-picker";
 export { List, ListRow } from "./list-row";
 export { AddPill, ChoicePill, MemoryCard, MemoryColumns, MemoryEntry } from "./memory-card";
 export { PostExample, PostExamples } from "./post-example";

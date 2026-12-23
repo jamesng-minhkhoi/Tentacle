@@ -2,6 +2,7 @@ import "server-only";
 import { isOn } from "@/lib/modules";
 import { listProducts } from "./db/products";
 import { refreshRepo, savedRepo } from "./development";
+import { giveIcons } from "./icons";
 import { refreshRevenue } from "./revenue";
 import { refreshSearch } from "./search";
 
@@ -24,5 +25,6 @@ export function startBackground() {
   if (holder.tentacleBackground) return;
   holder.tentacleBackground = true;
   const check = () => { void refreshDue().catch(console.error).finally(() => setTimeout(check, checkEvery).unref()); };
+  void giveIcons().catch(console.error);
   setTimeout(check, firstCheck).unref();
 }

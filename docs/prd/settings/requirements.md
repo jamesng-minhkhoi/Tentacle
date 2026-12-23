@@ -48,16 +48,17 @@ When a product isn't a website or an app, I want to switch off what it doesn't u
 - [x] Name, folder, website address and GitHub repo can be changed in the product's Settings. Each saves on its own, with Undo
 - [x] Remove is at the bottom of the product's Settings, with Undo
 
-### R6: An icon for each product (Now, not built: waiting for the owner to pick a design)
+### R6: An icon for each product (Now)
 When I look at the sidebar, I want each product to have its own icon, so I find the right one without reading.
 
-- [ ] A product's icon can be a picture, a symbol from a fixed set, or its first letter
-- [ ] When a product is added, Tentacle uses the app icon or website icon in its folder. Products that already exist get theirs once. An icon I chose is never replaced
-- [ ] Blank icons and the placeholders that come with Expo and Next.js are skipped, and the first letter is used
-- [ ] Pictures found in the folder are offered to pick from. I can add my own as PNG, JPG or WebP; another kind of file is refused with the reason and the icon stays as it was
-- [ ] A picture is copied into Tentacle, cropped to a square. Nothing in the product's folder changes, and the icon stays if the file there is moved or deleted
-- [ ] The change saves at once, with Undo, and shows everywhere the product does: the sidebar, Home and the product's Settings
-- [ ] Every choice has a name for screen readers and works with the keyboard
+- [x] A product's icon can be a picture, a symbol from a fixed set, or its first letter
+- [x] When a product is added, Tentacle uses the app icon or website icon in its folder. Products that already exist get theirs once. An icon I chose is never replaced
+- [x] Blank icons and the placeholders that come with Expo and Next.js are skipped, and the first letter is used
+- [x] It is changed in the Icon row, first in the product's Settings
+- [x] Pictures found in the folder are offered to pick from. I can add my own as PNG, JPG or WebP; another kind of file is refused with the reason and the icon stays as it was
+- [x] A picture is copied into Tentacle, cropped to a square. Nothing in the product's folder changes, and the icon stays if the file there is moved or deleted
+- [x] The change saves at once, with Undo, and shows everywhere the product does: the sidebar, Home and the product's Settings
+- [x] Every choice has a name for screen readers and works with the keyboard
 
 Not included: emoji, and choosing a color for symbols or letters.
 

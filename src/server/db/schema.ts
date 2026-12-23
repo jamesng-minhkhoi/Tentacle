@@ -30,4 +30,6 @@ export const migrations: string[][] = [
   ],
   // Growth became three modules, so a product without a website or an app can switch those off.
   [`UPDATE product SET areas = replace(areas, '"growth"', '"posts","website","mobile"')`],
+  // Replaces icon_asset_id, which was never filled in.
+  [`ALTER TABLE product ADD COLUMN icon TEXT`],
 ];

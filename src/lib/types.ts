@@ -4,7 +4,7 @@ export type Module = "posts" | "website" | "mobile" | "development" | "revenue";
 
 export type Product = {
   id: string; slug: string; name: string; folderPath: string;
-  siteUrl: string | null; repoUrl: string | null; modules: Module[]; iconAssetId: string | null; createdAt: number;
+  siteUrl: string | null; repoUrl: string | null; modules: Module[]; /** See product-icon.ts. */ icon: string | null; createdAt: number;
 };
 
 /** `days` holds local "HH:MM" times per weekday, in the channel's own timezone. */
