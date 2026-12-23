@@ -20,6 +20,7 @@ When I focus on one product, I want to filter Tentacle to it, so I can ignore th
 - [x] The product is the top level of navigation; its modules and its own Settings appear inside it
 - [x] Each product chooses which modules it shows ([rules](../settings/requirements.md#r4-modules-per-product-now))
 - [x] Turning a module off hides it and keeps its data
+- [ ] Each product has its own icon in the sidebar, which I can change ([rules](../settings/requirements.md#r6-an-icon-for-each-product-now-not-built-waiting-for-the-owner-to-pick-a-design))
 - [ ] Home is the only view that combines all products
 
 ### R3

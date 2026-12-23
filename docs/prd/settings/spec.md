@@ -13,7 +13,7 @@ loading, empty, typical, error with retry. Add stale (with last sync time) where
 - The Google client is stored once in Keychain; each product keeps its own sign-in.
 
 ## Open questions
-- None yet
+- Where the icon is changed ([R6](requirements.md#r6-an-icon-for-each-product-now-not-built-waiting-for-the-owner-to-pick-a-design)): a row in the product's Settings (recommended) or a click on the icon in the sidebar. [Options](https://claude.ai/artifact/CVdma2Sr3oBofoc3VurXA8#artboard-IconSettings)
 
 ## Design
 - [Settings, shared and per product](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Connections)

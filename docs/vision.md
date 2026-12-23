@@ -28,7 +28,7 @@ Tentacle
 │   ├── Growth          posts and Search now; workflows later
 │   ├── Development
 │   ├── Revenue
-│   └── Settings        its accounts and keys, and which modules are on
+│   └── Settings        its icon, accounts and keys, and which modules are on
 ├── Product B
 │   └── ...
 └── Settings            only what every product shares
