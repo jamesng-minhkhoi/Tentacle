@@ -8,7 +8,7 @@ export { SeriesChart, type ChartSeries } from "./chart-series";
 export { ColumnChart, Timeline, TimelineItem } from "./chart-columns";
 export { HeatGrid, type HeatCell } from "./chart-heat";
 export { LineChart, type ChartPoint } from "./chart-line";
-export { ChartEmpty, ChartPanel, Dashboard, DashboardRow } from "./chart-panel";
+export { ChartEmpty, ChartKey, ChartPanel, Dashboard, DashboardRow } from "./chart-panel";
 export { Sparkline, TrendStat, seriesColors, type SeriesColor } from "./chart-stat";
 export { KeyForm } from "./key-form";
 export { CheckRow, FixRow, FixRows } from "./fix-rows";

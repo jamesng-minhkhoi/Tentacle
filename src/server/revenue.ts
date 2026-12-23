@@ -1,8 +1,10 @@
 import "server-only";
+import { toBooks } from "@/lib/books";
 import type { RevenueData } from "@/lib/revenue";
 import { UserError } from "./action";
 import { getSetting, setSetting } from "./db/products";
 import { forgetFailure, freshFor, readIfDue } from "./freshness";
+import { savedPolar } from "./polar-sales";
 import { findProject, readRevenue, RevenueCatError, revenueCatStandIn } from "./revenuecat";
 import { readSecret, writeSecret } from "./secrets";
 
@@ -20,8 +22,11 @@ export async function savedRevenue(productId: string): Promise<Saved | null> {
   return saved ? JSON.parse(saved) as Saved : null;
 }
 
-/** The same, with the moment it was read, so one screen never mixes two moments. */
-export const revenueActivity = async (productId: string) => ({ data: (await savedRevenue(productId))?.data ?? null, now: Date.now() });
+/** Everything this product earns, from every store, as last read. `waiting` means Polar still has to be read for the first time. `now` keeps one screen on one moment. */
+export async function revenueActivity(productId: string) {
+  const [app, { data: polar, waiting }] = await Promise.all([savedRevenue(productId), savedPolar(productId)]);
+  return { data: toBooks(app ? { ...app.data, sales: app.data.sales ?? null, sellers: app.data.sellers ?? null } : null, polar), waiting, now: Date.now() };
+}
 
 /** Checks the key by reading every number with it, then stores it in Keychain. A key that fails changes nothing. */
 export async function connectRevenue(productId: string, key: string): Promise<{ project: string }> {
@@ -59,5 +64,6 @@ async function read(productId: string, before: Saved): Promise<boolean> {
 /** Reads RevenueCat unless the numbers are recent. True when something new was saved. */
 export async function refreshRevenue(productId: string): Promise<boolean> {
   const saved = await savedRevenue(productId);
-  return saved !== null && readIfDue(settingOf(productId), freshFor.revenuecat, saved.data.fetchedAt, () => read(productId, saved));
+  // Numbers from before Tentacle kept sales are due at once.
+  return saved !== null && readIfDue(settingOf(productId), freshFor.revenuecat, saved.data.sales === undefined ? 0 : saved.data.fetchedAt, () => read(productId, saved));
 }

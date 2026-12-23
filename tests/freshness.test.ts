@@ -32,7 +32,7 @@ test("fresh numbers cost no requests, old ones are read once however many screen
   await age(freshFor.revenuecat - 60_000);
   expect(await requests(() => refreshRevenue("p1"))).toBe(0);
   await age(freshFor.revenuecat + 60_000);
-  expect(await requests(() => Promise.all([refreshRevenue("p1"), refreshRevenue("p1"), refreshRevenue("p1")]))).toBe(8);
+  expect(await requests(() => Promise.all([refreshRevenue("p1"), refreshRevenue("p1"), refreshRevenue("p1")]))).toBe(9);
 });
 
 test("a failed read keeps the numbers and isn't repeated on every visit", async () => {
@@ -45,7 +45,7 @@ test("a failed read keeps the numbers and isn't repeated on every visit", async 
   fake.state.trouble = "none";
   await connectRevenue("p1", "sk_test_key_2");
   await age(freshFor.revenuecat * 2);
-  expect(await requests(() => refreshRevenue("p1"))).toBe(8);
+  expect(await requests(() => refreshRevenue("p1"))).toBe(9);
 });
 
 test("it asks again after the wait, and at once when nothing is saved yet", async () => {

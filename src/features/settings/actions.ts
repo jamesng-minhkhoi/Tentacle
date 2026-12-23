@@ -5,6 +5,7 @@ import { act, UserError } from "@/server/action";
 import { connectBuffer, disconnectBuffer, refreshChannels } from "@/server/connections";
 import { assignChannel, getProduct, listChannels, type ProductDetail } from "@/server/db/products";
 import { addIcon, changeIcon } from "@/server/icons";
+import { connectPolar, disconnectPolar, pickPolarItem, refreshPolarItems } from "@/server/polar-sales";
 import { changeDetail, setModule } from "@/server/products";
 import { saveGoogleClient } from "@/server/search";
 
@@ -50,6 +51,21 @@ export const saveKey = async (key: string) =>
 
 export const reloadChannels = async () => act(() => refreshChannels());
 export const forgetKey = async () => act(() => disconnectBuffer());
+
+export const savePolarToken = async (token: string) =>
+  act(async () => {
+    if (!short(token, 5000) || !token.trim()) throw new UserError("Paste a Polar access token.");
+    return connectPolar(token);
+  });
+
+export const forgetPolar = async () => act(() => disconnectPolar());
+export const readPolarItems = async () => act(() => refreshPolarItems(), { refresh: false });
+
+export const setPolarItem = async (productId: string, itemId: string, mine: boolean) =>
+  act(async () => {
+    if (!short(productId) || !short(itemId) || !(await getProduct(productId))) throw new UserError("That can't be changed.");
+    await pickPolarItem(productId, itemId, mine === true);
+  });
 
 export const setChannelProduct = async (channelId: string, productId: string | null) =>
   act(async () => {

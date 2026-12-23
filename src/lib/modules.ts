@@ -6,7 +6,7 @@ export const modules = {
   website: { name: "Website", description: "Google and AI search, and deploys", icon: "globe" },
   mobile: { name: "Mobile app", description: "App Store and Google Play: installs, reviews and keywords", icon: "phone" },
   development: { name: "Development", description: "Releases and what changed", icon: "code" },
-  revenue: { name: "Revenue", description: "MRR, paying users and churn", icon: "dollar" },
+  revenue: { name: "Revenue", description: "Sales, subscriptions and churn", icon: "dollar" },
 } as const satisfies Record<Module, { name: string; description: string; icon: string }>;
 
 export const moduleIds = Object.keys(modules) as Module[];

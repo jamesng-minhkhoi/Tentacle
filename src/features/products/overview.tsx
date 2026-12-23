@@ -1,9 +1,9 @@
 import { ChartEmpty, ChartPanel, ChartRows, Dashboard, DashboardRow, Funnel, LineChart, Page, PageHeader, PostRow, RangeMenu, TrendStat } from "@/components/shared";
 import { Button } from "@/components/ui";
 import { dayKeys, dayLabel, postTitle, readPeriod, statsFor } from "@/features/socials";
-import { FreshRevenue, mrrStat, newPaying, payingStat } from "@/features/revenue";
+import { FreshRevenue, mrrStat, newPaying, payingStat, revenueStat, soldStat } from "@/features/revenue";
+import type { Books } from "@/lib/books";
 import { isOn, moduleIds, modules, settingsOf } from "@/lib/modules";
-import type { RevenueData } from "@/lib/revenue";
 import type { Channel, Post, Product } from "@/lib/types";
 import { formatWhen, localZone } from "@/lib/when";
 import { getActivity, type Activity } from "@/server/activity";
@@ -46,17 +46,18 @@ function NoCharts({ product }: { product: Product }) {
   );
 }
 
-type Shown = { product: Product; days: number; activity: Activity; revenue: RevenueData | null };
+type Shown = { product: Product; days: number; activity: Activity; revenue: Books | null };
 
 function Stats({ product, days, activity, revenue }: Shown) {
   const [posts, earns] = [isOn(product, "posts"), isOn(product, "revenue")];
   const { now } = activity;
+  const sold = revenue && !revenue.recurring ? revenue.polar : null; // One-time sales only: MRR would mean nothing.
   return (
     <DashboardRow split={posts && earns ? "stats" : "stats-pair"}>
-      {earns && <TrendStat label="MRR" {...mrrStat(revenue ? [revenue] : [], now)} />}
+      {earns && (revenue && sold ? <TrendStat label="Revenue this month" {...revenueStat(revenue, now)} /> : <TrendStat label="MRR" {...mrrStat(revenue ? [revenue] : [], now)} />)}
       {posts && <TrendStat label={`Views, ${days} days`} {...statsFor(activity, days).views} />}
       {posts && <TrendStat label={`Signups, ${days} days`} value={null} note={notConnected} />}
-      {earns && <TrendStat label="Paying users" {...payingStat(revenue, now)} />}
+      {earns && (sold ? <TrendStat label="Sales this month" {...soldStat(sold, now)} /> : <TrendStat label="Paying users" {...payingStat(revenue, now)} />)}
     </DashboardRow>
   );
 }
@@ -79,7 +80,7 @@ function PostsFunnel({ product, days, activity, revenue }: Shown) {
 export async function ProductOverview({ product, days: asked }: { product: Product; days?: string | string[] }) {
   const days = readPeriod(asked, periods, 7);
   const charts = isOn(product, "posts", "revenue");
-  const [activity, queued, channels, { data: saved }] = await Promise.all([getActivity([product.id]), listPosts(product.id, ["scheduled", "sending"]), listProductChannels(product.id), revenueActivity(product.id)]);
+  const [activity, queued, channels, { data: saved, waiting }] = await Promise.all([getActivity([product.id]), listPosts(product.id, ["scheduled", "sending"]), listProductChannels(product.id), revenueActivity(product.id)]);
   const revenue = isOn(product, "revenue") ? saved : null;
   const shown = { product, days, activity, revenue };
   const month = dayKeys(activity.now, 30).map((key) => ({ label: dayLabel(key), value: 0 }));
@@ -87,7 +88,7 @@ export async function ProductOverview({ product, days: asked }: { product: Produ
     <Page>
       <PageHeader title={product.name} description="Overview" actions={<>{charts && <RangeMenu value={days} unit="days" options={periods} />}<Button icon="settings" href={settingsOf(product.slug)}>Settings</Button></>} />
       <Dashboard>
-        {revenue && <FreshRevenue productIds={[product.id]} fetchedAt={revenue.fetchedAt} />}
+        {isOn(product, "revenue") && (revenue || waiting) && <FreshRevenue productIds={[product.id]} fetchedAt={revenue?.fetchedAt ?? null} />}
         {charts ? <Stats {...shown} /> : <NoCharts product={product} />}
         {isOn(product, "posts") && (
           <DashboardRow split="cards">

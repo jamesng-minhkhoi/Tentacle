@@ -11,6 +11,7 @@ import { getConnection } from "@/server/connections";
 import { listPosts } from "@/server/db/posts";
 import { listChannels, listProducts } from "@/server/db/products";
 import { findIcons } from "@/server/icons";
+import { polarChoices, polarConnection } from "@/server/polar-sales";
 import { savedRevenue } from "@/server/revenue";
 import { hasGoogleClient, searchSources } from "@/server/search";
 import { AccountsRow } from "./accounts-row";
@@ -20,6 +21,7 @@ import { IconRow } from "./icon-row";
 import { AppStoreRow, CloudflareRow, RevenueCatRow } from "./key-rows";
 import { channelName } from "./labels";
 import { ModulePanel } from "./module-panel";
+import { PolarRow } from "./polar-row";
 import { RemoveProduct } from "./remove-product";
 
 const tilde = (path: string) => (path.startsWith(`${homedir()}/`) ? `~${path.slice(homedir().length)}` : path);
@@ -32,8 +34,8 @@ const accountsFor = (product: Product, channels: Channel[], products: Product[])
 /** Everything that belongs to one product. What every product shares is on the other Settings. */
 export async function ProductSettings({ product, open }: { product: Product; open?: string }) {
   const { id, name } = product;
-  const [buffer, channels, products, sources, client, revenue, queued, icons] = await Promise.all([
-    getConnection(), listChannels(), listProducts(), searchSources(id), hasGoogleClient(), savedRevenue(id), listPosts(id, ["scheduled", "sending"]), findIcons(product.folderPath),
+  const [buffer, channels, products, sources, client, revenue, queued, icons, polar, choices] = await Promise.all([
+    getConnection(), listChannels(), listProducts(), searchSources(id), hasGoogleClient(), savedRevenue(id), listPosts(id, ["scheduled", "sending"]), findIcons(product.folderPath), polarConnection(), polarChoices(id),
   ]);
   const shared = { productId: id, productName: name };
   const google = { productId: id, ready: client, source: sources.google, onSignIn: signInGoogle };
@@ -66,6 +68,7 @@ export async function ProductSettings({ product, open }: { product: Product; ope
         </ModulePanel>
         <ModulePanel {...panel("revenue")}>
           <RevenueCatRow {...shared} source={revenue} project={revenue?.data.project ?? null} onConnect={saveRevenueKey} />
+          <PolarRow {...shared} state={polar?.state ?? null} choices={choices} />
         </ModulePanel>
         <RemoveProduct id={id} name={name} home={`/p/${product.slug}`} queued={queued.length > 0} onRemove={setRemoved} />
       </SettingsList>

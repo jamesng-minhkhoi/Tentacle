@@ -2,23 +2,25 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { StaleNotice } from "@/components/shared";
+import { Notice, Text } from "@/components/ui";
 import { formatDateTime, localZone } from "@/lib/when";
-import { readRevenueCat } from "./actions";
+import { readRevenue } from "./actions";
 
-/** Reads RevenueCat once per visit, behind the numbers already on screen. The server skips it when they are recent. */
-export function FreshRevenue({ productIds, fetchedAt }: { productIds: string[]; fetchedAt: number }) {
+/** Reads RevenueCat and Polar once per visit, behind the numbers already on screen. The server skips what is recent. */
+export function FreshRevenue({ productIds, fetchedAt }: { productIds: string[]; /** Null when nothing was read yet. */ fetchedAt: number | null }) {
   const router = useRouter();
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const ids = productIds.join(" ");
   useEffect(() => {
     let left = false;
     const timer = setTimeout(async () => {
-      const result = await readRevenueCat(ids.split(" ")).catch(() => ({ ok: false as const }));
+      const result = await readRevenue(ids.split(" ")).catch(() => ({ ok: false as const, error: "Couldn't reach Tentacle. Check that it is still running." }));
       if (left) return;
-      setFailed(!result.ok);
-      if (result.ok && result.data) router.refresh();
+      setProblem(result.ok ? result.data.problem : result.error);
+      if (result.ok && result.data.changed) router.refresh();
     });
     return () => { left = true; clearTimeout(timer); };
   }, [ids, router]);
-  return failed && <StaleNotice lastSynced={formatDateTime(fetchedAt, localZone())} />;
+  if (problem === null) return null;
+  return fetchedAt === null ? <Notice open><Text variant="small" tone="secondary">{problem}</Text></Notice> : <StaleNotice lastSynced={formatDateTime(fetchedAt, localZone())} />;
 }

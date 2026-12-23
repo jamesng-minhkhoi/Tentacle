@@ -9,6 +9,8 @@ export const sourceLabels: Record<SourceState, StateOf<"connection">> = { connec
 export const bufferLabels: Record<BufferConnection["state"], StateOf<"connection">> = { ...sourceLabels, "not-connected": "not connected" };
 
 export const keychain = "Stored in your macOS Keychain";
+/** The row on the shared Settings that holds the Polar token. */
+export const tokenRow = "Access token";
 /** The row on the shared Settings that every product's Google sign-in needs first. */
 export const clientRow = "Client ID and secret";
 

@@ -10,7 +10,7 @@ export function BarList({ bars }: { bars: Bar[] }) {
   return (
     <ul className="flex flex-col gap-3.5">
       {bars.map((bar) => (
-        <li key={bar.label} className="flex items-center gap-2.5">
+        <li key={`${bar.label} ${bar.hint}`} className="flex items-center gap-2.5">
           {bar.thumb && <PostThumb size="mini" media={bar.thumb.media} text={bar.thumb.text} />}
           <div className="min-w-0 flex-1">
             <div className="mb-[5px] flex justify-between gap-3 type-caption text-primary">

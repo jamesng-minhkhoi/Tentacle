@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { SeriesColor } from "./chart-stat";
 
 /** Charts sit 12 apart and slightly closer to the page header than other content. */
 export function Dashboard({ children }: { children: ReactNode }) {
@@ -17,7 +18,7 @@ export function DashboardRow({ children, split }: { children: ReactNode; split: 
   return <div className={`grid gap-3 ${splits[split]}`}>{children}</div>;
 }
 
-export function ChartPanel({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+export function ChartPanel({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-lg bg-canvas px-4.5 py-4 shadow-[var(--shadow-hairline)]">
       <div>
@@ -27,6 +28,13 @@ export function ChartPanel({ title, note, children }: { title: string; note?: st
       {children}
     </section>
   );
+}
+
+const dots: Record<SeriesColor, string> = { blue: "bg-chart-1", orange: "bg-chart-alt", deep: "bg-chart-label", light: "bg-chart-2" };
+
+/** Names a chart's colors, on the line under its title. */
+export function ChartKey({ items }: { items: { label: string; color: SeriesColor }[] }) {
+  return <span className="inline-flex items-center gap-3.5">{items.map((i) => <span key={i.label} className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2 rounded-xs ${dots[i.color]}`} />{i.label}</span>)}</span>;
 }
 
 /** Keeps a chart's place while there is nothing to draw. */

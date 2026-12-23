@@ -32,7 +32,9 @@ Applies to every feature. Decided 2026-12-23.
 |---|---|---|---|---|
 | Buffer | 1 hour, only when a screen opens | Post numbers change once a day, and the Free plan allows about 33 requests a day per channel | Posts and their numbers | Built |
 | GitHub | 1 hour | Changes while I work, but the charts are per week | The last 12 weeks | Built |
-| RevenueCat | 6 hours | Subscriptions change through the day; MRR and churn are judged by day and month | The last 190 days, 8 requests (limit: 25 a minute) | Built |
+| RevenueCat | 6 hours | Subscriptions change through the day; MRR and churn are judged by day and month | The last 190 days, 9 requests (limit: 25 a minute) | Built |
+| Polar: sales | 6 hours, and at once after picking a product | The same as RevenueCat | The last 190 days, 1 request and 1 per picked product (limit: 500 a minute) | Built |
+| Polar: list of products | 1 hour, only when a product's Settings open | Changes when I add one | Every product, 100 at a time | Built |
 | Google Search Console | 24 hours | [Data arrives 2-3 days late](https://developers.google.com/webmaster-tools/v1/how-tos/all-your-data) | Final data for the missing days | Built |
 | App Store Connect | 24 hours | [Reports are made once a day](https://developer.apple.com/documentation/appstoreconnectapi/downloading-analytics-reports), and [a request stops if nobody downloads it for long](https://developer.apple.com/documentation/appstoreconnectapi/downloading-analytics-reports) | New reports only. Apple may correct past days, so newer values replace older ones | Built |
 | Google Play: installs | 24 hours | [Posted 3-7 days late, in monthly files](https://support.google.com/googleplay/android-developer/answer/6135870) | This month's file, and last month's until it stops changing | Built |
@@ -48,5 +50,5 @@ Search intervals come from the official docs, read 2026-12-23. The Google and Ap
 | What | Budget | How it's checked |
 |---|---|---|
 | A screen with saved numbers, on this Mac | Ready within 500 ms | Browser timing before a release |
-| Requests while the numbers are fresh | 0 | `tests/freshness.test.ts`, `tests/search.test.ts` |
+| Requests while the numbers are fresh | 0 | `tests/freshness.test.ts`, `tests/polar.test.ts`, `tests/search.test.ts` |
 | Requests after a failed read, for 10 minutes | 0 | `tests/freshness.test.ts` |

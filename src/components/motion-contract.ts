@@ -89,6 +89,7 @@ export const motionContract = {
   LineChart: { motion: "none", why: "Hover and focus values appear at once, so they keep up with the pointer." },
   HeatGrid: { motion: "none", why: "Hover and focus values appear at once, so they keep up with the pointer." },
   ChartRows: { motion: "none", why: "Layout frame (deliberately no motion)." },
+  ChartKey: { motion: "none", why: "Static legend." },
   ChartEmpty: { motion: "none", why: "Layout frame (deliberately no motion)." },
   ChartPanel: { motion: "none", why: "Layout frame (deliberately no motion)." },
   Dashboard: { motion: "none", why: "Layout frame (deliberately no motion)." },

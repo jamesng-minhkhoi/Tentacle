@@ -10,7 +10,7 @@ import {
 } from "@radix-ui/react-icons";
 import {
   AppStoreLogoIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
-  KeyIcon, LinkedinLogoIcon, NotePencilIcon, SparkleIcon, StackIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, XLogoIcon,
+  KeyIcon, LinkedinLogoIcon, NotePencilIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, XLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
@@ -31,7 +31,7 @@ const icons = {
   formats: LayersIcon, draft: FileTextIcon, image: ImageIcon, queue: ListBulletIcon,
   // Other companies, in one neutral tint like every other icon.
   "app-store": AppStoreLogoIcon, buffer: StackIcon, cloudflare: CloudIcon, github: GitHubLogoIcon, google: GoogleLogoIcon, "google-play": GooglePlayLogoIcon,
-  linkedin: LinkedinLogoIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
+  linkedin: LinkedinLogoIcon, polar: StorefrontIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
 };
 
 export type IconName = keyof typeof icons;

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
-  AutoSaveField, BarList, ChangeChart, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, CheckRow, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, IconPicker, KeyForm, KeysForm, LineChart, PostRow,
+  AutoSaveField, BarList, ChangeChart, ChartEmpty, ChartKey, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, CheckRow, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, IconPicker, KeyForm, KeysForm, LineChart, PostRow,
   ProductRow, ProductRows, Section, SeriesChart, SettingsList, SettingsPanel, SettingsRow, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
 } from "@/components/shared";
 import { Button, Field, Input, ProductAvatar, Stack, Switch, toast } from "@/components/ui";
@@ -32,6 +32,9 @@ export function OverviewTab() {
               <ChartEmpty>Nothing in the queue</ChartEmpty>
             </ChartPanel>
             <ChartPanel title="PRs merged per week" note="ColumnChart"><ColumnChart unit="PRs merged per week" columns={[6, 9, 7, 12, 10, 15, 13, 18, 16, 21, 17, 23].map((value, i) => ({ label: `Week ${i + 1}`, value }))} /></ChartPanel>
+            <ChartPanel title="Revenue per month" note={<ChartKey items={[{ label: "Subscriptions", color: "blue" }, { label: "One-time", color: "light" }]} />}>
+              <ColumnChart money unit="Revenue per month" height={170} topName="one-time" columns={[{ label: "Oct", value: 660, top: 240 }, { label: "Nov", value: 1390, top: 510 }, { label: "Dec", value: 1716, top: 414 }]} />
+            </ChartPanel>
             <ChartPanel title="What shipped" note="Timeline"><Timeline><TimelineItem title="Format bank" meta="Today · v0.4" /><TimelineItem title="Buffer connection" meta="Dec 14 · v0.3" /></Timeline></ChartPanel>
             <ChartPanel title="What changed this month" note="ChangeChart"><ChangeChart rows={[
               { label: "Start of month", from: 0, to: 1178, text: "$1,178", kind: "total" }, { label: "New customers", from: 1178, to: 1374, text: "+$196", kind: "add" },

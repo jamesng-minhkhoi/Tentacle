@@ -1,51 +1,93 @@
-import { BarList, ChangeChart, ChartEmpty, ChartPanel, Dashboard, DashboardRow, LineChart, Page, PageHeader, TrendStat } from "@/components/shared";
+import { BarList, ChangeChart, ChartEmpty, ChartKey, ChartPanel, ColumnChart, Dashboard, DashboardRow, Page, PageHeader, TrendStat, type Bar } from "@/components/shared";
 import { Link } from "@/components/ui";
-import { plural } from "@/lib/days";
-import { money, type RevenueData } from "@/lib/revenue";
+import type { Books } from "@/lib/books";
 import { settingsOf } from "@/lib/modules";
+import type { PolarData } from "@/lib/revenue";
 import type { Product } from "@/lib/types";
 import { revenueActivity } from "@/server/revenue";
 import { FreshRevenue } from "./fresh-revenue";
 import { MonthMenu } from "./month-menu";
-import { averageStat, churnStat, monthSteps, mrrPerWeek, mrrStat, payingStat } from "./summary";
+import { averageSaleStat, checkoutStat, keptSteps, revenuePerMonth, revenueStat, sellerBars, soldStat, sourceBars, type Back } from "./sales";
+import { churnStat, monthSteps, mrrStat, payingStat } from "./summary";
 
-function Charts({ data, now, month }: { data: RevenueData; now: number; month: "this" | "last" }) {
-  const { label, ...churn } = churnStat(data, now);
-  const points = mrrPerWeek(data, now, 12);
-  const steps = monthSteps(data, now, month === "this" ? 0 : 1);
+type Shown = { books: Books; now: number; back: Back };
+const monthOf = (back: Back) => (back ? "last month" : "this month");
+const notSent = "RevenueCat didn't send this.";
+
+function PerMonth({ books, now }: Shown) {
+  if (!books.sales) return <ChartPanel title="Revenue per month"><ChartEmpty>{notSent}</ChartEmpty></ChartPanel>;
+  const columns = revenuePerMonth(books.sales, now);
+  return (
+    <ChartPanel title="Revenue per month" note={books.recurring ? <ChartKey items={[{ label: "Subscriptions", color: "blue" }, { label: "One-time", color: "light" }]} /> : "Last 6 months"}>
+      <ColumnChart money unit="Revenue per month" height={170} topName="one-time" columns={books.recurring ? columns : columns.map(({ label, value }) => ({ label, value }))} />
+    </ChartPanel>
+  );
+}
+
+function Ranking({ title, bars, back }: { title: string; bars: Bar[] | null; back: Back }) {
+  const sold = bars?.some((b) => b.value);
+  return <ChartPanel title={`${title} ${monthOf(back)}`}>{bars && sold ? <BarList bars={bars} /> : <ChartEmpty>{bars ? `Nothing sold ${monthOf(back)}.` : notSent}</ChartEmpty>}</ChartPanel>;
+}
+
+/** For a product with subscriptions, in one store or in several. */
+function Combined(shown: Shown) {
+  const { books, now, back } = shown;
+  const { label, ...churn } = churnStat(books, now);
+  const steps = monthSteps(books, now, back);
   return (
     <>
       <DashboardRow split="stats">
-        <TrendStat label="MRR" {...mrrStat([data], now)} />
-        <TrendStat label="Paying users" {...payingStat(data, now)} />
-        <TrendStat label="Avg. per user" {...averageStat(data, now)} />
+        <TrendStat label={`Revenue ${monthOf(back)}`} {...revenueStat(books, now, back)} />
+        <TrendStat label="MRR" {...mrrStat([books], now)} />
+        <TrendStat label="Paying subscribers" {...payingStat(books, now)} />
         <TrendStat label={label} {...churn} />
       </DashboardRow>
       <DashboardRow split="cards">
-        <ChartPanel title="MRR" note={`Last ${plural(points.length, "week")}`}><LineChart money unit="MRR" height={206} points={points} /></ChartPanel>
-        <ChartPanel title={`What changed ${month} month`} note="Blue adds, red subtracts">
-          {steps ? <ChangeChart rows={steps} /> : <ChartEmpty>RevenueCat has no numbers for this month.</ChartEmpty>}
+        <PerMonth {...shown} />
+        <Ranking title="Where it came from" bars={sourceBars(books, now, back)} back={back} />
+        <ChartPanel title={`What changed in MRR ${monthOf(back)}`} note="Blue adds, red subtracts">
+          {steps ? <ChangeChart rows={steps} /> : <ChartEmpty>No numbers for this month.</ChartEmpty>}
         </ChartPanel>
-        <ChartPanel title="MRR by plan">
-          {data.plans?.length ? <BarList bars={data.plans.map((p) => ({ label: p.name, value: p.value, text: money(p.value) }))} />
-            : <ChartEmpty>{data.plans ? "No paying plans yet." : "RevenueCat didn't send this."}</ChartEmpty>}
-        </ChartPanel>
+        <Ranking title="Best sellers" bars={sellerBars(books, now, back)} back={back} />
       </DashboardRow>
     </>
   );
 }
 
+/** For a product that only has one-time sales: MRR and churn would mean nothing. */
+function OneTime({ polar, ...shown }: Shown & { polar: PolarData }) {
+  const { books, now, back } = shown;
+  const kept = keptSteps(polar, now, back);
+  return (
+    <>
+      <DashboardRow split="stats">
+        <TrendStat label={`Revenue ${monthOf(back)}`} {...revenueStat(books, now, back)} />
+        <TrendStat label="Sales" {...soldStat(polar, now, back)} />
+        <TrendStat label="Average sale" {...averageSaleStat(polar, now, back)} />
+        <TrendStat label="Checkouts that ended in a sale" {...checkoutStat(polar, now, back)} />
+      </DashboardRow>
+      <DashboardRow split="cards">
+        <PerMonth {...shown} />
+        <ChartPanel title={`What you ${back ? "kept" : "keep"} ${monthOf(back)}`} note="After Polar's fees">{kept ? <ChangeChart rows={kept} /> : <ChartEmpty>Nothing sold {monthOf(back)}.</ChartEmpty>}</ChartPanel>
+        <Ranking title="Best sellers" bars={sellerBars(books, now, back)} back={back} />
+      </DashboardRow>
+    </>
+  );
+}
+
+const Empty = ({ slug, waiting }: { slug: string; waiting: boolean }) => (waiting
+  ? <ChartPanel title="Reading Polar"><ChartEmpty>Your sales show up here in a few seconds.</ChartEmpty></ChartPanel>
+  : <ChartPanel title="Not connected yet"><ChartEmpty>Connect <Link href={settingsOf(slug, "RevenueCat")}>RevenueCat</Link> for the app stores or <Link href={settingsOf(slug, "Polar")}>Polar</Link> for your own checkout to see sales, MRR and churn here.</ChartEmpty></ChartPanel>);
+
 export async function RevenueOverview({ product, month: asked }: { product: Product; month?: string | string[] }) {
-  const month = asked === "last" ? "last" : "this";
-  const { data, now } = await revenueActivity(product.id);
+  const back = asked === "last" ? 1 : 0;
+  const { data: books, waiting, now } = await revenueActivity(product.id);
   return (
     <Page>
-      <PageHeader title="Revenue" description={data ? `${product.name} · US dollars, from RevenueCat` : product.name} actions={data && <MonthMenu value={month} />} />
+      <PageHeader title="Revenue" description={books ? `${product.name} · before store fees` : product.name} actions={books && <MonthMenu value={back ? "last" : "this"} />} />
       <Dashboard>
-        {data ? <>
-          <FreshRevenue productIds={[product.id]} fetchedAt={data.fetchedAt} />
-          <Charts data={data} now={now} month={month} />
-        </> : <ChartPanel title="Not connected yet"><ChartEmpty><Link href={settingsOf(product.slug, "RevenueCat")}>Add this product&apos;s RevenueCat key</Link> to see its MRR, paying users and churn here.</ChartEmpty></ChartPanel>}
+        {(books || waiting) && <FreshRevenue productIds={[product.id]} fetchedAt={books?.fetchedAt ?? null} />}
+        {!books ? <Empty slug={product.slug} waiting={waiting} /> : books.polar && !books.recurring ? <OneTime books={books} polar={books.polar} now={now} back={back} /> : <Combined books={books} now={now} back={back} />}
       </Dashboard>
     </Page>
   );

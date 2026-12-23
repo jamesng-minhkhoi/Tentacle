@@ -42,7 +42,7 @@ By product, not by domain.
 | [Socials](socials/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet. | [spec](socials/spec.md) |
 | [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: Search is built, Google and Cloudflare are connected for one product, App Store is not | [spec](growth/spec.md) |
 | [Development](development/requirements.md) | Now | READY_WITH_CONDITIONS: overview built; agent tasks and last deploy are Later | [spec](development/spec.md) |
-| [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: connected to a real project; churn and plans not compared yet | [spec](revenue/spec.md) |
+| [Revenue](revenue/requirements.md) | Now (RevenueCat, Polar); costs Later | READY_WITH_CONDITIONS: RevenueCat is connected to a real project; Polar is built but has no real token yet | [spec](revenue/spec.md) |
 | [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: built, real Buffer account connected | [spec](settings/spec.md) |
 
 ## Performance
@@ -50,7 +50,8 @@ Rules for every feature that reads another service: [performance requirements](p
 
 ## Decided
 - Making and publishing posts is its own module, Socials, next to Growth. Growth keeps Search (2026-12-23)
-- Settings are split: each product has its own, with a switch per module, and the shared Settings holds only Buffer, the Google client and Writing (2026-12-23)
+- Settings are split: each product has its own, with a switch per module, and the shared Settings holds only Buffer, Polar, the Google client and Writing (2026-12-23)
+- Revenue is one total from every store, not one column per store. Polar is read-only (2026-12-23)
 - Outside numbers are saved locally and refreshed on an interval per source, never on every visit (2026-12-23)
 - Local first: launchd daemon + localhost web UI (2026-12-08)
 - Own workflow engine, not n8n (2026-12-08)
