@@ -2,7 +2,7 @@
 
 Status: **Draft, awaiting approval.** Nothing here is built until I approve it and ask for a phase.
 
-[Vision](../vision.md) · [PRD](../prd/README.md) · [Growth](../prd/growth/requirements.md) · [Content generation](../prd/growth/content-generation/requirements.md) · [Design](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp)
+[Vision](../vision.md) · [PRD](../prd/README.md) · [Growth](../prd/growth/requirements.md) · [Content generation](../prd/socials/content-generation/requirements.md) · [Design](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp)
 
 ## What v1 is
 On my Mac, for one product at a time: connect Buffer, keep the product's assets and voice, remix a Threads post by picking 1 of 3, and queue it. Then see what's going out and what worked.

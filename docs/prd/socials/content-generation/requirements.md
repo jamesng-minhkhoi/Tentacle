@@ -1,8 +1,8 @@
-# Growth → Content generation: requirements
+# Socials → Content generation: requirements
 
-Phase: **Now**, key feature of Growth. Direction approved 2026-12-17, including how the bank is filled: a starter set plus formats from accounts I admire
+Phase: **Now**, key feature of Socials. Direction approved 2026-12-17, including how the bank is filled: a starter set plus formats from accounts I admire
 
-[Spec](spec.md) · [Growth](../requirements.md) · [Research](../../../research/fastlane.md)
+[Spec](spec.md) · [Socials](../requirements.md) · [Research](../../../research/fastlane.md)
 
 ## Problem
 I can build products but I'm not good at marketing. I recognise a good post when I see one and can't produce one from a blank page. The posts that perform almost all have an image or video attached, so text generation alone doesn't solve it. (`attributed`: founder, 2026-12-17)
@@ -62,7 +62,7 @@ When I come back to make another post, I don't want to explain my product or my 
 ### R6: Posts are made from my real assets (Now, approved 2026-12-17)
 When I make a post, I want it built from my product's own icon, screenshots, art and photos, so it looks like my product and not like generated filler. Why: almost none of the best posts in the [reference account](https://www.threads.com/@meowchi.app) could have been made from a prompt.
 
-- [ ] Assets is a sub page under Growth > Create, scoped to the current product
+- [ ] Assets is a sub page under Socials > Create, scoped to the current product
 - [ ] I can add images and screen recordings by dropping them in or with Add files, and save a quote by pasting it
 - [ ] Each asset shows a preview, a name, its kind (logo, character art, screenshot, photo, recording, or a saved quote such as a review) and how many posts use it; I can rename it, change its kind or remove it (with Undo)
 - [ ] Remix looks for a fitting asset before using a photo library, and I can swap the asset on any variant or draft
@@ -92,7 +92,7 @@ When a post does much better than usual, I want to notice it where I already loo
 - [ ] No new page, sidebar item or multi-post generator
 - [ ] With too few posts or no metrics, nothing is shown
 
-Placement is being picked from three options on the [proposal page](https://claude.ai/artifact/DGhwKVkTiZn4etMW3JjAYg): indicator on Sent, banner on Queue, or card on Growth overview. Buffer's docs say post metrics are readable with a personal key (`attributed`, read 2026-12-17); which ones Threads returns is checked in phase 0 of the build plan.
+Placement is being picked from three options on the [proposal page](https://claude.ai/artifact/DGhwKVkTiZn4etMW3JjAYg): indicator on Sent, banner on Queue, or card on the Socials overview. Buffer's docs say post metrics are readable with a personal key (`attributed`, read 2026-12-17); which ones Threads returns is checked in phase 0 of the build plan.
 
 ## Under consideration
 - **A post with a reply.** Threads posts often put the link or the punchline in the first reply. Buffer supports it. Proposed 2026-12-17, not decided.

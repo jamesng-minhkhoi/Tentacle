@@ -8,13 +8,14 @@ Only covers what is in the PRD today. Add an object when a feature that needs it
 
 ```mermaid
 erDiagram
+    Product ||--o| Socials : has
     Product ||--o| Growth : has
     Product ||--o| Development : has
     Product ||--o| Revenue : has
-    Growth ||--o{ Draft : contains
-    Growth ||--o{ Asset : contains
-    Growth ||--o{ Format : contains
-    Growth ||--|| ProductMemory : has
+    Socials ||--o{ Draft : contains
+    Socials ||--o{ Asset : contains
+    Socials ||--o{ Format : contains
+    Socials ||--|| ProductMemory : has
     Format ||--o{ Remix : "is used by"
     Remix |o--o| Draft : produces
     Growth ||--o{ Topic : contains
@@ -30,16 +31,17 @@ erDiagram
 | Object | Is | Belongs to | UI name |
 |---|---|---|---|
 | Product | Something I own and run. The top-level container | App | Product |
-| Growth | A product's SEO, social media and content area | Product | Growth |
+| Socials | A product's posts area: making them and publishing them | Product | Socials |
+| Growth | How people find a product: search, app stores and AI answers | Product | Growth |
 | Development | A product's code status area | Product | Development |
 | Revenue | A product's earnings and costs area | Product | Revenue |
-| Asset | Something real that posts are made from: logo, art, screenshot, photo, recording or a saved quote | Growth | Asset |
-| Format | A reusable shape for a post: layout, slots and why it works | Growth | Format |
-| Remix | One session of turning a format into a post by picking 1 of 3, in rounds | Growth | Remix |
-| Product memory | What Tentacle knows for writing this product's posts: context, taste and voice | Growth | Taste |
+| Asset | Something real that posts are made from: logo, art, screenshot, photo, recording or a saved quote | Socials | Asset |
+| Format | A reusable shape for a post: layout, slots and why it works | Socials | Format |
+| Remix | One session of turning a format into a post by picking 1 of 3, in rounds | Socials | Remix |
+| Product memory | What Tentacle knows for writing this product's posts: context, taste and voice | Socials | Taste |
 | Topic | A search subject worth writing about | Growth | Topic |
-| Draft | Generated or written content, not yet scheduled: social post or SEO article | Growth | Draft |
-| Post | Approved content with a channel and a time | Growth | Post |
+| Draft | Generated or written content, not yet scheduled: social post or SEO article | Socials | Draft |
+| Post | Approved content with a channel and a time | Socials | Post |
 | Workflow | A trigger plus ordered steps | Growth | Autopilot |
 | Run | One execution of a workflow | Workflow | Run |
 | Step | One action inside a run | Run | Step |

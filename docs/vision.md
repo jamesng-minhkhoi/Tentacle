@@ -6,12 +6,12 @@
 Running several products solo means code in one tool, growth in another and revenue in a third. Nothing says what needs attention today, and repeat work is done by hand. (`attributed`: founder's own description, 2026-12-16)
 
 ## Who it's for
-A solo builder running multiple products. v1 has exactly one user: me. **Threads is my main social channel**: I use it heavily, so Growth is designed for it first.
+A solo builder running multiple products. v1 has exactly one user: me. **Threads is my main social channel**: I use it heavily, so Socials is designed for it first.
 
 ## What Tentacle is
-- **A central space organised by product.** I pick a product first, and everything about it is inside: its growth, development and revenue.
-- **Content generation** inside Growth, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep them in my taste. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
-- **A content scheduler** inside Growth: queue the post and Buffer publishes it.
+- **A central space organised by product.** I pick a product first, and everything about it is inside: its socials, growth, development and revenue.
+- **Content generation** inside Socials, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep them in my taste. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
+- **A content scheduler** inside Socials: queue the post and Buffer publishes it.
 - **In v1, five Threads formats:** question, confession or lesson, build-in-public update, screenshot with one line, short opinion. Posts are in English. Slideshows and video come later (decided 2026-12-23).
 - **An overview per product** that shows what's going on with it.
 - **Development and Revenue show real numbers** (decided 2026-12-23): Development reads GitHub through the `gh` login on this Mac, Revenue reads RevenueCat with one key per product. Both only read.
@@ -25,7 +25,8 @@ Tentacle
 ├── Home                what needs me, across all products
 ├── Product A
 │   ├── Overview        what's going on
-│   ├── Growth          posts and Search now; workflows later
+│   ├── Socials         create and publish posts
+│   ├── Growth          Search now; workflows later
 │   ├── Development
 │   ├── Revenue
 │   └── Settings        a button on the overview: its icon, accounts and keys, and which modules are on
@@ -33,7 +34,7 @@ Tentacle
 │   └── ...
 └── Settings            only what every product shares
 ```
-Each product turns its modules on or off: Posts, Website, Mobile app, Development and Revenue. Not every product is a website or an app. Off hides a module and stops reading its numbers; keys and data are kept (decided 2026-12-23).
+Each product turns its modules on or off: Socials, Website, Mobile app, Development and Revenue. Not every product is a website or an app. Off hides a module and stops reading its numbers; keys and data are kept (decided 2026-12-23).
 
 ## Principles
 1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.

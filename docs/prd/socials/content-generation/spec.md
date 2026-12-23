@@ -1,4 +1,4 @@
-# Growth → Content generation: spec
+# Socials → Content generation: spec
 
 Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried with a real Buffer account yet
 

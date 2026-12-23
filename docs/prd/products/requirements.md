@@ -52,7 +52,7 @@ Question the page answers: **is posting turning into paying users?**
 ## v1 (2026-12-23)
 - New product is in the sidebar. I enter a folder inside my home folder; Tentacle reads `package.json`, `README.md` and `.git/config` and fills in name, site and repo for me to check. It runs nothing in the folder
 - One folder belongs to one product. Tokens in a repo address are dropped
-- A new product starts with Posts and Revenue on, Website if it has a site, Mobile app if its folder holds an Expo or Flutter app, and Development if it has a repo
+- A new product starts with Socials and Revenue on, Website if it has a site, Mobile app if its folder holds an Expo or Flutter app, and Development if it has a repo
 - Rename and Remove are in the product's Settings, both with Undo. Renaming keeps the address. Removing leaves posts that are already in Buffer
 - Counts, "needs me" and recent activity (R3) wait; the overview shows the charts and what goes out next
 - Development and Revenue only say they are not connected yet
