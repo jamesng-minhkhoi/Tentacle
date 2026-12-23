@@ -24,7 +24,7 @@ export async function CalendarScreen(props: ScreenProps) {
     <Page>
       <PageHeader title="Calendar" description={describe(product)} actions={<NewPost home={home} />} />
       <WeekBar title={weekTitle(days)} previousHref={href(addDays(days[0], -7))} nextHref={href(addDays(days[0], 7))} />
-      <BufferNotes buffer={buffer} channels={channels} now={now} zone={zone} />
+      <BufferNotes buffer={buffer} channels={channels} now={now} zone={zone} slug={product.slug} />
       <WeekGrid>
         {days.map((key) => (
           <WeekDay key={key} name={weekday(key)} day={dayNumber(key)} when={status(key)}>

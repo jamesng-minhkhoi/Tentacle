@@ -1,10 +1,10 @@
 import "server-only";
-import type { Area, Channel, Product } from "@/lib/types";
+import type { Channel, Module, Product } from "@/lib/types";
 import { all, json, num, one, run, text, type Row } from ".";
 
 const toProduct = (r: Row): Product => ({
   id: String(r.id), slug: String(r.slug), name: String(r.name), folderPath: String(r.folder_path), siteUrl: text(r.site_url),
-  repoUrl: text(r.repo_url), areas: json<Area[]>(r.areas), iconAssetId: text(r.icon_asset_id), createdAt: Number(r.created_at),
+  repoUrl: text(r.repo_url), modules: json<Module[]>(r.areas), iconAssetId: text(r.icon_asset_id), createdAt: Number(r.created_at),
 });
 
 export const listProducts = async () => (await all("SELECT * FROM product WHERE removed_at IS NULL ORDER BY created_at")).map(toProduct);
@@ -24,9 +24,19 @@ export async function saveProduct(p: Product) {
     `INSERT INTO product (id, slug, name, folder_path, site_url, repo_url, areas, icon_asset_id, created_at) VALUES (?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, name=excluded.name, folder_path=excluded.folder_path, site_url=excluded.site_url,
      repo_url=excluded.repo_url, areas=excluded.areas, icon_asset_id=excluded.icon_asset_id`,
-    [p.id, p.slug, p.name, p.folderPath, p.siteUrl, p.repoUrl, JSON.stringify(p.areas), p.iconAssetId, p.createdAt],
+    [p.id, p.slug, p.name, p.folderPath, p.siteUrl, p.repoUrl, JSON.stringify(p.modules), p.iconAssetId, p.createdAt],
   );
 }
+
+const columns = { name: "name", folderPath: "folder_path", siteUrl: "site_url", repoUrl: "repo_url" } as const;
+export type ProductDetail = keyof typeof columns;
+
+/** Changes one thing, so two edits at once never undo each other. */
+export const setProductDetail = (id: string, detail: ProductDetail, value: string | null) =>
+  run(`UPDATE product SET ${columns[detail]} = ? WHERE id = ?`, [value, id]);
+
+/** The column kept its first name, from when these were called areas. */
+export const setProductModules = (id: string, modules: Module[]) => run("UPDATE product SET areas = ? WHERE id = ?", [JSON.stringify(modules), id]);
 
 export const setProductRemoved = (id: string, removed: boolean) =>
   run("UPDATE product SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);

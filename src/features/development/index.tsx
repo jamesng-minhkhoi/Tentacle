@@ -1,7 +1,9 @@
 import { BarList, ChartEmpty, ChartPanel, ColumnChart, Dashboard, DashboardRow, Page, PageHeader, RangeMenu, Timeline, TimelineItem, TrendStat } from "@/components/shared";
+import { Link } from "@/components/ui";
 import { readPeriod } from "@/features/growth";
 import { dayKey, dayLabel, plural } from "@/lib/days";
 import { repoName, type RepoData } from "@/lib/repo";
+import { settingsOf } from "@/lib/modules";
 import type { Product } from "@/lib/types";
 import { repoActivity } from "@/server/development";
 import { FreshRepo } from "./fresh-repo";
@@ -54,7 +56,7 @@ export async function DevelopmentOverview({ product, days: asked }: { product: P
       <PageHeader title="Development" description={about} actions={data && <RangeMenu value={days} unit="days" options={periods} />} />
       <Dashboard>
         {linked ? <FreshRepo productId={product.id} fetchedAt={data?.fetchedAt ?? null} />
-          : <ChartPanel title="Not connected yet"><ChartEmpty>This product has no GitHub repo. Products added with one show their work here.</ChartEmpty></ChartPanel>}
+          : <ChartPanel title="Not connected yet"><ChartEmpty><Link href={settingsOf(product.slug, "GitHub repo")}>Add this product&apos;s GitHub repo</Link> to see its work here.</ChartEmpty></ChartPanel>}
         {data && <Charts data={data} now={now} days={days} />}
       </Dashboard>
     </Page>

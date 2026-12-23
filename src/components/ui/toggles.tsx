@@ -19,11 +19,13 @@ type BaseProps = {
 function ControlRow({
   id,
   label,
+  hint,
   reverse,
   children,
 }: {
   id: string;
   label: string;
+  hint?: string;
   reverse?: boolean;
   children: ReactNode;
 }) {
@@ -37,14 +39,15 @@ function ControlRow({
       ) : (
         <>
           {children}
-          <label htmlFor={id} className="type-body text-primary">{label}</label>
+          <label htmlFor={id} className="flex min-w-0 flex-wrap items-baseline gap-x-2 type-body text-primary">{label}{hint && <span className="type-small text-secondary">{hint}</span>}</label>
         </>
       )}
     </div>
   );
 }
 
-export function Switch({ label, onCheckedChange, loading, disabled, ...props }: BaseProps) {
+/** `quiet`: the words next to it already say what it switches, so the label is only read aloud. */
+export function Switch({ label, quiet, onCheckedChange, loading, disabled, ...props }: BaseProps & { quiet?: boolean }) {
   const id = useId();
   const rootRef = useRef<HTMLButtonElement>(null);
   const prevCheckedRef = useRef(props.checked);
@@ -56,11 +59,11 @@ export function Switch({ label, onCheckedChange, loading, disabled, ...props }: 
     }
   }, [props.checked]);
 
-  return (
-    <ControlRow id={id} label={label} reverse>
+  const control = (
       <S.Root
         ref={rootRef}
         id={id}
+        aria-label={quiet ? label : undefined}
         {...props}
         disabled={disabled || loading}
         aria-busy={loading || undefined}
@@ -68,7 +71,7 @@ export function Switch({ label, onCheckedChange, loading, disabled, ...props }: 
           rootRef.current?.classList.add("is-init");
           onCheckedChange?.(v);
         }}
-        className="t-toggle focus-ring relative h-7 w-12 shrink-0 rounded-full bg-muted shadow-[var(--shadow-hairline)] data-[state=checked]:bg-primary disabled:opacity-40"
+        className="t-toggle focus-ring relative h-7 w-12 shrink-0 rounded-full bg-switch-off shadow-[var(--shadow-hairline)] data-[state=checked]:bg-primary disabled:opacity-40"
       >
         <S.Thumb className="t-toggle-thumb ml-0.5 flex size-6 items-center justify-center rounded-full bg-canvas shadow-[var(--shadow-float)]">
           <IconSwap
@@ -78,8 +81,8 @@ export function Switch({ label, onCheckedChange, loading, disabled, ...props }: 
           />
         </S.Thumb>
       </S.Root>
-    </ControlRow>
   );
+  return quiet ? control : <ControlRow id={id} label={label} reverse>{control}</ControlRow>;
 }
 
 function CheckboxGlyph({ pathRef, indeterminate }: { pathRef: RefObject<SVGPathElement | null>; indeterminate: boolean }) {
@@ -99,13 +102,14 @@ function CheckboxGlyph({ pathRef, indeterminate }: { pathRef: RefObject<SVGPathE
 
 export function Checkbox({
   label,
+  hint,
   onCheckedChange,
   checked,
   indeterminate,
   loading,
   disabled,
   ...props
-}: BaseProps & { indeterminate?: boolean }) {
+}: BaseProps & { hint?: string; indeterminate?: boolean }) {
   const fallbackId = useId();
   const field = useFieldProps();
   const id = field.id ?? fallbackId;
@@ -119,7 +123,7 @@ export function Checkbox({
   }, [indeterminate]);
 
   return (
-    <ControlRow id={id} label={label}>
+    <ControlRow id={id} label={label} hint={hint}>
       <C.Root
         id={id}
         aria-describedby={field["aria-describedby"]}

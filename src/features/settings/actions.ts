@@ -1,0 +1,47 @@
+"use server";
+import { isModule } from "@/lib/modules";
+import type { Module } from "@/lib/types";
+import { act, UserError } from "@/server/action";
+import { connectBuffer, disconnectBuffer, refreshChannels } from "@/server/connections";
+import { assignChannel, getProduct, listChannels, type ProductDetail } from "@/server/db/products";
+import { changeDetail, setModule } from "@/server/products";
+import { saveGoogleClient } from "@/server/search";
+
+const details: ProductDetail[] = ["name", "folderPath", "siteUrl", "repoUrl"];
+const short = (value: unknown, max = 2000): value is string => typeof value === "string" && value.length <= max && !value.includes("\0");
+
+export const saveDetail = async (id: string, detail: ProductDetail, value: string) =>
+  act(async () => {
+    if (!short(id) || !details.includes(detail) || !short(value)) throw new UserError("That value can't be used.");
+    return changeDetail(id, detail, value);
+  });
+
+export const switchModule = async (id: string, module: Module, on: boolean) =>
+  act(async () => {
+    if (!short(id) || !isModule(module)) throw new UserError("That can't be switched.");
+    await setModule(id, module, on === true);
+  });
+
+export const saveClient = async (values: Record<string, string>) =>
+  act(async () => {
+    if (!short(values?.client, 500) || !short(values.secret, 500)) throw new UserError("Paste the client ID and secret.");
+    await saveGoogleClient(values.client, values.secret);
+  });
+
+export const saveKey = async (key: string) =>
+  act(async () => {
+    if (!short(key, 5000) || !key.trim()) throw new UserError("Paste a Buffer API key.");
+    return connectBuffer(key);
+  });
+
+export const reloadChannels = async () => act(() => refreshChannels());
+export const forgetKey = async () => act(() => disconnectBuffer());
+
+export const setChannelProduct = async (channelId: string, productId: string | null) =>
+  act(async () => {
+    if (typeof channelId !== "string" || (productId !== null && typeof productId !== "string")) throw new UserError("That channel can't be changed.");
+    const channel = (await listChannels()).find((c) => c.id === channelId);
+    if (!channel) throw new UserError("This channel is no longer in Buffer.");
+    if (productId !== null && !(await getProduct(productId))) throw new UserError("This product no longer exists.");
+    await assignChannel(channelId, productId);
+  });

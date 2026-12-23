@@ -2,6 +2,7 @@ import { BarList, ChartEmpty, ChartPanel, Dashboard, DashboardRow, LineChart, Pa
 import { Link } from "@/components/ui";
 import { dayLabel } from "@/lib/days";
 import { searchPeriods } from "@/lib/search";
+import { isOn, settingsOf } from "@/lib/modules";
 import type { Product } from "@/lib/types";
 import { searchActivity, type SearchActivity } from "@/server/search";
 import { SiteChecks } from "./checks";
@@ -16,10 +17,10 @@ function readDays(value: string | string[] | undefined) {
   return searchPeriods.includes(days) ? days : 28;
 }
 
-function GoogleCharts({ data, days }: { data: SearchActivity; days: number }) {
+function GoogleCharts({ data, days, settings }: { data: SearchActivity; days: number; settings: string }) {
   const points = clicksPerDay(data.days.clicks, days);
   const queries = (data.google?.queries[days] ?? []).slice(0, 6);
-  const connect = <ChartEmpty><Link href="/settings">Connect Google Search Console</Link> to see this.</ChartEmpty>;
+  const connect = <ChartEmpty><Link href={settings}>Connect Google Search Console</Link> to see this.</ChartEmpty>;
   const end = points.at(-1)?.day;
   return (
     <DashboardRow split="wider">
@@ -34,15 +35,15 @@ function GoogleCharts({ data, days }: { data: SearchActivity; days: number }) {
   );
 }
 
-function Stats({ data, days, site }: { data: SearchActivity; days: number; site: string | null }) {
+function Stats({ data, days, site, website, mobile }: { data: SearchActivity; days: number; site: string | null; website: boolean; mobile: boolean }) {
   const { clicks, appStore, play, ratings } = data.days;
   const { google, apple } = data;
   return (
-    <DashboardRow split="stats">
-      <TrendStat label="Clicks from Google" {...clickStat(Boolean(google?.property), clicks, days)} />
-      <TrendStat label="Store installs" {...installStat(apple !== null || Boolean(google?.play), [appStore, play], days)} />
-      <TrendStat label="Store rating" {...ratingStat(data.listing, ratings, apple?.reviews ?? null, data.now, days)} />
-      <TrendStat label="Website" {...siteStat(site, data.status, data.deployedAt, data.now)} chart={false} />
+    <DashboardRow split={website && mobile ? "stats" : "even"}>
+      {website && <TrendStat label="Clicks from Google" {...clickStat(Boolean(google?.property), clicks, days)} />}
+      {mobile && <TrendStat label="Store installs" {...installStat(apple !== null || Boolean(google?.play), [appStore, play], days)} />}
+      {mobile && <TrendStat label="Store rating" {...ratingStat(data.listing, ratings, apple?.reviews ?? null, data.now, days)} />}
+      {website && <TrendStat label="Website" {...siteStat(site, data.status, data.deployedAt, data.now)} chart={false} />}
     </DashboardRow>
   );
 }
@@ -58,22 +59,32 @@ function Checks({ data, product }: { data: SearchActivity; product: Product }) {
   );
 }
 
+/** What still has to be connected before keywords and searches can be judged. Null once something is. */
+function toConnect(data: SearchActivity, product: Product) {
+  const [website, mobile] = [isOn(product, "website"), isOn(product, "mobile")];
+  if ((website && data.google?.property) || (mobile && data.apple)) return null;
+  const what = website && mobile ? "Google and the App Store" : website ? "Google" : "the App Store";
+  return { what, href: settingsOf(product.slug, website ? "Google Search" : "App Store") };
+}
+
 export async function SearchOverview({ product, days: asked }: { product: Product; days?: string | string[] }) {
   const days = readDays(asked);
   const data = await searchActivity(product);
+  const [website, mobile] = [isOn(product, "website"), isOn(product, "mobile")];
+  const about = website && mobile ? "Google, app stores and AI answers" : website ? "Google and AI answers" : "App stores";
   return (
     <Page>
-      <PageHeader title="Search" description={`${product.name} · Google, app stores and AI answers`} actions={<RangeMenu value={days} unit="days" options={searchPeriods} />} />
+      <PageHeader title="Search" description={`${product.name} · ${about}`} actions={<RangeMenu value={days} unit="days" options={searchPeriods} />} />
       <Dashboard>
         <FreshSearch productId={product.id} />
-        <Stats data={data} days={days} site={product.siteUrl} />
-        <DashboardRow split="wider">
+        <Stats data={data} days={days} site={product.siteUrl} website={website} mobile={mobile} />
+        <DashboardRow split={website ? "wider" : "single"}>
           <ChartPanel title="Fix next" note="Most to gain first. Nothing changes until you approve it">
-            <FixList productId={product.id} fixes={data.fixes.slice(0, shown)} waiting={!data.google?.property && !data.apple} />
+            <FixList productId={product.id} fixes={data.fixes.slice(0, shown)} connect={toConnect(data, product)} />
           </ChartPanel>
-          <Checks data={data} product={product} />
+          {website && <Checks data={data} product={product} />}
         </DashboardRow>
-        <GoogleCharts data={data} days={days} />
+        {website && <GoogleCharts data={data} days={days} settings={settingsOf(product.slug, "Google Search")} />}
       </Dashboard>
     </Page>
   );

@@ -10,6 +10,7 @@
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-muted: var(--bg-muted);
+  --color-switch-off: var(--bg-switch-off);
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
   --color-display-muted: var(--text-display-muted);

@@ -1,6 +1,8 @@
 # Settings: requirements
 
-Phase: **Now** (Connections only; the rest is Later)
+Phase: **Now** (accounts and keys, and modules per product; the rest is Later)
+
+Two screens (decided 2026-12-23): **a product's Settings** holds everything that belongs to that product. **The shared Settings** holds only what every product uses. A setting for one product never sits on the shared screen.
 
 ## Problem
 Agents, keys and the background assistant need one place to be configured, out of the way of daily work. (`attributed`: founder, Dec 2026)
@@ -19,18 +21,32 @@ When something can't run, I want to see what is connected, so I can fix it.
 When I set up Tentacle, I want to connect Buffer and assign its channels to my products, so each product posts from the right accounts.
 
 - [ ] I can add or replace a Buffer API key; it is stored in macOS Keychain and never shown again
+- [ ] The key is on the shared Settings, with a read-only list of accounts and the product each belongs to
 - [ ] Refresh lists the channels connected in Buffer, with Threads channels first
-- [ ] Each channel can be assigned to one product or left unassigned
+- [ ] A product's Settings lists its own accounts and the free ones, to tick or untick. One account belongs to one product
 - [ ] An invalid or revoked key shows as disconnected with a way to replace it
 
 ### R3: Connect Search sources (Now)
-When I want Search numbers for a product, I want to sign in to Google and add its App Store and Cloudflare keys here, so each product reads its own accounts.
+When I want Search numbers for a product, I want to sign in to Google and add its App Store and Cloudflare keys in that product's Settings, so each product reads its own accounts.
 
-- [x] One card per source and product. The boxes stay closed until I press Set up
+- [x] One row per source, under the module that uses it. A row shows its current state and opens to change it
 - [x] A key is tried before it is kept. If it fails, the card says why and nothing changes
 - [x] Keys are stored in macOS Keychain and never shown again
-- [x] Google uses "Sign in with Google" and only asks to view. The client ID and secret are typed once; after that it is one button
+- [x] Google uses "Sign in with Google" and only asks to view. The client ID and secret are typed once on the shared Settings, for every product; after that it is one button per product
 - [x] A sign-in that is refused, cancelled or can't read the website says why, and an earlier working sign-in stays
+
+### R4: Modules per product (Now)
+When a product isn't a website or an app, I want to switch off what it doesn't use, so its sidebar and settings only hold what matters.
+
+- [x] Posts, Website, Mobile app, Development and Revenue each have a switch in the product's Settings
+- [x] Off hides the module's pages, charts and settings, and stops reading its sources. Keys and data are kept, and Undo is offered
+- [x] A module that is off keeps one line with its switch, always in the same place
+- [x] An old link to a module that is off says so and links to the switch
+- [x] Search shows for Website or Mobile app, with only the parts for the module that is on
+
+### R5: Product details (Now)
+- [x] Name, folder, website address and GitHub repo can be changed in the product's Settings. Each saves on its own, with Undo
+- [x] Remove is at the bottom of the product's Settings, with Undo
 
 ## Non-goals
 - User accounts and roles
@@ -43,5 +59,5 @@ Targets are proposed (`unverified`) until confirmed.
 | Runs failing from missing setup | 0 after week 2 | run log | Founder |
 
 ## v1 (2026-12-23)
-- Connections has a Buffer card, channel assignment and a Writing card that explains Claude Code. There is no live check of Claude Code yet
+- The shared Settings has Buffer, Google sign-in and a Writing panel that explains Claude Code. There is no live check of Claude Code yet
 - Disconnecting asks first, because the key cannot be brought back with Undo

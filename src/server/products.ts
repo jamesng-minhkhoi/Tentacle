@@ -2,11 +2,14 @@ import "server-only";
 import { open, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, sep } from "node:path";
+import { moduleIds } from "@/lib/modules";
 import { plainUrl, readmeName, readmeSite, repoFrom, slugify, title } from "@/lib/product-folder";
-import type { Product } from "@/lib/types";
+import { repoName } from "@/lib/repo";
+import type { Module, Product } from "@/lib/types";
 import { UserError } from "./action";
 import { all, newId } from "./db";
-import { getProduct, listProducts, saveProduct } from "./db/products";
+import { getProduct, listProducts, saveProduct, setProductDetail, setProductModules, type ProductDetail } from "./db/products";
+import { forgetFound } from "./search/saved";
 
 export type FolderFacts = { folderPath: string; name: string; siteUrl: string; repoUrl: string };
 export type NewProductInput = FolderFacts;
@@ -65,8 +68,8 @@ export async function readProductFolder(input: string): Promise<FolderFacts> {
   return { folderPath, name: readmeName(readme) || pkgName || title(basename(folderPath)), siteUrl: site ?? "", repoUrl: repoUrl ?? "" };
 }
 
-async function refuseDuplicate(folderPath: string) {
-  const same = (await listProducts()).find((p) => p.folderPath === folderPath);
+async function refuseDuplicate(folderPath: string, except?: string) {
+  const same = (await listProducts()).find((p) => p.folderPath === folderPath && p.id !== except);
   if (same) throw new UserError(`${same.name} already uses this folder.`);
 }
 
@@ -93,22 +96,61 @@ async function freeSlug(name: string) {
   return slug;
 }
 
+/** Starts with what the folder shows is there. Every module can be switched later in the product's settings. */
+async function modulesFor(folderPath: string, siteUrl: string | null, repoUrl: string | null): Promise<Module[]> {
+  const app = (await Promise.all(["app.json", "app.config.ts", "app.config.js", "pubspec.yaml"].map((f) => readInside(folderPath, f)))).some(Boolean);
+  const here: Record<Module, boolean> = { posts: true, website: siteUrl !== null, mobile: app, development: repoUrl !== null, revenue: true };
+  return moduleIds.filter((m) => here[m]);
+}
+
 export async function addProduct(input: NewProductInput): Promise<Product> {
   const folderPath = await resolveFolder(input.folderPath);
   await refuseDuplicate(folderPath);
   const name = cleanName(input.name);
+  const [siteUrl, repoUrl] = [optionalUrl(input.siteUrl, "site"), optionalUrl(input.repoUrl, "repo")];
   const product: Product = {
-    id: newId(), slug: await freeSlug(name), name, folderPath, siteUrl: optionalUrl(input.siteUrl, "site"), repoUrl: optionalUrl(input.repoUrl, "repo"),
-    areas: ["growth", "development", "revenue"], iconAssetId: null, createdAt: Date.now(),
+    id: newId(), slug: await freeSlug(name), name, folderPath, siteUrl, repoUrl, modules: await modulesFor(folderPath, siteUrl, repoUrl),
+    iconAssetId: null, createdAt: Date.now(),
   };
   await saveProduct(product);
   return product;
 }
 
-/** The address keeps its old slug, so open tabs and links still work. */
-export async function renameProduct(id: string, name: string): Promise<{ before: string }> {
+/** A GitHub repo as people write it: "me/app", "github.com/me/app" or the whole address. */
+function repoAddress(value: string) {
+  if (!value.trim()) return null;
+  const name = repoName(value.trim().replace(/^(?:github\.com\/)?(?=[\w-]+\/[\w.-]+$)/i, "https://github.com/")) ?? repoName(`https://${value.trim()}`);
+  if (!name) throw new UserError("Enter a GitHub repo, like github.com/me/app.");
+  return `https://github.com/${name}`;
+}
+
+const siteAddress = (value: string) => {
+  const typed = value.trim();
+  const url = typed && !/^https?:\/\//i.test(typed) ? `https://${typed}` : typed;
+  if (url && !/^https?:\/\/[^/\s]+\.[^/\s]+/i.test(url)) throw new UserError("Enter the website's address, like example.com.");
+  return optionalUrl(url, "website");
+};
+
+const clean: Record<ProductDetail, (value: string, id: string) => string | null | Promise<string>> = {
+  name: cleanName, siteUrl: siteAddress, repoUrl: repoAddress,
+  folderPath: async (value, id) => { const folder = await resolveFolder(value); await refuseDuplicate(folder, id); return folder; },
+};
+
+/** Changes one detail and returns both values, for Undo. The address keeps its old slug, so open tabs and links still work. */
+export async function changeDetail(id: string, detail: ProductDetail, value: string): Promise<{ before: string; after: string }> {
   const product = await getProduct(id);
   if (!product) throw new UserError("This product no longer exists.");
-  await saveProduct({ ...product, name: cleanName(name) });
-  return { before: product.name };
+  const before = product[detail] ?? "";
+  const after = await clean[detail](value, id) ?? "";
+  if (after === before) return { before, after };
+  await setProductDetail(id, detail, after || null);
+  if (detail === "siteUrl" || detail === "folderPath") await forgetFound(id, detail === "siteUrl");
+  return { before, after };
+}
+
+/** Off hides the module and stops its reads. Its keys, numbers and posts stay. */
+export async function setModule(id: string, module: Module, on: boolean) {
+  const product = await getProduct(id);
+  if (!product) throw new UserError("This product no longer exists.");
+  await setProductModules(id, moduleIds.filter((m) => (m === module ? on : product.modules.includes(m))));
 }

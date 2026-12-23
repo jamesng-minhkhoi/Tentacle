@@ -19,7 +19,7 @@ Nothing gets built until I have a real use for it today.
 By product, not by domain.
 
 - **App level:** Home, Products, Settings.
-- **Inside each product:** Growth, Development, Revenue. Each product turns on only the areas it uses, and each area's data belongs to that product.
+- **Inside each product:** Growth, Development, Revenue and its own Settings. Each product turns on only the modules it uses (Posts, Website, Mobile app, Development, Revenue), and each module's data belongs to that product.
 - **Inside Growth:** Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
 
 ## Key feature
@@ -41,12 +41,13 @@ By product, not by domain.
 | [Growth](growth/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet. Search is built, Cloudflare is connected, Google and App Store are not yet | [spec](growth/spec.md) |
 | [Development](development/requirements.md) | Now | READY_WITH_CONDITIONS: overview built; agent tasks and last deploy are Later | [spec](development/spec.md) |
 | [Revenue](revenue/requirements.md) | Now (RevenueCat); costs Later | READY_WITH_CONDITIONS: connected to a real project; churn and plans not compared yet | [spec](revenue/spec.md) |
-| [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: Connections built, real Buffer account connected | [spec](settings/spec.md) |
+| [Settings](settings/requirements.md) | Now | READY_WITH_CONDITIONS: built, real Buffer account connected | [spec](settings/spec.md) |
 
 ## Performance
 Rules for every feature that reads another service: [performance requirements](performance.md).
 
 ## Decided
+- Settings are split: each product has its own, with a switch per module, and the shared Settings holds only Buffer, the Google client and Writing (2026-12-23)
 - Outside numbers are saved locally and refreshed on an interval per source, never on every visit (2026-12-23)
 - Local first: launchd daemon + localhost web UI (2026-12-08)
 - Own workflow engine, not n8n (2026-12-08)

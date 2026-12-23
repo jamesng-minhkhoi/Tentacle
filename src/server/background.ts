@@ -1,4 +1,5 @@
 import "server-only";
+import { isOn } from "@/lib/modules";
 import { listProducts } from "./db/products";
 import { refreshRepo, savedRepo } from "./development";
 import { refreshRevenue } from "./revenue";
@@ -8,11 +9,11 @@ const firstCheck = 15_000;
 const checkEvery = 10 * 60_000;
 const holder = globalThis as { tentacleBackground?: boolean };
 
-/** One source at a time, so it never competes with the screen being used. Buffer stays out: its Free plan has too few requests. */
+/** A module that is off is not read. One source at a time, so it never competes with the screen being used. Buffer stays out: its Free plan has too few requests. */
 export async function refreshDue() {
   for (const product of await listProducts()) {
     const reads = [
-      async () => (await savedRepo(product) ? refreshRepo(product) : false), () => refreshRevenue(product.id), () => refreshSearch(product, "quick"), () => refreshSearch(product, "slow"),
+      async () => isOn(product, "development") && await savedRepo(product) !== null && refreshRepo(product), async () => isOn(product, "revenue") && refreshRevenue(product.id), () => refreshSearch(product, "quick"), () => refreshSearch(product, "slow"),
     ];
     for (const read of reads) await (read as () => Promise<unknown>)().catch((error: unknown) => console.warn("Background refresh:", error instanceof Error ? error.message : error));
   }

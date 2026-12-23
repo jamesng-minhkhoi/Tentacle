@@ -16,7 +16,7 @@ Status: **READY_WITH_CONDITIONS**: built, and reads a real Buffer account. No re
 | New post (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Composer) |
 
 ## Interface states (described, not designed)
-loading, empty, typical, error with retry, stale (with last sync time), Buffer not connected (links to Settings → Connections).
+loading, empty, typical, error with retry, stale (with last sync time), Buffer not connected (links to Settings).
 
 ## Technical direction
 - Publishing goes through the Buffer GraphQL API, behind a `Publisher` interface so it can be swapped later.

@@ -9,7 +9,7 @@ import { DraftDialog } from "./draft-dialog";
 
 const lost = { ok: false as const, error: "Couldn't reach Tentacle. Check that it is still running." };
 
-export function FixList({ productId, fixes, waiting }: { productId: string; fixes: Fix[]; waiting: boolean }) {
+export function FixList({ productId, fixes, connect }: { productId: string; fixes: Fix[]; /** What is still missing, and where to add it. */ connect: { what: string; href: string } | null }) {
   const [shown, hide] = useOptimistic(fixes, (list, id: string) => list.filter((f) => f.id !== id));
   const [open, setOpen] = useState<{ fix: Fix; draft: FixDraft } | null>(null);
   const [writing, setWriting] = useState<string | null>(null);
@@ -51,8 +51,8 @@ export function FixList({ productId, fixes, waiting }: { productId: string; fixe
           ))}
         </FixRows>
       )}
-      {waiting && <ChartEmpty><Link href="/settings">Connect Google and the App Store</Link> to find what to improve in searches and keywords.</ChartEmpty>}
-      {!waiting && !shown.length && <ChartEmpty>Nothing to fix right now.</ChartEmpty>}
+      {connect && <ChartEmpty><Link href={connect.href}>{`Connect ${connect.what}`}</Link> to find what to improve in searches and keywords.</ChartEmpty>}
+      {!connect && !shown.length && <ChartEmpty>Nothing to fix right now.</ChartEmpty>}
       {open && (
         <DraftDialog key={open.fix.id} fix={open.fix} draft={open.draft} onClose={() => setOpen(null)}
           onSkip={() => finish(open.fix, () => finishFix(productId, open.fix.id), () => ["Set aside", "It may come back in a month"])}

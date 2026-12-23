@@ -1,6 +1,7 @@
 import "server-only";
 import { host, type AppleData, type ClaimCheck, type GoogleData, type SitePages, type SiteStatus, type StoreListing } from "@/lib/search";
 import { dayKey } from "@/lib/days";
+import { isOn } from "@/lib/modules";
 import type { Product } from "@/lib/types";
 import { isUserError, UserError } from "../action";
 import { getProduct } from "../db/products";
@@ -10,12 +11,13 @@ import { parseAppleKey, readApple, readListing, type AppleKey } from "./apple";
 import { applyDraft, checkClaims, doneFixes, draftFor, markFix, undoDraft } from "./drafts";
 import { findPlace, type Place } from "./folder";
 import { readGoogle } from "./google";
-import { beginSignIn, finishSignIn, parseGoogleClient, productIdIn, readNote, takeWaiting, writeNote, type GoogleKey } from "./google-sign-in";
+import { beginSignIn, finishSignIn, hasClient, keepBucket, keepClient, parseBucket, parseGoogleClient, productIdIn, readBucket, readNote, takeWaiting, writeNote, type GoogleKey } from "./google-sign-in";
 import { askJson, searchStandIn, SourceError } from "./http";
 import { rankFixes } from "./rank";
 import { clearDays, lastDay, listDays, readKey, readSaved, refreshPart, save, saveDays, writeKey } from "./saved";
 import { readSitePages, readStatus } from "./site";
 
+export { hasClient as hasGoogleClient };
 export { applyDraft, markFix, undoDraft };
 export type { SourceState } from "./saved";
 type Listing = StoreListing & { appId: string };
@@ -23,13 +25,19 @@ type Deploy = { at: number | null };
 type CloudflareKey = { token: string; account: string };
 
 const placeOf = async (product: Product) => {
-  await refreshPart<Place>(product.id, "place", freshFor.deploys, () => findPlace(product));
-  return (await readSaved<Place>(product.id, "place"))!.data;
+  await refreshPart<Place>(product, "place", freshFor.deploys, () => findPlace(product));
+  // Nothing is saved when the folder changed during the look, so this one read uses what it found itself.
+  return (await readSaved<Place>(product.id, "place"))?.data ?? findPlace(product);
 };
 
 async function pullGoogle(product: Product, key: GoogleKey, before: GoogleData | null) {
-  const { playApp } = await placeOf(product);
-  const read = await readGoogle(key, { site: product.siteUrl, playApp, lastClick: before ? await lastDay(product.id, "google", "clicks") : null, before });
+  const place = await placeOf(product);
+  const site = isOn(product, "website") ? product.siteUrl : null;
+  const playApp = isOn(product, "mobile") ? place.playApp : null;
+  const read = await readGoogle(key, { site, playApp, lastClick: before ? await lastDay(product.id, "google", "clicks") : null, before });
+  // The half that is switched off isn't read, and keeps what it had.
+  if (before && !isOn(product, "website")) Object.assign(read.data, { property: before.property, queries: before.queries, pages: before.pages });
+  if (before && !isOn(product, "mobile")) read.data.play = before.play;
   return { ...read, store: async () => {
     if (!before || before.property !== read.data.property) await clearDays(product.id, "google", "clicks");
     await saveDays(product.id, "google", "clicks", read.clicks);
@@ -66,30 +74,42 @@ async function connecting<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-/** The first step. Empty boxes mean: use the client that is already stored. */
-export const startGoogle = (product: Product, input: { client: string; secret: string; bucket: string } | null, port: string) => connecting(async () => {
-  const client = input && parseGoogleClient(input.client, input.secret, input.bucket);
-  if (input && !client) throw new UserError("Check the client ID and secret. The ID ends in .apps.googleusercontent.com, and the bucket name starts with pubsite.");
-  return beginSignIn(product, client, port);
+/** Kept once for every product. Nothing is asked of Google until someone signs in with it. */
+export async function saveGoogleClient(client: string, secret: string) {
+  const found = parseGoogleClient(client, secret);
+  if (!found) throw new UserError("Check the client ID and secret. The ID ends in .apps.googleusercontent.com.");
+  await keepClient(found);
+}
+
+/** The first step. A product with an app on Google Play also gives its bucket. */
+export const startGoogle = (product: Product, bucket: string | null, port: string) => connecting(async () => {
+  if (!(await hasClient())) throw new UserError("Add a Google client ID and secret in Settings first. You do that once for every product.");
+  if (bucket !== null) {
+    const name = parseBucket(bucket);
+    if (!name) throw new UserError("Check the bucket name. It starts with pubsite.");
+    await keepBucket(product.id, name);
+  }
+  return beginSignIn(product, port);
 });
 
-/** The second step, when Google sends the owner back. A sign-in that can't read the numbers changes nothing. */
-export async function answerGoogle(state: string, code: string | null) {
+/** The second step, when Google sends the owner back. A sign-in that can't read the numbers changes nothing. Returns the product it was for. */
+export async function answerGoogle(state: string, code: string | null): Promise<Product | null> {
   const product = await getProduct(productIdIn(state));
-  if (!product) return;
+  if (!product) return null;
   try {
     const waiting = await takeWaiting(product, state);
-    if (!waiting) return;
+    if (!waiting) return product;
     if (!code) throw new SourceError("permission", "You left Google's page before allowing it. Sign in again when you're ready.");
     const key = await finishSignIn(waiting, code);
     const read = await pullGoogle(product, key, null);
     await writeKey(product.id, "google", key);
     await read.store();
-    await save(product.id, "google", read.data);
+    await save(product, "google", read.data);
   } catch (error) {
     if (!(error instanceof SourceError)) console.error(error);
     await writeNote(product.id, error instanceof SourceError ? error.message : "Something went wrong. Sign in again.");
   }
+  return product;
 }
 
 export const connectApple = (product: Product, input: { issuer: string; keyId: string; vendor: string; key: string }) => connecting(async () => {
@@ -99,7 +119,7 @@ export const connectApple = (product: Product, input: { issuer: string; keyId: s
   await writeKey(product.id, "apple", key);
   await clearDays(product.id, "app-store", "installs");
   await saveDays(product.id, "app-store", "installs", installs);
-  await save(product.id, "apple", data);
+  await save(product, "apple", data);
 });
 
 export const connectCloudflare = (product: Product, token: string, account: string) => connecting(async () => {
@@ -107,32 +127,35 @@ export const connectCloudflare = (product: Product, token: string, account: stri
   if (!/^[\w-]{20,200}$/.test(key.token) || !/^[0-9a-f]{32}$/.test(key.account)) throw new UserError("Check the token and the account ID. The account ID is 32 letters and numbers.");
   const deploy = await cloudflareDeploy(key, (await placeOf(product)).worker);
   await writeKey(product.id, "cloudflare", key);
-  await save(product.id, "cloudflare", deploy);
+  await save(product, "cloudflare", deploy);
 });
 
-/** Reads whatever is due. One source failing never stops the others. Quick reads come first, so the screen fills in early. */
+/** Reads whatever is due for the modules that are on. One source failing never stops the others. Quick reads come first, so the screen fills in early. */
 export async function refreshSearch(product: Product, part: "quick" | "slow"): Promise<{ changed: boolean; failed: string[] }> {
+  if (!isOn(product, "website", "mobile")) return { changed: false, failed: [] };
   const place = await placeOf(product);
-  const { id, siteUrl: site } = product;
+  const { id } = product;
+  const [website, mobile] = [isOn(product, "website"), isOn(product, "mobile")];
+  const site = website ? product.siteUrl : null;
   const quick = [
-    async () => site !== null && refreshPart<SiteStatus>(id, "status", freshFor.siteUp, () => readStatus(site)),
-    async () => place.siteRepo !== null && refreshPart<Deploy>(id, "deploy", freshFor.deploys, async () => ({ at: await lastDeploy(place.siteRepo!) })),
-    async () => (await readSaved(id, "cloudflare")) !== null && refreshPart<Deploy>(id, "cloudflare", freshFor.deploys, async () => cloudflareDeploy(await readKey<CloudflareKey>(product, "cloudflare"), place.worker)),
-    async () => place.bundleId !== null && refreshPart<Listing>(id, "listing", freshFor.search, async () => {
+    async () => site !== null && refreshPart<SiteStatus>(product, "status", freshFor.siteUp, () => readStatus(site)),
+    async () => website && place.siteRepo !== null && refreshPart<Deploy>(product, "deploy", freshFor.deploys, async () => ({ at: await lastDeploy(place.siteRepo!) })),
+    async () => website && (await readSaved(id, "cloudflare")) !== null && refreshPart<Deploy>(product, "cloudflare", freshFor.deploys, async () => cloudflareDeploy(await readKey<CloudflareKey>(id, "cloudflare"), place.worker)),
+    async () => mobile && place.bundleId !== null && refreshPart<Listing>(product, "listing", freshFor.search, async () => {
       const listing = await readListing(place.bundleId!);
       if (listing?.rating) await saveDays(id, "app-store", "rating", [{ day: dayKey(Date.now()), value: listing.rating }]);
       return listing ?? { appId: "", name: "", rating: null, ratings: 0, url: "" }; // Saved too, so a missing app isn't asked for on every visit.
     }),
   ];
   const slow = [
-    async () => site !== null && (await readSaved<SiteStatus>(id, "status"))?.data.up === true && refreshPart<SitePages>(id, "pages", freshFor.search, () => readSitePages(site)),
-    async () => (await readSaved(id, "google")) !== null && refreshPart<GoogleData>(id, "google", freshFor.search, async (before) => {
-      const read = await pullGoogle(product, await readKey<GoogleKey>(product, "google"), before);
-      await read.store();
+    async () => site !== null && (await readSaved<SiteStatus>(id, "status"))?.data.up === true && refreshPart<SitePages>(product, "pages", freshFor.search, () => readSitePages(site)),
+    async () => (await readSaved(id, "google")) !== null && refreshPart<GoogleData>(product, "google", freshFor.search, async (before, current) => {
+      const read = await pullGoogle(product, await readKey<GoogleKey>(id, "google"), before);
+      if (await current()) await read.store();
       return read.data;
     }),
-    async () => (await readSaved(id, "apple")) !== null && refreshPart<AppleData>(id, "apple", freshFor.search, async () => {
-      const read = await pullApple(product, await readKey<AppleKey>(product, "apple"), false);
+    async () => mobile && (await readSaved(id, "apple")) !== null && refreshPart<AppleData>(product, "apple", freshFor.search, async () => {
+      const read = await pullApple(product, await readKey<AppleKey>(id, "apple"), false);
       await saveDays(id, "app-store", "installs", read.installs);
       return read.data;
     }),
@@ -146,9 +169,11 @@ export async function refreshSearch(product: Product, part: "quick" | "slow"): P
 /** Which keys a product has, for Settings. */
 export async function searchSources(productId: string) {
   const [google, apple, cloudflare] = await Promise.all(["google", "apple", "cloudflare"].map((source) => readSaved<Partial<GoogleData & Deploy>>(productId, source)));
-  const signIn = await readNote(productId);
+  const [signInProblem, bucket] = await Promise.all([readNote(productId), readBucket(productId)]);
   const plain = (saved: typeof google) => saved && { state: saved.state, problem: saved.problem };
-  return { signIn, google: google && { ...plain(google)!, property: google.data.property ?? null }, apple: plain(apple), cloudflare: cloudflare && { ...plain(cloudflare)!, deployed: typeof cloudflare.data.at === "number" } };
+  // The address or folder changed, and nothing has read the new one yet.
+  const again = (saved: typeof google) => saved?.fetchedAt === 0 && saved.state === "connected";
+  return { signInProblem, bucket, reading: again(google) || again(cloudflare), google: google && { ...plain(google)!, property: google.data.property ?? null, play: google.data.play === true, reading: again(google) }, apple: plain(apple), cloudflare: cloudflare && { ...plain(cloudflare)!, deployed: typeof cloudflare.data.at === "number" } };
 }
 
 const dataOf = async <T>(productId: string, part: string) => (await readSaved<T>(productId, part))?.data ?? null;
@@ -167,12 +192,13 @@ async function savedDays(id: string) {
   return { clicks, appStore, play, ratings };
 }
 
-/** Everything the screen shows, from our own database. Calls nobody. */
+/** Everything the screen shows, from our own database. A module that is off adds nothing to it. Calls nobody. */
 export async function searchActivity(product: Product, now = Date.now()) {
-  const [parts, days, done] = await Promise.all([savedParts(product.id), savedDays(product.id), doneFixes(product.id, now)]);
+  const [saved, days, done] = await Promise.all([savedParts(product.id), savedDays(product.id), doneFixes(product.id, now)]);
+  const parts = { ...saved, ...(!isOn(product, "website") && { status: null, site: null, claims: null, deployedAt: null }), ...(!isOn(product, "mobile") && { listing: null, apple: null }) };
   const { status, site, claims, google, apple } = parts;
   const siteName = product.siteUrl && host(product.siteUrl);
-  return { now, ...parts, days, fixes: rankFixes({ status, site, claims, siteName, pages: google?.pages ?? [], keywords: apple?.keywords ?? [] }, done) };
+  return { now, ...parts, days, fixes: rankFixes({ status, site, claims, siteName, pages: isOn(product, "website") ? google?.pages ?? [] : [], keywords: apple?.keywords ?? [] }, done) };
 }
 export type SearchActivity = Awaited<ReturnType<typeof searchActivity>>;
 

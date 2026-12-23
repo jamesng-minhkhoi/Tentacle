@@ -1,4 +1,5 @@
 import { EmptyState, FreeSlot, Page, PageBody, PageHeader, QueueDay, QueueList, QueueRow, StatusChip } from "@/components/shared";
+import { settingsOf } from "@/lib/modules";
 import type { Channel } from "@/lib/types";
 import { dayTitle, formatTime, formatWhen } from "@/lib/when";
 import { listPosts } from "@/server/db/posts";
@@ -36,7 +37,7 @@ export async function QueueScreen(props: ScreenProps) {
       <PageHeader title="Queue" description={describe(product)} actions={<NewPost home={home} />} />
       <PageBody width="reading">
         <QueueList>
-          <BufferNotes buffer={buffer} channels={channels} waiting={posts.filter((p) => p.state !== "failed")} now={now} zone={zone} />
+          <BufferNotes buffer={buffer} channels={channels} waiting={posts.filter((p) => p.state !== "failed")} now={now} zone={zone} slug={product.slug} />
           {failed.length > 0 && <QueueDay name="Didn’t go out">{failed.map(row)}</QueueDay>}
           {undated.length > 0 && <QueueDay name="Going out now">{undated.map(row)}</QueueDay>}
           {days.map(([key, items]) => (
@@ -49,7 +50,7 @@ export async function QueueScreen(props: ScreenProps) {
         </QueueList>
       </PageBody>
       <SyncOnOpen shownAt={syncedAt} />
-      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} queueHref={href} zone={zone} now={now} />}
+      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} queueHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );
 }

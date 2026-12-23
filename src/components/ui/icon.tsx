@@ -5,11 +5,12 @@
 import {
   ArrowLeftIcon, ArrowRightIcon, CalendarIcon, CheckIcon, ChevronDownIcon, CircleIcon, ClockIcon,
   ChatBubbleIcon, CodeIcon, Cross2Icon, DotsHorizontalIcon, ExclamationTriangleIcon, GearIcon, HamburgerMenuIcon, HomeIcon,
-  HeartIcon, LoopIcon, PaperPlaneIcon,
+  FileTextIcon, GitHubLogoIcon, GlobeIcon, HeartIcon, IdCardIcon, ImageIcon, LayersIcon, Link2Icon, ListBulletIcon, LoopIcon, MobileIcon, PaperPlaneIcon, PersonIcon,
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
-  CheckIcon as CheckBoldIcon, CircleNotchIcon, CurrencyDollarIcon, ExclamationMarkIcon, FolderIcon, SparkleIcon, TrayIcon, TrendUpIcon,
+  AppStoreLogoIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
+  KeyIcon, LinkedinLogoIcon, NotePencilIcon, SparkleIcon, StackIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, XLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
@@ -26,6 +27,11 @@ const icons = {
   play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,
   sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,
   heart: HeartIcon, comment: ChatBubbleIcon, repost: LoopIcon, send: PaperPlaneIcon,
+  posts: NotePencilIcon, globe: GlobeIcon, phone: MobileIcon, name: IdCardIcon, account: PersonIcon, link: Link2Icon, key: KeyIcon, card: CreditCardIcon,
+  formats: LayersIcon, draft: FileTextIcon, image: ImageIcon, queue: ListBulletIcon,
+  // Other companies, in one neutral tint like every other icon.
+  "app-store": AppStoreLogoIcon, buffer: StackIcon, cloudflare: CloudIcon, github: GitHubLogoIcon, google: GoogleLogoIcon, "google-play": GooglePlayLogoIcon,
+  linkedin: LinkedinLogoIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
 };
 
 export type IconName = keyof typeof icons;

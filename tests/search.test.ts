@@ -17,7 +17,7 @@ const saved = { dir: process.env.TENTACLE_DATA_DIR, fake: process.env.TENTACLE_F
 process.env.TENTACLE_DATA_DIR = data;
 const fake = startFakeSearch();
 const { installsPerDay, pickProperty } = await import("@/server/search/google");
-const { parseGoogleClient } = await import("@/server/search/google-sign-in");
+const { parseBucket, parseGoogleClient } = await import("@/server/search/google-sign-in");
 const { appleToken, parseAppleKey, unitsIn } = await import("@/server/search/apple");
 const search = await import("@/server/search");
 const { swapText } = await import("@/server/search/folder");
@@ -28,7 +28,7 @@ const app = join(work, "app");
 const web = join(work, "web");
 let count = 0;
 async function product(): Promise<Product> {
-  const p: Product = { id: `p${++count}`, slug: `p${count}`, name: "Sample", folderPath: app, siteUrl: "https://www.example.com", repoUrl: null, areas: ["growth"], iconAssetId: null, createdAt: 1 };
+  const p: Product = { id: `p${++count}`, slug: `p${count}`, name: "Sample", folderPath: app, siteUrl: "https://www.example.com", repoUrl: null, modules: ["posts", "website", "mobile", "development", "revenue"], iconAssetId: null, createdAt: 1 };
   await saveProduct(p);
   return p;
 }
@@ -49,10 +49,11 @@ afterAll(() => {
   for (const [name, value] of [["TENTACLE_DATA_DIR", saved.dir], ["TENTACLE_FAKE_SEARCH_URL", saved.fake], ["TENTACLE_CLAUDE_BIN", saved.claude]] as const) { if (value === undefined) delete process.env[name]; else process.env[name] = value; }
 });
 
-const client = { client: "123-abc.apps.googleusercontent.com", secret: "made-up-secret-1", bucket: "" };
+const client = { client: "123-abc.apps.googleusercontent.com", secret: "made-up-secret-1" };
 /** Follows Google's page back to Tentacle, like the owner's browser does. */
-async function signIn(p: Product, input: typeof client | null = client) {
-  const page = await fetch(await search.startGoogle(p, input, "3000"), { redirect: "manual" });
+async function signIn(p: Product, bucket: string | null = null) {
+  await search.saveGoogleClient(client.client, client.secret);
+  const page = await fetch(await search.startGoogle(p, bucket, "3000"), { redirect: "manual" });
   const back = new URL(page.headers.get("location")!);
   await search.answerGoogle(back.searchParams.get("state")!, back.searchParams.get("code"));
   return back;
@@ -66,8 +67,10 @@ function claudeSays(answer: object) {
 }
 
 test("keys are read from pasted files and sign what Google and Apple expect", () => {
-  expect(parseGoogleClient(` ${client.client} `, client.secret, "gs://pubsite_prod_rev_1/stats")).toEqual({ ...client, bucket: "pubsite_prod_rev_1" });
-  expect(parseGoogleClient("nope", client.secret, "")).toBeNull();
+  expect(parseGoogleClient(` ${client.client} `, client.secret)).toEqual(client);
+  expect(parseGoogleClient("nope", client.secret)).toBeNull();
+  expect(parseBucket("gs://pubsite_prod_rev_1/stats")).toBe("pubsite_prod_rev_1");
+  expect(parseBucket("not a bucket")).toBeUndefined();
   const ec = generateKeyPairSync("ec", { namedCurve: "P-256" });
   const p8 = ec.privateKey.export({ type: "pkcs8", format: "pem" }).toString().replaceAll("\n", "");
   const apple = parseAppleKey({ issuer: "57246542-96fe-1a63-e053-0824d011072a", keyId: "ABC123DEFG", vendor: "85012345", key: p8 })!;
@@ -156,7 +159,7 @@ test("a key that fails changes nothing, and a down site is said to be down", asy
   const p = await product();
   fake.state.trouble = "no-site-access";
   await signIn(p);
-  expect((await search.searchSources(p.id)).signIn.problem).toContain("Sign in with the account that owns it");
+  expect((await search.searchSources(p.id)).signInProblem).toContain("Sign in with the account that owns it");
   fake.state.trouble = "unauthorized";
   expect(search.connectApple(p, { issuer: "", keyId: "", vendor: "1", key: "" })).rejects.toThrow("didn't accept");
   expect((await search.searchSources(p.id)).google).toBeNull();
@@ -171,7 +174,8 @@ test("a key that fails changes nothing, and a down site is said to be down", asy
 
 test("signing in with Google only asks to view, works once, and keeps what worked before", async () => {
   const p = await product();
-  const asked = new URL(await search.startGoogle(p, client, "3000")).searchParams;
+  await search.saveGoogleClient(client.client, client.secret);
+  const asked = new URL(await search.startGoogle(p, null, "3000")).searchParams;
   expect(asked.get("scope")).toBe("https://www.googleapis.com/auth/webmasters.readonly");
   expect(asked.get("redirect_uri")).toBe("http://127.0.0.1:3000/google/callback");
   const google = async () => (await search.searchSources(p.id)).google;
@@ -181,19 +185,19 @@ test("signing in with Google only asks to view, works once, and keeps what worke
     fake.state.trouble = trouble;
     await signIn(p);
     expect(await google()).toBeNull();
-    expect((await search.searchSources(p.id)).signIn).toEqual({ ready: true, problem: expect.stringContaining(says) });
+    expect((await search.searchSources(p.id)).signInProblem).toContain(says);
   }
   fake.state.trouble = "none";
-  const used = await signIn(p, null); // The stored client is enough the next time.
+  const used = await signIn(p); // The stored client is enough the next time.
   expect(await google()).toMatchObject({ state: "connected", property: "sc-domain:example.com" });
-  expect((await search.searchSources(p.id)).signIn.problem).toBeNull();
+  expect((await search.searchSources(p.id)).signInProblem).toBeNull();
   const before = fake.state.asked.length;
   await search.answerGoogle(used.searchParams.get("state")!, used.searchParams.get("code"));
   expect(fake.state.asked.length).toBe(before);
   fake.state.trouble = "google-ended";
-  await signIn(p, null);
+  await signIn(p);
   expect(await google()).toMatchObject({ state: "connected" });
-  expect((await search.searchSources(p.id)).signIn.problem).toContain("Sign in again");
+  expect((await search.searchSources(p.id)).signInProblem).toContain("Sign in again");
 });
 
 test("Cloudflare connects before the site is deployed there, but not with a bad key", async () => {

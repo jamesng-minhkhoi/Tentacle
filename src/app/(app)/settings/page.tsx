@@ -1,13 +1,16 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { PageLoading } from "@/components/shared";
-import { Connections } from "@/features/connections";
+import { SharedSettings } from "@/features/settings";
 
-async function Content() {
+type Props = { searchParams: Promise<{ open?: string | string[] }> };
+
+async function Content({ searchParams }: Props) {
   await connection();
-  return <Connections />;
+  const { open } = await searchParams;
+  return <SharedSettings key={String(open)} open={typeof open === "string" ? open : undefined} />;
 }
 
-export default function SettingsPage() {
-  return <Suspense fallback={<PageLoading />}><Content /></Suspense>;
+export default function SettingsPage(props: Props) {
+  return <Suspense fallback={<PageLoading />}><Content {...props} /></Suspense>;
 }

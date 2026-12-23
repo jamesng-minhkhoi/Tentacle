@@ -1,7 +1,7 @@
 "use server";
 import { act, UserError } from "@/server/action";
 import { getProduct, setProductRemoved } from "@/server/db/products";
-import { addProduct, readProductFolder, renameProduct, type NewProductInput } from "@/server/products";
+import { addProduct, readProductFolder, type NewProductInput } from "@/server/products";
 
 /** Actions are open endpoints: never trust that an argument is a short string. */
 function words(value: unknown, max = 2000): string {
@@ -18,8 +18,6 @@ export const createProduct = async (input: NewProductInput) =>
     });
     return { id, slug, name };
   });
-
-export const setProductName = async (id: string, name: string) => act(() => renameProduct(words(id), words(name)));
 
 export const setRemoved = async (id: string, removed: boolean) =>
   act(async () => {

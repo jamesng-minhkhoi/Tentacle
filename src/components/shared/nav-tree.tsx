@@ -1,10 +1,10 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Icon, Link } from "@/components/ui";
+import { Icon, Link, type IconName } from "@/components/ui";
 
 /** A folder has `items`. Without its own `href` it only opens and closes. */
-export type NavNode = { label: string; href?: string; count?: number; /** Another address that belongs to this row. */ also?: string; items?: NavNode[] };
+export type NavNode = { label: string; /** Pages only; folders draw their own. */ icon?: IconName; href?: string; count?: number; /** Another address that belongs to this row. */ also?: string; items?: NavNode[] };
 
 export const navRow = "focus-ring flex min-w-0 shrink-0 items-center rounded-full transition-colors duration-(--duration-quick) ease-(--ease-smooth-out) hover:text-primary";
 export const navCurrent = "bg-canvas text-primary shadow-[var(--shadow-hairline)]";
@@ -39,8 +39,8 @@ function Count({ value }: { value: number }) {
 function Page({ node, path }: { node: NavNode; path: string }) {
   const current = isAt(node, path);
   return (
-    <Link href={node.href ?? "#"} unstyled aria-current={current ? "page" : undefined} className={`${navRow} h-7.5 pr-3 pl-2.5 type-compact ${current ? navCurrent : "text-secondary"}`}>
-      <span className="truncate">{node.label}</span><Count value={total(node)} />
+    <Link href={node.href ?? "#"} unstyled aria-current={current ? "page" : undefined} className={`${navRow} h-7.5 gap-2 pr-3 pl-2 type-compact ${current ? navCurrent : "text-secondary"}`}>
+      {node.icon && <Icon name={node.icon} />}<span className="truncate">{node.label}</span><Count value={total(node)} />
     </Link>
   );
 }

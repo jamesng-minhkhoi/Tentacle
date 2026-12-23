@@ -177,6 +177,6 @@ export async function checkClaims(about: About): Promise<number> {
     "`claim` names the untrue thing in under 8 words. `why` says what the documents say instead, in one sentence, and names the document. `before` is the exact line from llms.txt, copied character for character. `after` is that line with the untrue part taken out, or empty if the whole line should go.",
   ], { llms, documents: facts }) });
   const real = claims.filter((c) => c.claim.trim() && once(llms, c.before)).map((c) => (c.after.trim() ? c : withoutLine(llms, c))).filter((c) => c.after.trim() && c.after !== c.before && once(llms, c.before));
-  await save<ClaimCheck>(about.product.id, "claims", { claims: real, checkedAt: Date.now() });
+  await save<ClaimCheck>(about.product, "claims", { claims: real, checkedAt: Date.now() });
   return real.length;
 }

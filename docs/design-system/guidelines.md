@@ -47,6 +47,7 @@ White page, near-black text, soft gray panels with large radii, pill controls, a
 ## Icons
 - **I1** Radix Icons first, Phosphor where Radix has no equivalent (the same two sets as reception.sh, both MIT).
 - **I2** Icons come from `<Icon name>` in `@/components/ui`. Add new ones to its map.
+- **I3** Every page in the sidebar and every settings group and row starts with an icon, in the neutral text tint and one column, so names line up. No colored icons and no circles behind them.
 
 ## Motion
 - **M1** Animate state changes, overlays (open and close), and direct feedback (toggles, checks, errors, loading). Never animate static text, headings, panels, lists, layout primitives, nav, or initial data/error mount.
@@ -109,7 +110,7 @@ Decided 2026-12-17. Too many buttons on one screen is cognitive load; the defaul
 1. **The card is the button.** If an item can be opened or picked, clicking it does that. No "Open", "Edit" or "Pick this" button on or under it, and no action repeated on every card in a list.
 2. **One primary action per screen**, or none. Picking screens have none until there is something to confirm.
 3. **Actions live where the object is open.** Retry is in the failed post's detail, "Add to queue" is in the draft, not on its card.
-4. **Settings are rows that open.** Show the current value (Background: Photo) and reveal the options on click, instead of laying every option out.
+4. **Settings are rows that open.** Show the current value (Background: Photo) and reveal the options on click, instead of laying every option out. One row is open at a time.
 5. **Save automatically.** No "Save draft" button.
 6. **Rare actions go in a `⋯` menu.** Filters appear only once there is enough content to need them.
 7. **Close is an `×`.** Going back in a stepped flow is clicking a completed step.

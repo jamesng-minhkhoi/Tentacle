@@ -14,11 +14,11 @@ const words = (values: unknown[], max: number) => {
   if (!values.every((v) => typeof v === "string" && v.length <= max)) throw new UserError("That text is too long.");
 };
 
-/** Returns Google's page to open. Without values it uses the client that is already stored. */
-export const signInGoogle = async (productId: string, values: Record<string, string> | null) => act(async () => {
-  if (values) words([values.client, values.secret, values.bucket], 500);
+/** Returns Google's page to open. `bucket` is only given for an app on Google Play. */
+export const signInGoogle = async (productId: string, bucket: string | null) => act(async () => {
+  if (bucket !== null) words([bucket], 500);
   const port = (await headers()).get("host")?.split(":").at(-1) ?? "3000";
-  return startGoogle(await known(productId), values && { client: values.client, secret: values.secret, bucket: values.bucket }, port);
+  return startGoogle(await known(productId), bucket, port);
 }, { refresh: false });
 export const saveAppleKey = async (productId: string, values: Record<string, string>) => act(async () => {
   const { issuer, keyId, vendor, key } = values;

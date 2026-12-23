@@ -1,15 +1,17 @@
 "use client";
+import { useState } from "react";
 import {
-  BarList, ChangeChart, ChannelRow, ChannelSection, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, ConnectionCard, CheckRow, ConnectionList, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, KeyForm, KeysForm, LineChart, PostRow,
-  ProductRow, ProductRows, Section, SeriesChart, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
+  AutoSaveField, BarList, ChangeChart, ChartEmpty, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, CheckRow, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, KeyForm, KeysForm, LineChart, PostRow,
+  ProductRow, ProductRows, Section, SeriesChart, SettingsList, SettingsPanel, SettingsRow, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
 } from "@/components/shared";
-import { Button, Field, Input, Stack, toast } from "@/components/ui";
+import { Button, Field, Input, Stack, Switch, toast } from "@/components/ui";
 
 const views = [2100, 2400, 2200, 3000, 2800, 3500, 9200, 7100, 5000, 4200, 4600, 3900, 4400, 7600].map((value, i) => ({ label: `Dec ${i + 4}`, value }));
 const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const heat = [1, 2, 3].map((row) => days.map((_, i) => ((row + i) % 4 === 0 ? { value: null, text: "no posts" } : { value: row * (i + 1), text: `${row * (i + 1)} views` })));
 
 export function OverviewTab() {
+  const [mobile, setMobile] = useState(true);
   return (
     <Stack gap={12}>
       <Section title="Overview charts" description="Unknown is a dash, never zero. Point at a chart, or focus it and use the arrow keys.">
@@ -54,21 +56,21 @@ export function OverviewTab() {
           </ChartPanel>
         </Dashboard>
       </Section>
-      <Section title="Connections">
-        <ConnectionList>
-          <ConnectionCard title="Buffer" description="Publishes your posts, also when this Mac is off" status={<StatusChip object="connection" state="connected" />}>
-            <KeyForm label="API key" stored saving={false} error={null} onSave={async () => true} />
-          </ConnectionCard>
-          <ConnectionCard title="Buffer" description="Rejected key" status={<StatusChip object="connection" state="key rejected" />}>
-            <KeyForm label="API key" stored={false} saving={false} error="Buffer didn't accept this key." onSave={async () => false} />
-          </ConnectionCard>
-          <ConnectionCard title="App Store" description="Several values" status={<StatusChip object="connection" state="not connected" />}>
-            <KeysForm fields={[{ name: "id", label: "Key ID" }, { name: "vendor", label: "Vendor number", optional: true }, { name: "key", label: "Private key", secret: true }]} stored={false} saving={false} error={null} onSave={async () => true} />
-          </ConnectionCard>
-          <ChannelSection title="Which channel belongs to which product" description="New accounts you add in Buffer show up here">
-            <ChannelRow service="threads" name="@tentacle" meta="Threads" action={<ChoiceMenu value="a" options={[{ value: "a", label: "Tentacle" }, { value: "none", label: "No product" }]} onChange={() => toast.show("Changed")} />} />
-          </ChannelSection>
-        </ConnectionList>
+      <Section title="Settings" description="Rows show the current value and open to change it, one at a time. A module that is off keeps its first line.">
+        <SettingsList openAt="API key">
+          <SettingsPanel icon="buffer" title="Buffer" description="Publishes your posts, also when this Mac is off" action={<StatusChip object="connection" state="connected" />}>
+            <SettingsRow icon="key" name="API key" value="Stored in your macOS Keychain"><KeyForm label="API key" stored={false} saving={false} error="Buffer didn't accept this key." onSave={async () => false} /></SettingsRow>
+            <SettingsRow icon="threads" name="@tentacle" value="Threads · Tentacle" />
+            <SettingsRow icon="linkedin" name="Tentacle" value="LinkedIn · Reconnect it in Buffer" status={<StatusChip object="channel" state="disconnected" />} />
+          </SettingsPanel>
+          <SettingsPanel icon="phone" title="Mobile app" description="App Store and Google Play" off={!mobile} action={<Switch quiet label="Mobile app" checked={mobile} onCheckedChange={setMobile} />}>
+            <SettingsRow icon="app-store" name="App Store" value="Installs, reviews, keywords" status={<StatusChip object="connection" state="not connected" />}>
+              <KeysForm fields={[{ name: "id", label: "Key ID" }, { name: "vendor", label: "Vendor number", optional: true }, { name: "key", label: "Private key", secret: true }]} stored={false} saving={false} error={null} onSave={async () => true} />
+            </SettingsRow>
+            <SettingsRow icon="link" name="Address" value="example.com"><AutoSaveField label="Address" hint="AutoSaveField: saves when you leave it" value="example.com" onSave={async (value) => (value.includes(".") ? null : "Enter the website's address, like example.com.")} /></SettingsRow>
+          </SettingsPanel>
+        </SettingsList>
+        <ChoiceMenu value="dec" options={[{ value: "dec", label: "December 2026" }, { value: "nov", label: "November 2026" }]} onChange={() => undefined} />
       </Section>
       <Section title="Sidebar action and form">
         <Stack gap={4} align="start">

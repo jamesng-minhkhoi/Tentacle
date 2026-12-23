@@ -6,6 +6,7 @@ export function Dashboard({ children }: { children: ReactNode }) {
 }
 
 const splits = {
+  single: "",
   stats: "grid-cols-2 @3xl:grid-cols-4",
   even: "@2xl:grid-cols-2",
   wide: "@2xl:grid-cols-[1.25fr_1fr]",

@@ -2,6 +2,7 @@ import { BarList, ChangeChart, ChartEmpty, ChartPanel, Dashboard, DashboardRow, 
 import { Link } from "@/components/ui";
 import { plural } from "@/lib/days";
 import { money, type RevenueData } from "@/lib/revenue";
+import { settingsOf } from "@/lib/modules";
 import type { Product } from "@/lib/types";
 import { revenueActivity } from "@/server/revenue";
 import { FreshRevenue } from "./fresh-revenue";
@@ -44,7 +45,7 @@ export async function RevenueOverview({ product, month: asked }: { product: Prod
         {data ? <>
           <FreshRevenue productIds={[product.id]} fetchedAt={data.fetchedAt} />
           <Charts data={data} now={now} month={month} />
-        </> : <ChartPanel title="Not connected yet"><ChartEmpty><Link href="/settings">Add this product&apos;s RevenueCat key</Link> to see its MRR, paying users and churn here.</ChartEmpty></ChartPanel>}
+        </> : <ChartPanel title="Not connected yet"><ChartEmpty><Link href={settingsOf(product.slug, "RevenueCat")}>Add this product&apos;s RevenueCat key</Link> to see its MRR, paying users and churn here.</ChartEmpty></ChartPanel>}
       </Dashboard>
     </Page>
   );

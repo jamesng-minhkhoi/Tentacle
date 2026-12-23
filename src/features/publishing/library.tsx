@@ -32,7 +32,7 @@ export async function SentScreen(props: Pick<ScreenProps, "params">) {
   return (
     <Page>
       <PageHeader title="Sent" description={describe(product)} />
-      <BufferNotes buffer={buffer} channels={channels} now={now} zone={zone} />
+      <BufferNotes buffer={buffer} channels={channels} now={now} zone={zone} slug={product.slug} />
       <PageBody>
         {groups.length ? (
           <PostGrid>

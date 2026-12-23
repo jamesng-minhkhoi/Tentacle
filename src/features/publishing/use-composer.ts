@@ -9,7 +9,7 @@ import { nextFreeSlotAction, retryPostAction, saveDraftAction, sendDraftAction, 
 import type { ComposerChannel, ComposerData, ComposerWhen } from "./composer-data";
 import { announceSent, postNow, type SendContext } from "./send-flow";
 
-export type ComposerProps = { data: ComposerData; channels: ComposerChannel[]; productId: string; queueHref: string; zone: string; now: number };
+export type ComposerProps = { data: ComposerData; channels: ComposerChannel[]; productId: string; queueHref: string; /** Where this product's accounts are picked. */ accountsHref: string; zone: string; now: number };
 type Fields = { caption: string; media: PostMedia[]; channelIds: string[]; dueAt: number | null };
 
 const largestUpload = 60 * 1024 * 1024;

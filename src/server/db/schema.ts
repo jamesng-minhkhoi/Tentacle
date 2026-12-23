@@ -28,4 +28,6 @@ export const migrations: string[][] = [
     `CREATE TABLE search_day (product_id TEXT NOT NULL, source TEXT NOT NULL, metric TEXT NOT NULL, day TEXT NOT NULL, value REAL NOT NULL,
       PRIMARY KEY (product_id, source, metric, day))`,
   ],
+  // Growth became three modules, so a product without a website or an app can switch those off.
+  [`UPDATE product SET areas = replace(areas, '"growth"', '"posts","website","mobile"')`],
 ];

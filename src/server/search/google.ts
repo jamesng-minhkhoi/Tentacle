@@ -63,7 +63,8 @@ async function readPlay(token: string, bucket: string, app: string, first: boole
   return found.length ? found.flat() : null;
 }
 
-function nothingToRead(site: string | null) {
+function nothingToRead(site: string | null, bucket: string | null) {
+  if (!site && bucket) return new SourceError("missing", "Google Play has no install reports for this app in that bucket.");
   if (!site) return new SourceError("permission", "Add this product's website first, so Tentacle knows which one to read.");
   return new SourceError("permission", `This Google account can't open ${host(site)} in Search Console. Sign in with the account that owns it.`);
 }
@@ -74,7 +75,7 @@ export async function readGoogle(key: GoogleKey, about: { site: string | null; p
   const token = await accessToken(key);
   const search = about.site ? await readSearchConsole(token, about.site, about.lastClick, now) : null;
   const installs = key.bucket && about.playApp ? await readPlay(token, key.bucket, about.playApp, !about.before?.play, now) : null;
-  if (!search && !installs) throw nothingToRead(about.site);
+  if (!search && !installs) throw nothingToRead(about.site, key.bucket);
   const { clicks, ...found } = search ?? { property: null, queries: {}, pages: [], clicks: [] };
   return { data: { ...found, play: installs !== null }, clicks, installs: installs ?? [] };
 }

@@ -1,9 +1,10 @@
 /** Domain types shared by server and screens. Names follow docs/design-system/ontology.md. */
-export type Area = "growth" | "development" | "revenue";
+/** A part of Tentacle that a product can switch on or off. */
+export type Module = "posts" | "website" | "mobile" | "development" | "revenue";
 
 export type Product = {
   id: string; slug: string; name: string; folderPath: string;
-  siteUrl: string | null; repoUrl: string | null; areas: Area[]; iconAssetId: string | null; createdAt: number;
+  siteUrl: string | null; repoUrl: string | null; modules: Module[]; iconAssetId: string | null; createdAt: number;
 };
 
 /** `days` holds local "HH:MM" times per weekday, in the channel's own timezone. */

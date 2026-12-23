@@ -9,11 +9,11 @@ import { useComposer, type ComposerProps } from "./use-composer";
 const accept = "image/png,image/jpeg,image/webp,video/mp4,video/quicktime";
 type State = ReturnType<typeof useComposer>;
 
-function ChannelField({ c, channels, locked, onPreview }: { c: State; channels: ComposerProps["channels"]; locked: boolean; onPreview: (id: string) => void }) {
+function ChannelField({ c, channels, accountsHref, locked, onPreview }: { c: State; accountsHref: string; channels: ComposerProps["channels"]; locked: boolean; onPreview: (id: string) => void }) {
   if (!channels.length) {
     return (
       <ComposerField label="Goes to">
-        <Text variant="small" tone="secondary">No channels for this product yet. <Link href="/settings">Connect one in Settings</Link>. You can still save a draft.</Text>
+        <Text variant="small" tone="secondary">No channels for this product yet. <Link href={accountsHref}>Pick one in this product&apos;s settings</Link>. You can still save a draft.</Text>
       </ComposerField>
     );
   }
@@ -123,7 +123,7 @@ export function Composer(props: ComposerProps) {
     <ComposeDialog open={c.open} onOpenChange={(open) => { if (!open) c.close(); }} title={{ new: "New post", draft: "Draft", post: "Edit post" }[data.mode]}
       actions={rare.length > 0 && <Menu trigger={<IconButton icon="more" label="More" variant="quiet" />} items={rare} />}
       preview={<Preview c={c} shown={shown} index={at} onIndex={setIndex} />}>
-      <ChannelField c={c} channels={channels} locked={isPost} onPreview={setPreviewId} />
+      <ChannelField c={c} channels={channels} accountsHref={props.accountsHref} locked={isPost} onPreview={setPreviewId} />
       <ComposerField label="Media" problems={locked || !c.hasContent ? [] : c.problems.media}>
         <MediaStrip items={c.media} selected={at} busy={c.uploading} locked={locked} accept={accept} onSelect={setIndex} onAdd={c.upload} onMove={move}
           onRemove={(i) => c.setMedia((all) => all.filter((_, x) => x !== i))} />

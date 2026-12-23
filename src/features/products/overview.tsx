@@ -1,13 +1,15 @@
 import { ChartEmpty, ChartPanel, ChartRows, Dashboard, DashboardRow, Funnel, LineChart, Page, PageHeader, PostRow, RangeMenu, TrendStat } from "@/components/shared";
+import { Link } from "@/components/ui";
 import { dayKeys, dayLabel, postTitle, readPeriod, statsFor } from "@/features/growth";
 import { FreshRevenue, mrrStat, newPaying, payingStat } from "@/features/revenue";
+import { isOn, moduleIds, modules, settingsOf } from "@/lib/modules";
+import type { RevenueData } from "@/lib/revenue";
 import type { Channel, Post, Product } from "@/lib/types";
 import { formatWhen, localZone } from "@/lib/when";
-import { getActivity } from "@/server/activity";
+import { getActivity, type Activity } from "@/server/activity";
 import { listPosts } from "@/server/db/posts";
 import { listProductChannels } from "@/server/db/products";
 import { revenueActivity } from "@/server/revenue";
-import { ProductMenu } from "./product-menu";
 
 const periods = [7, 30, 90];
 const notConnected = "Not connected";
@@ -34,40 +36,68 @@ function UpNext({ queued, channels, slug, now }: { queued: Post[]; channels: Cha
   );
 }
 
+/** Nothing here to draw a chart from: say what is on, and where to turn on more. */
+function NoCharts({ product }: { product: Product }) {
+  const on = moduleIds.filter((m) => isOn(product, m)).map((m) => modules[m].name);
+  return (
+    <ChartPanel title="Nothing to show here yet">
+      <ChartEmpty>{on.length ? `${new Intl.ListFormat("en").format(on)} ${on.length > 1 ? "are" : "is"} on, with ${on.length > 1 ? "their" : "its"} own page in the sidebar.` : "Every part of Tentacle is off for this product."} This page fills in with Posts or Revenue. <Link href={settingsOf(product.slug)}>Open settings</Link></ChartEmpty>
+    </ChartPanel>
+  );
+}
+
+type Shown = { product: Product; days: number; activity: Activity; revenue: RevenueData | null };
+
+function Stats({ product, days, activity, revenue }: Shown) {
+  const [posts, earns] = [isOn(product, "posts"), isOn(product, "revenue")];
+  const { now } = activity;
+  return (
+    <DashboardRow split={posts && earns ? "stats" : "even"}>
+      {earns && <TrendStat label="MRR" {...mrrStat(revenue ? [revenue] : [], now)} />}
+      {posts && <TrendStat label={`Views, ${days} days`} {...statsFor(activity, days).views} />}
+      {posts && <TrendStat label={`Signups, ${days} days`} value={null} note={notConnected} />}
+      {earns && <TrendStat label="Paying users" {...payingStat(revenue, now)} />}
+    </DashboardRow>
+  );
+}
+
+/** What posts lead to. The last step is only there for a product that earns. */
+function PostsFunnel({ product, days, activity, revenue }: Shown) {
+  const { value } = statsFor(activity, days).views;
+  const paying = newPaying(revenue, activity.now, days);
+  return (
+    <ChartPanel title={isOn(product, "revenue") ? "From a post to a paying user" : "From a post to a signup"} note={`Last ${days} days. Only views ${revenue ? "and paying users " : ""}are connected so far`}>
+      <Funnel steps={[
+        { label: "Views", value, note: value === null ? "No numbers yet" : undefined },
+        ...["Profile visits", "Site visits", "Signups"].map((label) => ({ label, value: null, note: notConnected })),
+        ...(isOn(product, "revenue") ? [{ label: "Paying", value: paying === null ? null : paying.toLocaleString("en-US"), note: revenue ? "new this period" : notConnected }] : []),
+      ]} />
+    </ChartPanel>
+  );
+}
+
 export async function ProductOverview({ product, days: asked }: { product: Product; days?: string | string[] }) {
   const days = readPeriod(asked, periods, 7);
-  const [activity, queued, channels, { data: revenue }] = await Promise.all([getActivity([product.id]), listPosts(product.id, ["scheduled", "sending"]), listProductChannels(product.id), revenueActivity(product.id)]);
-  const { views } = statsFor(activity, days);
-  const { now } = activity;
-  const paying = newPaying(revenue, now, days);
-  const month = dayKeys(now, 30).map((key) => ({ label: dayLabel(key), value: 0 }));
+  const charts = isOn(product, "posts", "revenue");
+  const [activity, queued, channels, { data: saved }] = await Promise.all([getActivity([product.id]), listPosts(product.id, ["scheduled", "sending"]), listProductChannels(product.id), revenueActivity(product.id)]);
+  const revenue = isOn(product, "revenue") ? saved : null;
+  const shown = { product, days, activity, revenue };
+  const month = dayKeys(activity.now, 30).map((key) => ({ label: dayLabel(key), value: 0 }));
   return (
     <Page>
-      <PageHeader title={product.name} description="Overview" actions={<>
-        <RangeMenu value={days} unit="days" options={periods} />
-        <ProductMenu id={product.id} name={product.name} slug={product.slug} queued={queued.length} />
-      </>} />
+      <PageHeader title={product.name} description="Overview" actions={charts && <RangeMenu value={days} unit="days" options={periods} />} />
       <Dashboard>
         {revenue && <FreshRevenue productIds={[product.id]} fetchedAt={revenue.fetchedAt} />}
-        <DashboardRow split="stats">
-          <TrendStat label="MRR" {...mrrStat(revenue ? [revenue] : [], now)} />
-          <TrendStat label={`Views, ${days} days`} {...views} />
-          <TrendStat label={`Signups, ${days} days`} value={null} note={notConnected} />
-          <TrendStat label="Paying users" {...payingStat(revenue, now)} />
-        </DashboardRow>
-        <DashboardRow split="wide">
-          <ChartPanel title="From a post to a paying user" note={`Last ${days} days. Only views ${revenue ? "and paying users " : ""}are connected so far`}>
-            <Funnel steps={[
-              { label: "Views", value: views.value, note: views.value === null ? "No numbers yet" : undefined },
-              ...["Profile visits", "Site visits", "Signups"].map((label) => ({ label, value: null, note: notConnected })),
-              { label: "Paying", value: paying === null ? null : paying.toLocaleString("en-US"), note: revenue ? "new this period" : notConnected },
-            ]} />
+        {charts ? <Stats {...shown} /> : <NoCharts product={product} />}
+        {isOn(product, "posts") && <>
+          <DashboardRow split="wide">
+            <PostsFunnel {...shown} />
+            <UpNext queued={queued} channels={channels} slug={product.slug} now={activity.now} />
+          </DashboardRow>
+          <ChartPanel title="Signups per day" note="Last 30 days">
+            <LineChart unit="Signups per day" height={148} lines={2} points={month} empty={notConnected} />
           </ChartPanel>
-          <UpNext queued={queued} channels={channels} slug={product.slug} now={now} />
-        </DashboardRow>
-        <ChartPanel title="Signups per day" note="Last 30 days">
-          <LineChart unit="Signups per day" height={148} lines={2} points={month} empty={notConnected} />
-        </ChartPanel>
+        </>}
       </Dashboard>
     </Page>
   );

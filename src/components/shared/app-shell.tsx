@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { IconButton, Link, ProductAvatar, Skeleton, Text } from "@/components/ui";
+import { Icon, IconButton, Link, ProductAvatar, Skeleton, Text, type IconName } from "@/components/ui";
 import { navCurrent, navRow, NavTree, type NavNode } from "./nav-tree";
 
 export type NavProduct = { name: string; href: string; iconSrc?: string; areas: NavNode[] };
@@ -14,6 +14,9 @@ function NavRow({ href, label, leading, open }: { href: string; label: string; l
     </Link>
   );
 }
+
+/** As wide as a product's picture, so every name in the sidebar starts at the same place. */
+const NavIcon = ({ name }: { name: IconName }) => <span className="flex w-7 shrink-0 justify-center"><Icon name={name} /></span>;
 
 function ProductNav({ product, first }: { product: NavProduct; first: boolean }) {
   const path = usePathname();
@@ -65,13 +68,13 @@ export function AppShell({ products, newProduct, children, loading, emptyLabel =
       </div>
       <nav aria-label="Main" className={`w-full shrink-0 flex-col gap-0.5 bg-surface px-3 py-4 lg:sticky lg:top-0 lg:flex lg:w-58 lg:overflow-y-auto ${embedded ? "" : "lg:h-dvh"} ${open ? "flex" : "hidden"}`}>
         <div className="hidden px-3 pb-3 type-brand lg:block">tentacle</div>
-        <NavRow href="/" label="Home" />
+        <NavRow href="/" label="Home" leading={<NavIcon name="home" />} />
         <div className="h-1.5 shrink-0" />
         {loading ? <NavSkeleton /> : products.map((p, i) => <ProductNav key={p.href} product={p} first={i === 0} />)}
         {!loading && products.length === 0 && <div className="px-3 py-2"><Text variant="small" tone="secondary">{emptyLabel}</Text></div>}
         {newProduct}
         <div className="grow" />
-        <NavRow href="/settings" label="Settings" />
+        <NavRow href="/settings" label="Settings" leading={<NavIcon name="settings" />} />
       </nav>
       <main className="min-w-0 flex-1">{children}</main>
     </div>

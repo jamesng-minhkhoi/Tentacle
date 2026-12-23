@@ -3,6 +3,7 @@ import { mediaUrl } from "@/components/ui";
 import { countIn, dayKeys, dayLabel, plural, readPeriod, series, statsFor, toPieces } from "@/features/growth";
 import { NewProduct } from "@/features/products";
 import { FreshRevenue, mrrPerWeek, mrrStat } from "@/features/revenue";
+import { isOn } from "@/lib/modules";
 import { money, utcDays, type RevenueData } from "@/lib/revenue";
 import type { Product } from "@/lib/types";
 import { getActivity, type Activity } from "@/server/activity";
@@ -27,8 +28,9 @@ async function ProductLine({ product, activity, weeks, index, revenue }: { produ
   const pieces = toPieces(activity.posts.filter((p) => p.productId === product.id));
   const icon = product.iconAssetId ? await getAsset(product.iconAssetId) : null;
   return (
-    <ProductRow href={`/p/${product.slug}`} name={product.name} iconSrc={icon?.file ? mediaUrl(icon.file) : undefined} revenue={revenue ? `${money(revenue.mrr)} MRR` : "MRR not connected"}
-      activity={`${plural(countIn(pieces, dayKeys(now, 7)), "post")} this week`} points={revenue ? mrrPerWeek(revenue, now, weeks).map((p) => p.value) : series(now, weeks, 7, (keys) => countIn(pieces, keys))} color={seriesColors[index % seriesColors.length]} />
+    <ProductRow href={`/p/${product.slug}`} name={product.name} iconSrc={icon?.file ? mediaUrl(icon.file) : undefined} revenue={!isOn(product, "revenue") ? "" : revenue ? `${money(revenue.mrr)} MRR` : "MRR not connected"}
+      activity={isOn(product, "posts") ? `${plural(countIn(pieces, dayKeys(now, 7)), "post")} this week` : ""}
+      points={revenue ? mrrPerWeek(revenue, now, weeks).map((p) => p.value) : isOn(product, "posts") ? series(now, weeks, 7, (keys) => countIn(pieces, keys)) : []} color={seriesColors[index % seriesColors.length]} />
   );
 }
 
@@ -53,10 +55,11 @@ export async function Home({ weeks: asked }: { weeks?: string | string[] }) {
   const products = await listProducts();
   if (!products.length) return <FirstRun />;
   const weeks = readPeriod(asked, periods, 12);
-  const [activity, saved] = await Promise.all([getActivity(products.map((p) => p.id)), Promise.all(products.map((p) => savedRevenue(p.id)))]);
+  const [activity, saved] = await Promise.all([getActivity(products.filter((p) => isOn(p, "posts")).map((p) => p.id)), Promise.all(products.map((p) => (isOn(p, "revenue") ? savedRevenue(p.id) : null)))]);
   const earning = products.flatMap((product, index) => { const revenue = saved[index]?.data; return revenue ? [{ product, index, revenue }] : []; });
   const mrr = mrrStat(earning.map((e) => e.revenue), activity.now);
-  const partly = earning.length > 0 && earning.length < products.length;
+  const expected = products.filter((p) => isOn(p, "revenue")).length;
+  const partly = earning.length > 0 && earning.length < expected;
   const { now } = activity;
   const stats = statsFor(activity);
   return (
@@ -65,7 +68,7 @@ export async function Home({ weeks: asked }: { weeks?: string | string[] }) {
       <Dashboard>
         {earning.length > 0 && <FreshRevenue productIds={earning.map((e) => e.product.id)} fetchedAt={Math.min(...earning.map((e) => e.revenue.fetchedAt))} />}
         <DashboardRow split="stats">
-          <TrendStat label={partly ? `MRR, ${earning.length} of ${products.length} products` : "MRR, all products"} {...mrr} />
+          <TrendStat label={partly ? `MRR, ${earning.length} of ${expected} products` : "MRR, all products"} {...mrr} />
           <TrendStat label="Views this week" {...stats.views} />
           <TrendStat label="Signups this week" value={null} note="Not connected" />
           <TrendStat label="Posts this week" {...stats.posts} />

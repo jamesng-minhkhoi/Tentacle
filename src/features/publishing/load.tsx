@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { StaleNotice } from "@/components/shared";
 import { Button, Link, Notice, Stack, Text } from "@/components/ui";
 import { serviceLabel } from "@/lib/threads-limits";
+import { settingsOf } from "@/lib/modules";
 import type { Channel, Post, Product } from "@/lib/types";
 import { formatAgo } from "@/lib/when";
 import { getConnection, type BufferConnection } from "@/server/connections";
@@ -56,16 +57,16 @@ function channelNotes(channels: Channel[], waiting: Post[]) {
 }
 
 /** Whatever is wrong with Buffer or a channel, in one place. Nothing at all when all is well. */
-export function BufferNotes({ buffer, channels, waiting = [], now, zone }: { buffer: BufferConnection; channels: Channel[]; waiting?: Post[]; now: number; zone: string }) {
+export function BufferNotes({ buffer, channels, waiting = [], now, zone, slug }: { slug: string; buffer: BufferConnection; channels: Channel[]; waiting?: Post[]; now: number; zone: string }) {
   const notes = channelNotes(channels, waiting);
-  const settings = <Link href="/settings">Open Settings</Link>;
+  const settings = <Link href="/settings?open=API%20key">Open Settings</Link>;
   if (buffer.state === "connected" && channels.length && !notes.length) return null;
   return (
     <Stack gap={1}>
       {buffer.state === "not-connected" && <Notice><Text variant="small" tone="secondary">Buffer isn’t connected, so nothing can go out. {settings}</Text></Notice>}
       {buffer.state === "key-rejected" && <Notice><Text variant="small" tone="danger">{buffer.error ?? "Buffer didn’t accept the key."} {settings}</Text></Notice>}
       {buffer.state === "offline" && <StaleNotice lastSynced={buffer.checkedAt ? formatAgo(buffer.checkedAt, now, zone) : "earlier"} />}
-      {buffer.state === "connected" && !channels.length && <Notice><Text variant="small" tone="secondary">No channels for this product yet. {settings}</Text></Notice>}
+      {buffer.state === "connected" && !channels.length && <Notice><Text variant="small" tone="secondary">No accounts for this product yet. <Link href={settingsOf(slug, "Accounts")}>Pick one</Link></Text></Notice>}
       {notes.map((text) => <Notice key={text}><Text variant="small" tone="danger">{text}</Text></Notice>)}
     </Stack>
   );

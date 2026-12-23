@@ -27,12 +27,13 @@ Tentacle
 │   ├── Overview        what's going on
 │   ├── Growth          posts and Search now; workflows later
 │   ├── Development
-│   └── Revenue
+│   ├── Revenue
+│   └── Settings        its accounts and keys, and which modules are on
 ├── Product B
 │   └── ...
-└── Settings            shared by all products
+└── Settings            only what every product shares
 ```
-A product only shows the areas I use for it.
+Each product turns its modules on or off: Posts, Website, Mobile app, Development and Revenue. Not every product is a website or an app. Off hides a module and stops reading its numbers; keys and data are kept (decided 2026-12-23).
 
 ## Principles
 1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.
