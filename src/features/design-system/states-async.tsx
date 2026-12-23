@@ -8,7 +8,7 @@ const sampleProducts: NavProduct[] = [
     name: "Tentacle",
     href: "/products/tentacle",
     areas: [
-      { label: "Socials", href: "/products/tentacle/socials", items: [{ label: "Publish", items: [{ label: "Queue", icon: "queue" as const, href: "/products/tentacle/socials/queue", count: 3 }] }] },
+      { label: "Socials", href: "/products/tentacle/socials", items: [{ label: "Queue", icon: "queue" as const, href: "/products/tentacle/socials/queue", count: 3 }] },
       { label: "Revenue", href: "/products/tentacle/revenue" },
     ],
   },

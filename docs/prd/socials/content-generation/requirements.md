@@ -62,7 +62,7 @@ When I come back to make another post, I don't want to explain my product or my 
 ### R6: Posts are made from my real assets (Now, approved 2026-12-17)
 When I make a post, I want it built from my product's own icon, screenshots, art and photos, so it looks like my product and not like generated filler. Why: almost none of the best posts in the [reference account](https://www.threads.com/@meowchi.app) could have been made from a prompt.
 
-- [ ] Assets is a sub page under Socials > Create, scoped to the current product
+- [ ] Assets is a sub page of Socials, scoped to the current product
 - [ ] I can add images and screen recordings by dropping them in or with Add files, and save a quote by pasting it
 - [ ] Each asset shows a preview, a name, its kind (logo, character art, screenshot, photo, recording, or a saved quote such as a review) and how many posts use it; I can rename it, change its kind or remove it (with Undo)
 - [ ] Remix looks for a fitting asset before using a photo library, and I can swap the asset on any variant or draft

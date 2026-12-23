@@ -14,18 +14,18 @@ async function toNav(product: Product): Promise<NavProduct> {
     listDrafts(product.id), listPosts(product.id, ["scheduled", "sending"])
   ]);
   const [posts, search] = [isOn(product, "posts"), isOn(product, "website", "mobile")];
-  const making: NavNode[] = [
-    { label: "Create", items: [
-      { label: "Formats", icon: "formats", href: `${socials}/formats`, also: `${socials}/remix` }, { label: "Drafts", icon: "draft", href: `${socials}/drafts`, count: drafts.length },
-      { label: "Taste", icon: "heart", href: `${socials}/taste` }, { label: "Assets", icon: "image", href: `${socials}/assets` },
-    ] },
-    { label: "Publish", items: [
-      { label: "Queue", icon: "queue", href: `${socials}/queue`, count: new Set(queued.map((p) => p.groupId)).size },
-      { label: "Calendar", icon: "calendar", href: `${socials}/calendar` }, { label: "Sent", icon: "send", href: `${socials}/sent` },
-    ] },
+  // Making a post and sending it share one flat list, in the order they happen.
+  const pages: NavNode[] = [
+    { label: "Formats", icon: "formats", href: `${socials}/formats`, also: `${socials}/remix` },
+    { label: "Drafts", icon: "draft", href: `${socials}/drafts`, count: drafts.length },
+    { label: "Taste", icon: "heart", href: `${socials}/taste` },
+    { label: "Assets", icon: "image", href: `${socials}/assets` },
+    { label: "Queue", icon: "queue", href: `${socials}/queue`, count: new Set(queued.map((p) => p.groupId)).size },
+    { label: "Calendar", icon: "calendar", href: `${socials}/calendar` },
+    { label: "Sent", icon: "send", href: `${socials}/sent` },
   ];
   const areas: NavNode[] = [
-    ...(posts ? [{ label: "Socials", href: socials, items: making }] : []),
+    ...(posts ? [{ label: "Socials", href: socials, items: pages }] : []),
     // There is no overview behind Growth, so the folder only opens and closes.
     ...(search ? [{ label: "Growth", items: [{ label: "Search", icon: "search" as const, href: `${home}/growth/search` }] }] : []),
     ...(isOn(product, "development") ? [{ label: "Development", icon: "code" as const, href: `${home}/development` }] : []),

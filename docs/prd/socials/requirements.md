@@ -1,6 +1,6 @@
 # Socials: requirements
 
-Phase: **Now** (Create and Publish)
+Phase: **Now**
 Scope: **per product.** Its own module, next to Growth; its data and settings belong to that product.
 
 Moved out of Growth on 2026-12-23: making and publishing posts is its own job, with its own overview.
@@ -37,7 +37,7 @@ When a post is ready, I want to drop it into the next free slot or pick a time, 
 ### R3: See what's going out (Now)
 When I open Socials, I want the week's posts and its gaps, so I know what to write next.
 
-- [x] Socials is a folder in the sidebar tree, no tabs. Its name opens the overview; inside are Create (Formats, Drafts, Taste, Assets) and Publish (Queue, Calendar, Sent)
+- [x] Socials is a folder in the sidebar tree, no tabs. Its name opens the overview; inside, in one flat list: Formats, Drafts, Taste, Assets, Queue, Calendar, Sent (2026-12-23)
 - [x] A folder can be closed and stays closed after a restart. Closed, it shows the total of its counts and is highlighted when the current page is inside
 - [ ] Each sub page has its own URL; Drafts and Queue show a count in the sidebar
 - [ ] Queue shows posts by day, with empty slots that open the composer at that time
@@ -48,7 +48,7 @@ When I open Socials, I want the week's posts and its gaps, so I know what to wri
 ### R4: A module of its own (Now, built 2026-12-23)
 When I work on posts, I want them in one place named after what they are, so I don't look for them inside Growth.
 
-- [x] Socials sits first inside a product, above Growth, and holds Create and Publish
+- [x] Socials sits first inside a product, above Growth, and holds everything about posts
 - [x] The switch in the product's Settings is called Socials instead of Posts. A product that has it on or off keeps it that way
 - [x] Pages are at `/p/<product>/socials/...`. Old `/growth/...` addresses for these pages still open the right page
 - [x] Posts, drafts, assets, taste and connected accounts are unchanged by the move
