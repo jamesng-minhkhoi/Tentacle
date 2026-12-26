@@ -10,7 +10,7 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 
 ## What Tentacle is
 - **A central space organised by product.** I pick a product first, and everything about it is inside: its socials, growth, development and revenue.
-- **Content generation** inside Socials, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep them in my taste. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
+- **Content generation** inside Socials, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep what I learn as hooks and rules for each channel. What is true about the product is kept once, in Knowledge. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
 - **A content scheduler** inside Socials: queue the post and Buffer publishes it.
 - **In v1, seven Threads formats:** thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Tentacle never makes up a fact, a number or a story: it leaves a blank for me to fill. Posts are in English. Slideshows and video come later (decided 2026-12-23).
 - **An overview per product** that shows what's going on with it.

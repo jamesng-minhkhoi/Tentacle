@@ -4,7 +4,7 @@ const day = 86_400_000;
 export const kindLabels: Record<AssetKind, string> = {
   logo: "Logo", art: "Character art", screenshot: "Screenshot", photo: "Your photo", recording: "Recording", quote: "Quote", moment: "Moment",
 };
-export const kindChoices = (["logo", "art", "screenshot", "photo", "recording", "quote"] as const).map((value) => ({ value, label: kindLabels[value] }));
+export const kindChoices = (["logo", "art", "screenshot", "photo", "recording"] as const).map((value) => ({ value, label: kindLabels[value] }));
 export const isKind = (value: unknown): value is AssetKind => typeof value === "string" && Object.hasOwn(kindLabels, value);
 
 function ago(at: number, now: number): string {

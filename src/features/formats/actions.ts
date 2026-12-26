@@ -1,4 +1,5 @@
 "use server";
+import { isChannelName } from "@/lib/channels";
 import { cleanLink, maxLovedText, ownFormat } from "@/lib/format-rules";
 import { isFormatType } from "@/lib/remix-rules";
 import type { Format, MediaItem, Result } from "@/lib/types";
@@ -20,6 +21,8 @@ async function readPicture(value: FormDataEntryValue | null): Promise<MediaItem 
 
 export async function addLovedPost(form: FormData): Promise<Result<AddResult>> {
   return act(async () => {
+    const channel = form.get("channel");
+    if (!isChannelName(channel)) throw new UserError("Choose a channel first.");
     const text = String(form.get("text") ?? "").trim().slice(0, maxLovedText);
     if (!text) throw new UserError("Paste the words of the post first.");
     const link = cleanLink(String(form.get("link") ?? ""));
@@ -30,12 +33,12 @@ export async function addLovedPost(form: FormData): Promise<Result<AddResult>> {
     let idea;
     if (isFormatType(type)) idea = ownFormat(type, text);
     else {
-      try { idea = await classifyPost(text, hasImage); } catch (error) {
+      try { idea = await classifyPost(text, hasImage, channel); } catch (error) {
         if (error instanceof UserError) return { needsType: error.message };
         throw error;
       }
     }
-    return { format: await saveLovedFormat(idea, { text, link: link.value, image: await readPicture(file) }) };
+    return { format: await saveLovedFormat(idea, { text, link: link.value, image: await readPicture(file), channel }) };
   });
 }
 

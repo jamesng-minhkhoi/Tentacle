@@ -1,14 +1,26 @@
 import "server-only";
+import type { ChannelName } from "@/lib/channels";
 import { formatMemory } from "@/lib/memory-prompt";
+import { starterWritingFor } from "@/lib/starter-writing";
 import type { MemoryItem } from "@/lib/types";
 import { UserError } from "./action";
 import { claude } from "./agent";
 import { all, newId } from "./db";
-import { listMemory, saveMemory } from "./db/create";
+import { insertMemoryIfMissing, listMemory, saveMemory } from "./db/create";
+import { getProduct } from "./db/products";
 
-/** Everything saved about a product, ready to paste into a writing prompt. Under 6,000 characters. */
-export async function memoryPrompt(productId: string): Promise<string> {
-  return formatMemory(await listMemory(productId));
+/** Inserts starter hooks, rules and places once per product. Existing ids are ignored so edits and removals stick. */
+export async function ensureStarterWriting(productId: string, productName: string): Promise<void> {
+  for (const item of starterWritingFor(productId, productName)) {
+    await insertMemoryIfMissing(item);
+  }
+}
+
+/** Everything saved about a product for `channel`, ready to paste into a writing prompt. Under 6,000 characters. */
+export async function memoryPrompt(productId: string, channel: ChannelName | null): Promise<string> {
+  const product = await getProduct(productId);
+  if (product) await ensureStarterWriting(product.id, product.name);
+  return formatMemory(await listMemory(productId), channel);
 }
 
 export const voiceExamplesNeeded = 5;
@@ -52,7 +64,7 @@ export async function learnVoice(productId: string): Promise<string[]> {
     const count = new Set(posts.filter((n) => n >= 1 && n <= examples.length)).size;
     if (!clean || count < 2 || taken.has(clean.toLowerCase())) continue;
     taken.add(clean.toLowerCase());
-    items.push({ id: newId(), productId, part: "voice", text: clean, evidence: `from ${count} of your posts`, createdAt: Date.now() + items.length });
+    items.push({ id: newId(), productId, part: "voice", channel: null, text: clean, evidence: `from ${count} of your posts`, createdAt: Date.now() + items.length });
   }
   for (const item of items) await saveMemory(item);
   return items.map((i) => i.id);

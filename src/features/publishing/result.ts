@@ -40,6 +40,6 @@ export async function loadResult(group: PostGroup, { posts, channels, zone, now,
     title: verdict.title, count: result.count, normal: result.normal, notes: resultNotes(result),
     sent: `Went out ${formatDay(dayKey(post.sentAt, zone))} at ${formatTime(post.sentAt, zone)} · ${channelNames([post.channelId], channels)} · ${ago} days ago`,
     post: { text: post.caption.trim(), parts: partsOf(post).length, media: post.media[0], numbers: numbers || undefined, href: post.url ?? undefined },
-    ...nextStep(verdict.better, result.normal === null, formats.find((f) => f.name === post.formatName)?.id ?? null, home),
+    ...nextStep(verdict.better, result.normal === null, formats.find((f) => f.channel === "threads" && f.name === post.formatName)?.id ?? null, home),
   };
 }

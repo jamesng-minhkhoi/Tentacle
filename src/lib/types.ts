@@ -1,3 +1,5 @@
+import type { ChannelName } from "./channels";
+
 /** Domain types shared by server and screens. Names follow docs/design-system/ontology.md. */
 /** A part of Tentacle that a product can switch on or off. */
 export type Module = "posts" | "website" | "mobile" | "development" | "revenue";
@@ -28,13 +30,13 @@ export type MediaItem = { file: string; mime: string; width: number; height: num
 /** One post of a thread. `source` says where its words came from, like "from your answers". */
 export type PostPart = { text: string; media: MediaItem[]; source?: string };
 
-export type MemoryPart = "context" | "taste" | "voice" | "pick" | "pass" | "voice-example";
-export type MemoryItem = { id: string; productId: string; part: MemoryPart; text: string; evidence: string; createdAt: number };
+export type MemoryPart = "context" | "never" | "voice" | "voice-example" | "hook" | "rule" | "place";
+export type MemoryItem = { id: string; productId: string; part: MemoryPart; channel: ChannelName | null; text: string; evidence: string; createdAt: number };
 
 export type FormatType = "thread" | "apps" | "question" | "confession" | "build-in-public" | "screenshot" | "opinion";
 
 export type Format = {
-  id: string; name: string; type: FormatType; example: string; why: string; hasImage: boolean;
+  id: string; name: string; type: FormatType; channel: ChannelName; example: string; why: string; hasImage: boolean;
   source: string; createdAt: number;
 };
 
@@ -42,7 +44,7 @@ export type Format = {
 export type Variant = { id: string; name: string; why: string; text: string; more?: string[]; asks?: Record<string, string>; look?: string; media?: MediaItem[] };
 export type RemixRoundName = "direction" | "hook" | "look";
 export type RemixRound = { name: RemixRoundName; variants: Variant[]; pickedId: string | null; steering: string | null };
-export type Learned = { part: "context" | "taste"; text: string; evidence: string };
+export type Learned = { part: "context" | "rule"; text: string; evidence: string };
 /** What the owner told Tentacle for a maker story. `number` is null when they wrote it without one. */
 export type Story = { number: string | null; source: string | null; text: string };
 export type RemixBrief = {

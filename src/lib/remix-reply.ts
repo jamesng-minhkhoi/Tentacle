@@ -19,7 +19,7 @@ const longestFirst = 200;
 
 function readLessons(value: unknown): Lesson[] {
   return list(value).flatMap((raw): Lesson[] => {
-    if (!isRecord(raw) || (raw.part !== "context" && raw.part !== "taste")) return [];
+    if (!isRecord(raw) || (raw.part !== "context" && raw.part !== "rule")) return [];
     const text = str(raw.text).slice(0, 200);
     return text ? [{ part: raw.part, text }] : [];
   }).slice(0, 2);
@@ -108,7 +108,7 @@ export function checkLook(reply: unknown, { post, pictureIds }: { post: string; 
 const line = { type: "string", minLength: 1 };
 const object = (properties: Record<string, object>, optional: string[] = []) =>
   ({ type: "object", additionalProperties: false, required: Object.keys(properties).filter((k) => !optional.includes(k)), properties });
-const learned = { type: "array", maxItems: 2, items: object({ part: { type: "string", enum: ["context", "taste"] }, text: line }) };
+const learned = { type: "array", maxItems: 2, items: object({ part: { type: "string", enum: ["context", "rule"] }, text: line }) };
 
 export const replySchemas = {
   direction: (needed: number) => object({

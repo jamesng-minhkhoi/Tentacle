@@ -24,7 +24,7 @@ async function OpenRemix({ session, product }: { session: RemixSession; product:
   const numbers = format && asksStory(format.type) ? await storyNumbers(product) : [];
   return (
     <RemixView key={session.id} initial={session} writing={writingRound(session.id)} known={facts[0] ?? null} sources={sources} numbers={numbers}
-      slug={product.slug} productName={product.name} formatName={format?.name ?? "Remix"} formatType={format?.type ?? null} />
+      slug={product.slug} productName={product.name} channel={format?.channel ?? "threads"} formatName={format?.name ?? "Remix"} formatType={format?.type ?? null} />
   );
 }
 
@@ -43,6 +43,7 @@ export async function RemixScreen({ params, searchParams }: { params: Promise<{ 
   }
   if (!formatId) redirect(formats);
   const format = await getFormat(formatId);
+  if (format && format.channel !== "threads") redirect(`${formats}?channel=${format.channel}`);
   if (format?.type === "apps") {
     const [apps, memory] = await Promise.all([savedApps(product.id), listMemory(product.id)]);
     return <AppsView product={{ id: product.id, slug: product.slug, name: product.name, icon: product.icon }} format={{ id: format.id, name: format.name }} saved={apps} known={memory.find((m) => m.part === "context") ?? null} />;

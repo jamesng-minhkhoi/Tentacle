@@ -11,7 +11,7 @@ Content generation is the key feature here and has its own folder: [content-gene
 Social posts for each product are scattered, written by hand and easy to drop for weeks. (`attributed`: founder, Dec 2026)
 
 ## Channels
-**Threads is the primary channel** (`attributed`: founder, 2026-12-17). Composer, previews, queue and overview are designed for Threads first. TikTok, Instagram, X and LinkedIn stay available when connected in Buffer.
+**Threads is the primary channel** (`attributed`: founder, 2026-12-17). Composer, previews, queue and overview are designed for Threads first. TikTok, Instagram, X and LinkedIn stay available when connected in Buffer. Reddit is not in Buffer: Tentacle will write the post and I copy it over (2026-12-27).
 
 ## Requirements
 
@@ -43,7 +43,7 @@ When a post is ready, I want to drop it into the next free slot or pick a time, 
 ### R3: See what's going out (Now)
 When I open Socials, I want the week's posts and its gaps, so I know what to write next.
 
-- [x] Socials is a folder in the sidebar tree, no tabs. Its name opens the overview; inside, in one flat list: Formats, Drafts, Taste, Assets, Queue (2026-12-23)
+- [x] Socials is a folder in the sidebar tree, no tabs. Its name opens the overview; inside, in one flat list: Formats, Drafts, Knowledge, Assets, Queue (2026-12-23, Knowledge replaced Taste 2026-12-27)
 - [x] A folder can be closed and stays closed after a restart. Closed, it shows the total of its counts and is highlighted when the current page is inside
 - [ ] Each sub page has its own URL; Drafts and Queue show a count in the sidebar
 - [ ] Queue shows posts by day, with empty slots that open the composer at that time

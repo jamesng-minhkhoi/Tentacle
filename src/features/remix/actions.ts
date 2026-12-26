@@ -55,7 +55,7 @@ export async function finish(sessionId: string, wordsOnly: boolean): Promise<Res
 }
 
 const lesson = (item: Learned | null): Learned | null =>
-  item && { part: item.part === "context" ? "context" : "taste", text: learnedText(item.text), evidence: String(item.evidence).slice(0, 100) };
+  item && { part: item.part === "context" ? "context" : "rule", text: learnedText(item.text), evidence: String(item.evidence).slice(0, 100) };
 
 export async function saveLearned(sessionId: string, from: Learned | null, to: Learned | null): Promise<Result<RemixSession>> {
   return act(() => changeLearned(id(sessionId), lesson(from), lesson(to)));

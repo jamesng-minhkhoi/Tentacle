@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     // Sent posts are in the calendar since 2026-12-23.
     { source: "/p/:product/socials/sent", destination: "/p/:product/socials/calendar", permanent: false },
+    // Taste and Voice became Knowledge on 2026-12-27.
+    { source: "/p/:product/socials/taste", destination: "/p/:product/socials/knowledge", permanent: false },
+    { source: "/p/:product/socials/taste/voice", destination: "/p/:product/socials/knowledge", permanent: false },
+    { source: "/p/:product/growth/taste", destination: "/p/:product/socials/knowledge", permanent: false },
+    { source: "/p/:product/growth/taste/voice", destination: "/p/:product/socials/knowledge", permanent: false },
     { source: "/p/:product/growth", destination: "/p/:product/socials", permanent: false },
     { source: "/p/:product/growth/:page((?!search(?:/|$)).*)", destination: "/p/:product/socials/:page", permanent: false },
   ],

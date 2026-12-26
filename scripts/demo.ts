@@ -89,13 +89,12 @@ for (const [i, name] of ["App icon", "Tentacle, waving", "Growth overview", "My 
 
 const memory: [MemoryPart, string, string][] = [
   ["context", "One place to run all your products", "From your landing page"], ["context", "For people who run several small products alone", "From your landing page"],
-  ["context", "Runs locally, on your Mac", "You added this"], ["context", "Never claim user numbers yet", "You added this"],
-  ["taste", "Show the real app, not a promise", "Picked 7 of 9 times"], ["taste", "Hooks are first person, with a real number", "Picked 5 of 6 times"],
-  ["taste", "Soft photos behind the app", "Picked 4 of 6 times"], ["taste", "No emoji on slides", "You added this"],
-  ["pick", "this is my whole morning", ""], ["pick", "9 tabs before breakfast", ""], ["pick", "4 tabs I closed forever", ""], ["pick", "i shipped something boring today", ""],
-  ["pass", "🚀🔥 10X YOUR STARTUP", ""], ["pass", "SaaS be SaaSing 😂", ""], ["pass", "You NEED this app", ""], ["pass", "In today’s fast-paced digital landscape", ""],
+  ["context", "Runs locally, on your Mac", "You added this"], ["never", "Never claim user numbers yet", "You added this"],
+  ["rule", "Show the real app, not a promise", "Picked 7 of 9 times"], ["rule", "Hooks are first person, with a real number", "Picked 5 of 6 times"],
+  ["rule", "Soft photos behind the app", "Picked 4 of 6 times"], ["rule", "No emoji on slides", "You added this"],
+  ["hook", "this is my whole morning", "You added this"], ["hook", "4 tabs I closed forever", "You added this"],
   ["voice", "lowercase, short sentences", "from 14 of your posts"], ["voice", "jokes about working at night", "from 3 posts you starred"],
   ["voice-example", "shipped a settings page. nobody will ever see it. it is beautiful", "You wrote this"],
 ];
-for (const [i, [part, text, evidence]] of memory.entries()) await saveMemory({ id: `m${i}`, productId: "p1", part, text, evidence, createdAt: i });
+for (const [i, [part, text, evidence]] of memory.entries()) await saveMemory({ id: `m${i}`, productId: "p1", part, text, evidence, channel: part === "rule" || part === "hook" ? "threads" : null, createdAt: i });
 process.stdout.write(`Sample content is in ${dir}. Stand-in Buffer is at ${fake.url}\n`);

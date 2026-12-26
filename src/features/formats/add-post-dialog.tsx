@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { LovedPostBox } from "@/components/shared";
 import { Button, Dialog, Inline, Input, Pill, Stack, Text, toast } from "@/components/ui";
+import type { ChannelName } from "@/lib/channels";
 import { cleanLink, maxLovedText, savedTypes } from "@/lib/format-rules";
 import { formatTypes } from "@/lib/remix-rules";
 import type { FormatType } from "@/lib/types";
@@ -9,7 +10,7 @@ import { addLovedPost } from "./actions";
 
 const types = savedTypes.map((t): [FormatType, string] => [t, formatTypes[t]]);
 
-export function AddPostDialog({ open, onOpenChange, onAdded, onUndo }: { open: boolean; onOpenChange: (open: boolean) => void; onAdded: () => void; onUndo: (id: string) => void }) {
+export function AddPostDialog({ open, channel, onOpenChange, onUndo }: { open: boolean; channel: ChannelName; onOpenChange: (open: boolean) => void; onUndo: (id: string) => void }) {
   const [text, setText] = useState("");
   const [link, setLink] = useState("");
   const [picture, setPicture] = useState<{ file: File; url: string } | null>(null);
@@ -32,6 +33,7 @@ export function AddPostDialog({ open, onOpenChange, onAdded, onUndo }: { open: b
     const form = new FormData();
     form.set("text", text);
     form.set("link", link);
+    form.set("channel", channel);
     if (picture) form.set("picture", picture.file);
     if (failure && type) form.set("type", type);
     setSaving(true);
@@ -42,7 +44,6 @@ export function AddPostDialog({ open, onOpenChange, onAdded, onUndo }: { open: b
     const { format } = result.data;
     reset();
     onOpenChange(false);
-    onAdded();
     toast.undo({ title: `Added ${format.name}`, description: format.why, post: { text: format.example }, onUndo: () => onUndo(format.id) });
   };
 

@@ -35,10 +35,12 @@ erDiagram
 | Growth | How people find a product: search, app stores and AI answers | Product | Growth |
 | Development | A product's code status area | Product | Development |
 | Revenue | A product's earnings and costs area | Product | Revenue |
-| Asset | Something real that posts are made from: logo, art, screenshot, photo, recording or a saved quote | Socials | Asset |
-| Format | A reusable shape for a post: layout, slots and why it works | Socials | Format |
+| Asset | Something real that posts are made from: logo, art, screenshot, photo or recording | Socials | Asset |
+| Format | A reusable shape for a post: layout, slots, why it works, and the channel it is for | Socials | Format |
 | Remix | One session of turning a format into a post by picking 1 of 3, in rounds | Socials | Remix |
-| Product memory | What Tentacle knows for writing this product's posts: context, taste and voice | Socials | Taste |
+| Product memory | What Tentacle knows for writing this product's posts: facts, things never to say, voice, releases and what people said. True on every channel | Socials | Knowledge |
+| Hook | A first line that fits one channel | Socials | Hook |
+| Rule | How this product posts on one channel | Socials | Rule |
 | Topic | A search subject worth writing about | Growth | Topic |
 | Draft | Generated or written content, not yet scheduled: social post or SEO article | Socials | Draft |
 | Post | Approved content with a channel and a time | Socials | Post |

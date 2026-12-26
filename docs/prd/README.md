@@ -20,11 +20,11 @@ By product, not by domain.
 
 - **App level:** Home, Products, Settings.
 - **Inside each product:** Socials, Growth, Development, Revenue and its own Settings. Each product turns on only the modules it uses (Socials, Website, Mobile app, Development, Revenue), and each module's data belongs to that product.
-- **Inside Socials:** Formats, Drafts, Taste, Assets, and Queue, in one flat list. Queue has two views, List and Calendar. Sent posts are in the calendar.
+- **Inside Socials:** Formats, Drafts, Knowledge, Assets, and Queue, in one flat list. Formats has a channel switch and holds that channel's hooks and rules. Queue has two views, List and Calendar. Sent posts are in the calendar.
 - **Inside Growth:** Search. Later, Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
 
 ## Key feature
-- [Content generation](socials/content-generation/requirements.md): visual-first: format bank (20 starters + posts I love), remix, taste, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
+- [Content generation](socials/content-generation/requirements.md): visual-first: format bank (20 starters + posts I love), remix, hooks and rules per channel, knowledge, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
 
 ## How we work
 1. Discuss and design first. The design canvas and these docs are updated in the same pass as any decision.
@@ -61,16 +61,17 @@ Rules for every feature that reads another service: [performance requirements](p
 - Quality checks layout: comparison table + promotion gate (2026-12-08)
 - Publishing goes through the Buffer API, behind a swappable publisher interface; posts carry images or video. UI adapts Buffer: queue with slots, calendar, one composer (2026-12-17)
 - Every overview page leads with charts: Home, product, Socials, Development, Revenue (2026-12-17)
-- Remix is pick 1 of 3, in rounds (direction, hook, look). Picks build each product's reusable context and taste. No swiping, no big grids (2026-12-17)
+- Remix is pick 1 of 3, in rounds (direction, hook, look). Picks build each product's facts and its rules for the channel. No swiping, no big grids (2026-12-17)
 - Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
 - Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
 - The sidebar is a folder tree: lines and folder icons show what belongs where, everything is open until I close a folder, and Socials itself opens its overview, so there is no separate Overview row (2026-12-23)
-- Navigation: an area's views are sub pages in the sidebar, never tabs. The one exception is Queue: List and Calendar show the same posts, so they share a row and a switch at the top, and each keeps its own address. Socials = Formats, Drafts, Taste, Assets, Queue, in one flat list with no folders inside. Growth = Search (2026-12-17, changed 2026-12-23)
+- Navigation: an area's views are sub pages in the sidebar, never tabs. The one exception is Queue: List and Calendar show the same posts, so they share a row and a switch at the top, and each keeps its own address. Socials = Formats, Drafts, Knowledge, Assets, Queue, in one flat list with no folders inside. Growth = Search (2026-12-17, changed 2026-12-23)
 - No Sent page. The calendar is a month: sent posts show their views, and open to their numbers, words and link (2026-12-23)
-- Each product has Assets (the real media posts are made from) and a Voice (how it writes, as part of Taste) (2026-12-17)
+- Each product has Assets (the real media posts are made from) and a Voice (how it writes, part of Knowledge since 2026-12-27) (2026-12-17)
+- What is true about a product is separate from how to write for a channel. Knowledge is a page in Socials. Formats has a channel switch, and hooks and rules live inside it. Taste is gone (2026-12-27)
 - What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
-- No Moments page. Things worth posting about (a sale, a release, a review) are assets, shown first in Assets and remixed from there (2026-12-17)
+- No Moments page. Things worth posting about (a sale, a release, a review) show in Knowledge and start a post from there (2026-12-17, moved from Assets 2026-12-27)
 
-Current plan: [v1 architecture and implementation](../plans/2026-12-17-v1-architecture.md) (draft, awaiting approval)
+Current plans: [formats by channel, and Knowledge](../plans/2026-12-27-formats-by-channel.md) (approved 2026-12-27) and [v1 architecture and implementation](../plans/2026-12-17-v1-architecture.md) (draft, awaiting approval)
 
 Design canvas: https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp

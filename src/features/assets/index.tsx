@@ -8,7 +8,7 @@ import { AssetsView } from "./assets-view";
 import { toView } from "./labels";
 
 async function loadViews(product: Product) {
-  const assets = await listAssets(product.id);
+  const assets = (await listAssets(product.id)).filter((a) => a.kind !== "quote" && a.kind !== "moment");
   const now = Date.now();
   return assets.map((a) => toView(a, now, recentDays));
 }

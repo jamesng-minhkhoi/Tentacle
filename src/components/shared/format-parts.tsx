@@ -23,12 +23,13 @@ export function FormatPreview({ text, media, whole }: { text: string; media?: Me
 }
 
 /** What a format looks like, in readable type. Says "Example", because nobody posted these words. */
-export function FormatExample({ label, text, media, picture }: { /** "Example", or "Saved" for a post someone else wrote. */ label: string; text: string; media?: MediaItem | null; /** What sits below the words when there is no saved picture. */ picture?: "apps" | "screenshot" }) {
+export function FormatExample({ label, text, media, picture }: { /** "Example", "Yours to fill in", or "Saved" for a post someone else wrote. */ label: string; text: string; media?: MediaItem | null; /** What sits below the words when there is no saved picture. */ picture?: "apps" | "screenshot" }) {
   const parts = text.split("\n\n");
+  const isTemplate = label === "Example" || label === "Yours to fill in";
   return (
     <span className="relative flex h-51 flex-col gap-2.5 overflow-hidden rounded-tile bg-canvas px-4 pt-3.5 pb-4 text-left shadow-[inset_0_0_0_1px_var(--border-default)]">
       <span className="type-caption text-secondary">{label}</span>
-      <span className={`block min-h-0 overflow-hidden ${media || picture ? "shrink-0" : ""}`}><PartList parts={label === "Example" ? parts : [text]} size="example" /></span>
+      <span className={`block min-h-0 overflow-hidden ${media || picture ? "shrink-0" : ""}`}><PartList parts={isTemplate ? parts : [text]} size="example" /></span>
       {media ? <span className="block min-h-0 flex-1 overflow-hidden rounded-thumb"><PostThumb media={media} size="fill" /></span>
         : picture === "screenshot" ? <span className="flex min-h-0 flex-1 items-center justify-center rounded-thumb border-[1.5px] border-dashed border-dashed-strong bg-surface type-label text-neutral">your screenshot</span>
         : picture === "apps" && <span className="flex h-18 items-center justify-between rounded-thumb bg-tile-blue px-3"><AppTile size="sm" icon="posts" /><AppTile size="sm" icon="calendar" /><AppTile size="sm" letter="T" /><AppTile size="sm" icon="music" /></span>}
@@ -41,19 +42,28 @@ export function FormatGrid({ children }: { children: ReactNode }) {
   return <ul className="grid grid-cols-[repeat(auto-fill,226px)] items-start gap-x-4 gap-y-6">{children}</ul>;
 }
 
-/** The whole card starts a post. The reason opens the numbers behind it. Remove shows on hover or focus. */
-export function FormatCard({ href, name, what, reason, numbers, onRemove, children }: { href: string; name: string; what: string; reason: string; numbers?: string; onRemove: () => void; children: ReactNode }) {
+/** The whole card starts a post when `href` is given. The reason opens the numbers behind it. Remove shows on hover or focus. */
+export function FormatCard({ href, name, what, reason, numbers, onRemove, children }: { href?: string; name: string; what: string; reason: string; numbers?: string; onRemove: () => void; children: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const body = (
+    <>
+      {children}
+      <span className="block">
+        <span className="block truncate type-body">{name}</span>
+        {what && <span className="mt-0.5 block type-small !leading-[1.4] text-secondary">{what}</span>}
+      </span>
+    </>
+  );
   return (
     <li className="group relative flex w-full flex-col">
-      <Link href={href} unstyled className="focus-ring flex flex-col gap-2.5 rounded-tile text-primary" aria-label={`Write a post: ${name}. ${what}`}>
-        {children}
-        <span className="block">
-          <span className="block truncate type-body">{name}</span>
-          <span className="mt-0.5 block type-small !leading-[1.4] text-secondary">{what}</span>
-        </span>
-      </Link>
+      {href ? (
+        <Link href={href} unstyled className="focus-ring flex flex-col gap-2.5 rounded-tile text-primary" aria-label={what ? `Write a post: ${name}. ${what}` : `Write a post: ${name}`}>
+          {body}
+        </Link>
+      ) : (
+        <div className="flex flex-col gap-2.5 rounded-tile text-primary">{body}</div>
+      )}
       {numbers ? (
         <>
           <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} className="focus-ring mt-0.5 flex min-h-7 items-center gap-1.5 self-start rounded-xs text-left type-label text-primary">

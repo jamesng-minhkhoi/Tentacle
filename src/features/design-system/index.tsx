@@ -200,7 +200,7 @@ export function DesignSystemGallery() {
           { value: "states", label: "States", content: <StatesTab /> },
           { value: "overview", label: "Charts", content: <OverviewTab /> },
           { value: "publishing", label: "Publishing", content: <PublishingTab /> },
-          { value: "memory", label: "Assets and taste", content: <MemoryTab /> },
+          { value: "memory", label: "Assets and knowledge", content: <MemoryTab /> },
           { value: "remix", label: "Remix", content: <RemixTab /> },
         ]} />
       </Stack>

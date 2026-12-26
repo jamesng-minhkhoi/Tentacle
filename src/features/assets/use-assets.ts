@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useOptimistic, useState } from "react";
 import { toast } from "@/components/ui";
 import type { AssetKind, Result } from "@/lib/types";
-import { addFolderImage, addQuote, editAsset, lookInFolder, setAssetsRemoved, uploadAsset } from "./actions";
+import { addFolderImage, editAsset, lookInFolder, setAssetsRemoved, uploadAsset } from "./actions";
 import { kindLabels, type AssetView } from "./labels";
 
 const maxBytes = 60 * 1024 * 1024;
@@ -50,13 +50,6 @@ export function useAssets(productId: string, saved: AssetView[]) {
     if (ids.length) toast.undo({ title: ids.length === 1 ? "Added 1 file" : `Added ${ids.length} files`, onUndo: () => restore(ids, true) });
   };
 
-  const saveQuote = async (text: string) => {
-    const result = await settle(addQuote(productId, text));
-    if (result.ok) toast.undo({ title: "Quote saved", onUndo: () => restore([result.data], true) });
-    else toast.error("Couldn't save the quote", result.error);
-    return result.ok;
-  };
-
   const takeImage = async (path: string) => {
     const result = await settle(addFolderImage(productId, path));
     if (!result.ok) return toast.error(`Couldn't add ${path}`, result.error);
@@ -65,7 +58,7 @@ export function useAssets(productId: string, saved: AssetView[]) {
   };
 
   const edit = (asset: AssetView, name: string, kind: AssetKind, undoable = true) => startTransition(async () => {
-    change({ id: asset.id, patch: { name, kind, detail: asset.isNew ? asset.detail : asset.detail.replace(kindLabels[asset.kind], kindLabels[kind]) } });
+    change({ id: asset.id, patch: { name, kind, detail: asset.detail.replace(kindLabels[asset.kind], kindLabels[kind]) } });
     const result = await settle(editAsset(asset.id, name, kind));
     if (!result.ok) toast.error("Couldn't save that", result.error);
     else if (undoable) toast.undo({ title: "Changed", description: name, onUndo: () => edit({ ...asset, name, kind }, asset.name, asset.kind, false) });
@@ -78,5 +71,5 @@ export function useAssets(productId: string, saved: AssetView[]) {
     else toast.undo({ title: "Removed", description: asset.name, onUndo: () => restore([asset.id], false) });
   });
 
-  return { assets, images, uploading, upload, saveQuote, takeImage, edit, remove };
+  return { assets, images, uploading, upload, takeImage, edit, remove };
 }

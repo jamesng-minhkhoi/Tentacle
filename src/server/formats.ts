@@ -1,4 +1,5 @@
 import "server-only";
+import type { ChannelName } from "@/lib/channels";
 import { checkFormat, formatPrompt, formatSchema, type FormatIdea } from "@/lib/format-rules";
 import { starterFormats } from "@/lib/starter-formats";
 import type { Format, MediaItem } from "@/lib/types";
@@ -15,7 +16,7 @@ const imageKey = (id: string) => `format-image:${id}`;
 export async function ensureStarterFormats() {
   for (const format of starterFormats) {
     const saved = await getFormat(format.id);
-    if (!saved || (["name", "type", "example", "why", "hasImage", "createdAt"] as const).some((k) => saved[k] !== format[k])) await saveFormat(format);
+    if (!saved || (["name", "type", "channel", "example", "why", "hasImage", "createdAt"] as const).some((k) => saved[k] !== format[k])) await saveFormat(format);
   }
 }
 
@@ -29,14 +30,14 @@ export async function loadFormats(): Promise<FormatWithImage[]> {
   return Promise.all((await listFormats()).map(async (f) => ({ ...f, image: f.hasImage ? await formatImage(f.id) : null })));
 }
 
-export async function classifyPost(text: string, hasImage: boolean): Promise<FormatIdea> {
-  const checked = checkFormat(await claude.ask<unknown>({ prompt: formatPrompt(text, hasImage), schema: formatSchema }));
+export async function classifyPost(text: string, hasImage: boolean, channel: ChannelName = "threads"): Promise<FormatIdea> {
+  const checked = checkFormat(await claude.ask<unknown>({ prompt: formatPrompt(text, hasImage, channel), schema: formatSchema }));
   if (!checked.ok) throw new UserError("Claude couldn't name this format.");
   return checked.value;
 }
 
-export async function saveLovedFormat(idea: FormatIdea, post: { text: string; link: string | null; image: MediaItem | null }): Promise<Format> {
-  const format: Format = { id: newId(), ...idea, example: post.text, hasImage: Boolean(post.image), source: post.link ?? "pasted", createdAt: Date.now() };
+export async function saveLovedFormat(idea: FormatIdea, post: { text: string; link: string | null; image: MediaItem | null; channel: ChannelName }): Promise<Format> {
+  const format: Format = { id: newId(), ...idea, channel: post.channel, example: post.text, hasImage: Boolean(post.image), source: post.link ?? "pasted", createdAt: Date.now() };
   if (post.image) await setSetting(imageKey(format.id), JSON.stringify(post.image));
   await saveFormat(format);
   return format;

@@ -15,6 +15,9 @@ export const evidence: Record<string, Evidence> = {
   "starter-confession": { what: "Something you got wrong", reason: "No result yet" },
   "starter-screenshot": { what: "One screen and what it took", reason: "No result yet" },
   "starter-opinion": { what: "Something you believe and others don’t", reason: "Often does worse than normal", numbers: `0.8 times a normal post. It won on 5 of 17 accounts. ${counts}` },
+  "starter-reddit-question": { what: "", reason: "Likely helps" },
+  "starter-reddit-video": { what: "", reason: "Likely helps" },
+  "starter-reddit-result": { what: "", reason: "Weak evidence" },
 };
 
 /** Saved posts have no study behind them, only the reason written when they were saved. */

@@ -13,7 +13,9 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Settings | A `⋯` menu on Buffer for refreshing accounts and disconnecting, and on Polar for disconnecting. Disconnect asks first, because the key can't be brought back with Undo | Not drawn on the canvas |
 | Home | A product's trend line shows posts per week until its revenue is connected. With only one-time sales, it shows revenue per month and "$414 this month" | Each product connects its own stores; one-time sales have no MRR |
 | Overview | A product with only one-time sales shows Revenue this month and Sales this month instead of MRR and Paying users | MRR and paying users would be zero |
-| Taste | Voice opens from the `⋯` menu, English only, with "Learn my voice". Picks and passes are text cards | English posts only; formats are text |
+| Knowledge | "What people said" card, the posts I wrote and "Learn my voice" inside "How it sounds". English only | Moved from Assets and Taste; not drawn on the canvas |
+| Formats | A `⋯` menu that copies another product's hooks and rules | Replaces "Copy taste from"; not drawn on the canvas |
+| Formats, outside Threads | Cards don't open yet, and a line says so | Writing for those channels is the next step |
 | Assets | Add files opens a small menu, which also holds the product's own images | Not drawn on the canvas |
 | A sent post | In its first 3 days it opens as before, with views, likes and replies. After that the result opens, with those numbers in one small line and a link to the post | The board starts at day 3 |
 | Formats | "Add posts you love" takes one post at a time | Threads formats are text |

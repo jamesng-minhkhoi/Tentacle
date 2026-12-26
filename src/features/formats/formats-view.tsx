@@ -1,7 +1,9 @@
 "use client";
-import { useOptimistic, useState, useTransition } from "react";
-import { EmptyState, FormatCard, FormatExample, FormatGrid, Page, PageHeader } from "@/components/shared";
-import { Button, Inline, Pill, toast } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { FormatCard, FormatExample, FormatGrid, Page, PageHeader } from "@/components/shared";
+import { Button, Inline, Pill, Stack, Text, toast, type IconName } from "@/components/ui";
+import { channelLabels, channelNames, type ChannelName } from "@/lib/channels";
 import { evidenceFor } from "@/lib/format-evidence";
 import { formatTypes } from "@/lib/remix-rules";
 import type { Format, MediaItem } from "@/lib/types";
@@ -9,23 +11,19 @@ import { removeFormat } from "./actions";
 import { AddPostDialog } from "./add-post-dialog";
 
 type Item = Format & { image: MediaItem | null };
-const tabs = ["All", "Text", "Slideshows", "Video", "Memes", "Saved"] as const;
-type Tab = (typeof tabs)[number];
+const channelIcons: Record<ChannelName, IconName> = { threads: "threads", reddit: "reddit", linkedin: "linkedin", x: "x" };
 const pictureOf = (f: Item) => (f.type === "apps" ? "apps" as const : f.hasImage ? "screenshot" as const : undefined);
+const labelOf = (f: Item) => (f.source === "starter" ? (f.channel === "reddit" ? "Yours to fill in" : "Example") : "Saved");
 
-function Later({ tab, onBack }: { tab: Tab; onBack: () => void }) {
-  return (
-    <EmptyState title={`${tab}.`} muted="Not in this version." description="Today you can write Threads posts: threads, one-part posts, and a picture with them."
-      action={<Button onClick={onBack}>See text formats</Button>} />
-  );
-}
-
-export function FormatsView({ slug, productName, formats }: { slug: string; productName: string; formats: Item[] }) {
-  const [tab, setTab] = useState<Tab>("Text");
+export function FormatsView({ slug, productName, channel, formats, hasChannelMemory, moreMenu, writing }: {
+  slug: string; productName: string; channel: ChannelName; formats: Item[]; hasChannelMemory: boolean; moreMenu: ReactNode; writing: ReactNode;
+}) {
+  const router = useRouter();
   const [adding, setAdding] = useState(false);
   const [, startTransition] = useTransition();
   const [shown, hide] = useOptimistic(formats, (list, id: string) => list.filter((f) => f.id !== id));
-  const list = tab === "Saved" ? shown.filter((f) => f.source !== "starter") : shown;
+  const list = shown.filter((f) => f.channel === channel);
+  const emptyChannel = list.length === 0 && !hasChannelMemory && channel !== "threads";
 
   const restore = (format: Item) => startTransition(async () => {
     const result = await removeFormat(format.id, false).catch(() => null);
@@ -40,20 +38,39 @@ export function FormatsView({ slug, productName, formats }: { slug: string; prod
 
   return (
     <Page>
-      <PageHeader title="Formats" description={`${productName} · Socials`} actions={<Button variant="primary" onClick={() => setAdding(true)}>+  Add posts you love</Button>} />
-      <Inline gap={2}>{tabs.map((t) => <Pill key={t} pressed={t === tab} onClick={() => setTab(t)}>{t}</Pill>)}</Inline>
-      {tab === "All" || tab === "Text" || tab === "Saved" ? (
-        list.length > 0 ? (
-          <FormatGrid>
-            {list.map((f) => (
-              <FormatCard key={f.id} href={`/p/${slug}/socials/remix?format=${encodeURIComponent(f.id)}`} name={f.name} {...evidenceFor(f, formatTypes[f.type])} onRemove={() => remove(f)}>
-                <FormatExample label={f.source === "starter" ? "Example" : "Saved"} text={f.example} media={f.image} picture={pictureOf(f)} />
-              </FormatCard>
-            ))}
-          </FormatGrid>
-        ) : <EmptyState title="Nothing saved yet." muted="See a post you wish you’d made?" description="Add it here and its format joins your bank, ready to remix." />
-      ) : <Later tab={tab} onBack={() => setTab("Text")} />}
-      <AddPostDialog open={adding} onOpenChange={setAdding} onAdded={() => setTab("Saved")} onUndo={(id) => startTransition(async () => {
+      <PageHeader title="Formats" description={`${productName} · Socials`} actions={<>
+        {moreMenu}
+        <Button variant="primary" onClick={() => setAdding(true)}>+  Add posts you love</Button>
+      </>} />
+      <Inline gap={2}>
+        {channelNames.map((ch) => (
+          <Pill key={ch} icon={channelIcons[ch]} pressed={ch === channel}
+            onClick={() => router.push(`/p/${slug}/socials/formats?channel=${ch}`, { scroll: false })}>
+            {channelLabels[ch]}
+          </Pill>
+        ))}
+      </Inline>
+      {emptyChannel ? writing : (
+        <Stack gap={6}>
+          {list.length > 0 && (
+            <Stack gap={3}>
+              <FormatGrid>
+                {list.map((f) => (
+                  <FormatCard key={f.id} href={channel === "threads" ? `/p/${slug}/socials/remix?format=${encodeURIComponent(f.id)}` : undefined}
+                    name={f.name} {...evidenceFor(f, formatTypes[f.type])} onRemove={() => remove(f)}>
+                    <FormatExample label={labelOf(f)} text={f.example} media={f.image} picture={pictureOf(f)} />
+                  </FormatCard>
+                ))}
+              </FormatGrid>
+              {channel !== "threads" && (
+                <Text variant="small" tone="secondary">{`Tentacle writes for Threads today. Writing for ${channelLabels[channel]} comes next.`}</Text>
+              )}
+            </Stack>
+          )}
+          {writing}
+        </Stack>
+      )}
+      <AddPostDialog open={adding} channel={channel} onOpenChange={setAdding} onUndo={(id) => startTransition(async () => {
         const result = await removeFormat(id, true).catch(() => null);
         if (!result?.ok) toast.error("Couldn't undo", result?.error);
       })} />

@@ -18,7 +18,7 @@ async function toNav(product: Product): Promise<NavProduct> {
   const pages: NavNode[] = [
     { label: "Formats", icon: "formats", href: `${socials}/formats`, also: `${socials}/remix` },
     { label: "Drafts", icon: "draft", href: `${socials}/drafts`, count: drafts.length },
-    { label: "Taste", icon: "heart", href: `${socials}/taste` },
+    { label: "Knowledge", icon: "book", href: `${socials}/knowledge` },
     { label: "Assets", icon: "image", href: `${socials}/assets` },
     { label: "Queue", icon: "queue", href: `${socials}/queue`, also: `${socials}/calendar`, count: new Set(queued.map((p) => p.groupId)).size },
   ];

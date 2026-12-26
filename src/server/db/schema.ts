@@ -41,4 +41,14 @@ export const migrations: string[][] = [
     `ALTER TABLE post ADD COLUMN joined INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE remix_session ADD COLUMN brief TEXT NOT NULL DEFAULT '{"story":null,"answers":{},"facts":[],"kept":null}'`,
   ],
+  // Formats by channel, and Knowledge replaces Taste.
+  [
+    `ALTER TABLE memory_item ADD COLUMN channel TEXT`,
+    `ALTER TABLE format ADD COLUMN channel TEXT NOT NULL DEFAULT 'threads'`,
+    `UPDATE memory_item SET part = 'voice' WHERE part = 'taste' AND (text LIKE 'Never use:%' OR text LIKE 'Sounds like%')`,
+    `UPDATE memory_item SET part = 'never' WHERE part = 'taste' AND text LIKE 'Never %'`,
+    `UPDATE memory_item SET part = 'rule', channel = 'threads' WHERE part = 'taste'`,
+    `UPDATE memory_item SET part = 'hook', channel = 'threads' WHERE part = 'pick'`,
+    `UPDATE memory_item SET part = 'never' WHERE part = 'context' AND (text LIKE 'Not released%' OR text LIKE '%. Never say %')`,
+  ],
 ];

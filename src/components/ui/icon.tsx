@@ -9,8 +9,8 @@ import {
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
-  AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
-  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon,
+  AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, BookOpenIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
+  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
@@ -29,10 +29,10 @@ const icons = {
   sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,
   heart: HeartIcon, comment: ChatBubbleIcon, repost: LoopIcon, send: PaperPlaneIcon,
   posts: NotePencilIcon, globe: GlobeIcon, phone: MobileIcon, name: IdCardIcon, account: PersonIcon, link: Link2Icon, key: KeyIcon, card: CreditCardIcon,
-  formats: LayersIcon, draft: FileTextIcon, image: ImageIcon, queue: ListBulletIcon,
+  formats: LayersIcon, draft: FileTextIcon, book: BookOpenIcon, image: ImageIcon, queue: ListBulletIcon,
   // Other companies, in one neutral tint like every other icon.
   "app-store": AppStoreLogoIcon, buffer: StackIcon, cloudflare: CloudIcon, github: GitHubLogoIcon, google: GoogleLogoIcon, "google-play": GooglePlayLogoIcon,
-  linkedin: LinkedinLogoIcon, polar: StorefrontIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
+  linkedin: LinkedinLogoIcon, polar: StorefrontIcon, reddit: RedditLogoIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
 };
 
 export type IconName = keyof typeof icons;

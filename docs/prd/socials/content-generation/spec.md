@@ -4,28 +4,33 @@ Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried w
 
 [Requirements](requirements.md) · [Starter formats](starter-formats.md) · [Research](../../../research/fastlane.md)
 
+Formats by channel and Knowledge follow the [grouping design](https://claude.ai/artifact/WjGpqT594yKjZT6gsdAkLN#page-grouping), approved 2026-12-27. [Plan](../../../plans/2026-12-27-formats-by-channel.md).
+
 The [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) is the design for Formats, Remix, Four apps and the result of a post. It replaces the older boards for those screens.
 
 ## Screens
 | Screen | Design |
 |---|---|
 | The idea | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Generate) |
-| Format bank | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Formats) |
+| Formats, Threads | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Formats) |
+| Formats, Reddit | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-FormatsReddit) |
+| Formats, a channel with nothing yet | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-FormatsEmpty) |
+| Add a rule (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-AddRule) |
 | Add posts I love (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Accounts) |
 | Remix, round 1: direction | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make) |
 | Remix, round 2: hook | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make2) |
 | Remix, round 3: look | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make3) |
 | Edit a slideshow | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Edit) |
-| Taste | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Taste) |
+| Knowledge | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Knowledge) |
 | Assets | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Assets) |
-| Taste: Voice | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Voice) |
 
 Photos in the mockups are placeholders, not the real photo source.
 
 ## Objects
-- **Format**: name, type, layout with slots, why it works, source
-- **Product memory**, one per product: context (facts, each with its source), taste (preferences, each with its evidence: my words or pick counts) and voice (language, rules with their evidence, example posts I wrote)
-- **Asset**, many per product: file or saved text, name, kind (logo, character art, screenshot, photo, recording, quote), where it came from. A queued post keeps its own copy of the media
+- **Format**: channel, name, type, layout with slots, why it works, source
+- **Product memory**, one per product: facts, things never to say, and voice (habits with their evidence, example posts I wrote). True on every channel
+- **Hook** and **Rule**, many per product and channel: one line, with where it came from. Reddit also has **places**, the subreddits to post in
+- **Asset**, many per product: file or saved text, name, kind (logo, character art, screenshot, photo, recording), where it came from. Releases and quotes use the same table and show in Knowledge. A queued post keeps its own copy of the media
 - **Remix session**: format, rounds, the three variants shown in each, which was picked, any steering text, the story I told, and my answer to each blank
 - **Thread**: a post with more than one part. The first part is the caption; the others are kept in `more`
 - **Post candidate**: media + caption + channels; becomes a Draft or a queued Post

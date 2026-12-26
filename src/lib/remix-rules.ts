@@ -84,7 +84,7 @@ const lookLessons: Record<LookKind, string> = {
   "card-light": "Quote cards on a light background", "card-dark": "Quote cards on a dark background",
 };
 export const learnedFromLook = (look: string | undefined): Learned | null =>
-  look && Object.hasOwn(lookLessons, look) ? { part: "taste", text: lookLessons[look as LookKind], evidence: "from round 3" } : null;
+  look && Object.hasOwn(lookLessons, look) ? { part: "rule", text: lookLessons[look as LookKind], evidence: "from round 3" } : null;
 
 /** Adds what is new, comparing words only so the same lesson isn't listed twice. */
 export function mergeLearned(current: Learned[], added: Learned[], known: string[] = []): Learned[] {

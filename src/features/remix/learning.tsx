@@ -2,21 +2,22 @@
 import { startTransition, useOptimistic } from "react";
 import { LearnedItem, LearnedPanel } from "@/components/shared";
 import { toast } from "@/components/ui";
+import { channelLabels, type ChannelName } from "@/lib/channels";
 import type { Learned, MemoryItem } from "@/lib/types";
 import { changeKnown } from "./actions";
 import { safely, type Step } from "./use-remix";
 
-const partNames = { context: "Context", taste: "Taste" };
+const partNames = { context: "Context", rule: "Rule" };
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
-function noteFor(step: Step, productName: string) {
+function noteFor(step: Step, productName: string, channel: ChannelName) {
   if (step !== "look") return "Each pick teaches it something. You’ll see it here. Click anything that’s wrong to fix it.";
-  return `Saved to ${productName}’s taste when you finish. The next remix starts from here.`;
+  return `Saved to ${productName}’s rules for ${channelLabels[channel]} when you finish.`;
 }
 
 /** What Remix knows and what it just learned. Everything can be fixed or removed. */
-export function Learning({ productId, productName, step, known, learned, disabled, onChange }: {
-  productId: string; productName: string; step: Step; known: MemoryItem | null; learned: Learned[]; disabled: boolean; onChange: (from: Learned | null, to: Learned | null) => Promise<boolean>;
+export function Learning({ productId, productName, channel = "threads", step, known, learned, disabled, onChange }: {
+  productId: string; productName: string; channel?: ChannelName; step: Step; known: MemoryItem | null; learned: Learned[]; disabled: boolean; onChange: (from: Learned | null, to: Learned | null) => Promise<boolean>;
 }) {
   const [shownKnown, showKnown] = useOptimistic(known);
   const [items, showItems] = useOptimistic(learned);
@@ -43,7 +44,7 @@ export function Learning({ productId, productName, step, known, learned, disable
   });
 
   return (
-    <LearnedPanel title={`Learning about ${productName}`} note={noteFor(step, productName)}>
+    <LearnedPanel title={`Learning about ${productName}`} note={noteFor(step, productName, channel)}>
       {shownKnown && (
         <LearnedItem text={shownKnown.text} source={`Context · ${lowerFirst(shownKnown.evidence)}`} maxLength={200} disabled={disabled}
           onSave={(text) => change({ ...shownKnown, text }, { text })} onRemove={() => removeKnown(shownKnown)} />

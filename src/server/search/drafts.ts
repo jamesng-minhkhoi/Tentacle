@@ -77,7 +77,7 @@ async function keywordDraft(fix: Fix, { product, apple }: About): Promise<FixDra
   const { keywords, why } = await claude.ask<{ keywords: string[]; why: string }>({ schema: object({ keywords: { type: "array", items: text }, why: text }), prompt: prompt([
     `Improve an app's App Store keywords for ${localeName(now.locale)}. Keep the ones that work, drop \`repeated\`, and fill the space with words people would really type to find this app.`,
     "Single words where possible, most useful first. Never use a competitor's name, a word already in the name or subtitle, or a feature the app doesn't have. `why` is one short sentence.",
-  ], { ...now, repeated: repeated(now), product: await memoryPrompt(product.id), facts: (await productFacts(product)).slice(0, 20_000) }) });
+  ], { ...now, repeated: repeated(now), product: await memoryPrompt(product.id, null), facts: (await productFacts(product)).slice(0, 20_000) }) });
   let after = "";
   for (const word of new Set(keywords.map((k) => k.replaceAll(",", " ").trim().toLowerCase()).filter(Boolean))) {
     const next = after ? `${after},${word}` : word;

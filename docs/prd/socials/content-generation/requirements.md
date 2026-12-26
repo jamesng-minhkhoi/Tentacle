@@ -8,7 +8,7 @@ Phase: **Now**, key feature of Socials. Direction approved 2026-12-17, including
 I can build products but I'm not good at marketing. I recognise a good post when I see one and can't produce one from a blank page. The posts that perform almost all have an image or video attached, so text generation alone doesn't solve it. (`attributed`: founder, 2026-12-17)
 
 ## Principle
-**Visual first.** A post is its media plus a caption. Every surface (bank, review, queue, calendar, taste) shows the actual post, not a description of it.
+**Visual first.** A post is its media plus a caption. Every surface (bank, review, queue, calendar) shows the actual post, not a description of it.
 
 ## Primary channel
 **Threads** (`attributed`: founder, 2026-12-17). Remix previews default to how the post looks on Threads: a short line of text with an image or a few images. Vertical slideshows and hook + demo video remain for TikTok and Reels.
@@ -18,7 +18,9 @@ I can build products but I'm not good at marketing. I recognise a good post when
 ### R0: A format bank I can browse by looking
 When I want to post, I want to scroll a wall of formats that work, so I can point at one and say "that".
 
-- [ ] Formats show as visual previews. There are seven Threads formats: thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. They show under Text, which opens first; the ones I added show under Saved. Slideshows, Video and Memes keep their tab and say "Not in this version"
+- [ ] Formats show as visual previews. There are seven Threads formats: thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Reddit has three: real question, show it in a video, show a result. The ones I added show with the channel I added them to
+- [ ] A switch at the top picks the channel: Threads, Reddit, LinkedIn or X. Each has its own formats, hooks and rules, all on this one page (2026-12-27)
+- [ ] A channel with nothing yet offers one button that copies the formats, hooks and rules from Threads (2026-12-27)
 - [x] Each card says what the format is and how sure we are that it works, in plain words. The numbers behind that open on a click, and say they count likes and replies, not installs (2026-12-23)
 - [x] Words in a card are labelled Example, because nobody posted them (2026-12-23)
 - [ ] The bank ships with one example of each type. The [20 visual starter formats](starter-formats.md) come later
@@ -59,18 +61,18 @@ When I want to write about my own work, I want to start from something true, so 
 ### R3: Every pick improves the product's memory
 When I choose one variant over two others, I want Tentacle to learn from it, so the next remix starts closer to right.
 
-- [ ] While remixing, a panel shows what is being learned, split into **context** (what's true about the product) and **taste** (how it posts)
+- [ ] While remixing, a panel shows what is being learned: a **fact** about the product, or a **rule** for the channel I'm writing for
 - [ ] Clicking a learned item lets me fix or remove it, before or after it is saved; learned items are saved when I finish the remix
 - [ ] Facts are never invented: context comes from me or from a named source such as the landing page
 - [ ] The words I type to steer a round count as signal too
 
 ### R4: Memory is per product and reusable
-When I come back to make another post, I don't want to explain my product or my taste again.
+When I come back to make another post, I don't want to explain my product or how I post again.
 
-- [ ] Each product has its own Taste page with its context, its taste, and examples I pick and pass on
-- [ ] Every remix for that product, in any format, starts from that memory
+- [ ] Each product has a Knowledge page inside Socials: what's true, what never to say, how it sounds, what's new, and what people said. It has no channel switch, because it applies everywhere (2026-12-27)
+- [ ] Every remix for that product, in any format, starts from its Knowledge plus the hooks and rules of the channel it is for, and of no other channel. Growth › Search reads Knowledge too
 - [ ] Each item shows where it came from (my words, a source, or how often I picked it) and is editable
-- [ ] I can add items by hand, and copy a product's taste to another product as a starting point
+- [ ] I can add items by hand, and copy a product's hooks and rules for a channel to another product as a starting point
 
 ### R5: Learn what works
 - [x] Three days after a post went out, opening it says in one sentence if it did better than my normal post, with both numbers and one next step (2026-12-23)
@@ -81,20 +83,20 @@ When I come back to make another post, I don't want to explain my product or my 
 When I make a post, I want it built from my product's own icon, screenshots, art and photos, so it looks like my product and not like generated filler. Why: almost none of the best posts in the [reference account](https://www.threads.com/@meowchi.app) could have been made from a prompt.
 
 - [ ] Assets is a sub page of Socials, scoped to the current product
-- [ ] I can add images and screen recordings by dropping them in or with Add files, and save a quote by pasting it
-- [ ] Each asset shows a preview, a name, its kind (logo, character art, screenshot, photo, recording, or a saved quote such as a review) and how many posts use it; I can rename it, change its kind or remove it (with Undo)
+- [ ] I can add images and screen recordings by dropping them in or with Add files, and nothing else: releases and saved quotes are in Knowledge (2026-12-27)
+- [ ] Each asset shows a preview, a name, its kind (logo, character art, screenshot, photo or recording) and how many posts use it; I can rename it, change its kind or remove it (with Undo)
 - [ ] Remix looks for a fitting asset before using a photo library, and I can swap the asset on any variant or draft
 - [ ] Removing an asset does not change posts already queued or sent
 - [ ] With no assets yet, the page says what to add first and Remix still works
 - [ ] Clicking an asset opens a new post with that asset in it (v1)
-- [ ] There is no separate Moments page: a sale, a release or a saved review is an asset. Recent ones show first under "Just happened", marked New, with where they came from
-- [ ] In v1, "Just happened" also reads the product's own folder when I open Assets: new features, fixes and releases from the last 14 days of git history, up to 8. It is read-only, local, and one I removed never comes back. Sales come with Revenue (Later)
+- [ ] There is no separate Moments page: a release or a saved review is in Knowledge, under "What's new" and "What people said". Clicking one starts a post from it. Small fixes are left out and counted (2026-12-27)
+- [ ] "What's new" reads the product's own folder when I open Knowledge: new features, fixes and releases from the last 14 days of git history, up to 8. It is read-only, local, and one I removed never comes back. Sales come with Revenue (Later)
 - [ ] Logos and icons found in the folder are offered under Add files. They are copied only when I add them
 
 ### R7: Posts sound like me (Now, approved 2026-12-17)
 When Tentacle writes for me, I want it in my language and my way of talking, so I don't rewrite every line.
 
-- [ ] Voice is the third part of a product's Taste, opened from the `⋯` menu on the Taste page
+- [ ] Voice is a card on the Knowledge page, "How it sounds" (2026-12-27)
 - [ ] I set the language per product: Vietnamese, English, or both mixed. v1 is English only
 - [ ] I can paste posts I wrote myself as examples of how I sound
 - [ ] After 5 examples, Learn my voice proposes up to 6 voice rules (casing, pronouns, sentence length, recurring jokes), each showing its evidence: my posts or my edits. I can fix or remove any of them, with Undo
@@ -111,6 +113,20 @@ When a post does much better than usual, I want to notice it where I already loo
 - [ ] With too few posts or no metrics, nothing is shown
 
 Placement is being picked from three options on the [proposal page](https://claude.ai/artifact/DGhwKVkTiZn4etMW3JjAYg): indicator on Sent, banner on Queue, or card on the Socials overview. Buffer's docs say post metrics are readable with a personal key (`attributed`, read 2026-12-17); which ones Threads returns is checked in phase 0 of the build plan.
+
+### R9: Hooks and rules per channel (built 2026-12-27)
+When I write for a channel, I want its own first lines and rules, because what works on Threads gets removed on Reddit.
+
+- [x] Hooks and Rules are two cards on the Formats page, for the channel I'm on. There is no page for either
+- [x] Each product has its own. I can add, fix and remove them, with Undo
+- [x] A new rule or hook can go on several channels at once. The channel I came from is already ticked
+- [x] Threads and Reddit start with a few, each saying where it comes from. One I removed stays removed
+- [x] Reddit also has "Where to post": subreddits with a good score and how many posts get removed. A subreddit nobody studied says so
+
+### R10: Write for Reddit, LinkedIn and X (next, after R9)
+- [ ] Remix writes for the format's channel, with that channel's limits
+- [ ] Reddit gives a title and a post to copy. Tentacle can't post there, and says so
+- [x] Until then, formats outside Threads can be read but not opened, and the page says why
 
 ## Under consideration
 - None. A post with a reply is now a thread (built 2026-12-23).

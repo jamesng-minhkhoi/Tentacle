@@ -1,3 +1,4 @@
+import { channelLabels, type ChannelName } from "./channels";
 import { titleFrom } from "./post-title";
 import { asData } from "./remix-prompt";
 import { formatTypes, isFormatType, type Checked } from "./remix-rules";
@@ -17,7 +18,7 @@ export const formatSchema = {
   },
 };
 
-export const formatPrompt = (text: string, hasImage: boolean) => `Someone saved this Threads post because they wish they had written it. Name the format, so they can write their own post with the same structure.
+export const formatPrompt = (text: string, hasImage: boolean, channel: ChannelName = "threads") => `Someone saved this ${channelLabels[channel]} post because they wish they had written it. Name the format, so they can write their own post with the same structure.
 
 ${asData("post", text)}
 ${hasImage ? "It was posted with a picture." : "It was posted without a picture."}

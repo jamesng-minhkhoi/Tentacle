@@ -58,10 +58,10 @@ export function AssetCard({ href, name, detail, kind, file, mime, text, isNew, m
 }
 
 /** Four 228px cards at the design width, which runs 32px into the page padding as drawn. */
-export function AssetGrid({ title, children }: { title: string; children: ReactNode }) {
+export function AssetGrid({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 lg:-mr-8">
-      <h2 className="type-small text-secondary">{title}</h2>
+      {title && <h2 className="type-small text-secondary">{title}</h2>}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-6">{children}</ul>
     </section>
   );

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BlankText, ErrorState, FormatPreview, Page, PageHeader, RemixLayout, SteerField, StepTrail, VariantCard, VariantRow, VariantsLoading, WordsCard } from "@/components/shared";
 import { Button, IconButton, Inline, Text, toast } from "@/components/ui";
 import { blanksIn, fillBlanks } from "@/lib/blanks";
+import type { ChannelName } from "@/lib/channels";
 import type { MakerNumber } from "@/lib/maker-numbers";
 import { asksStory, maxSteering } from "@/lib/remix-rules";
 import type { FormatType, MemoryItem, RemixRound, RemixRoundName, RemixSession } from "@/lib/types";
@@ -89,10 +90,10 @@ function Round({ remix, step, sources, locked }: { remix: Remix; step: RemixRoun
 
 type Props = {
   initial: RemixSession; writing: RemixRoundName | null; known: MemoryItem | null; /** Where each saved fact came from, by its words. */ sources: Record<string, string>;
-  numbers: MakerNumber[]; slug: string; productName: string; formatName: string; formatType: FormatType | null;
+  numbers: MakerNumber[]; slug: string; productName: string; channel: ChannelName; formatName: string; formatType: FormatType | null;
 };
 
-export function RemixView({ initial, writing, known, sources, numbers, slug, productName, formatName, formatType }: Props) {
+export function RemixView({ initial, writing, known, sources, numbers, slug, productName, channel, formatName, formatType }: Props) {
   const router = useRouter();
   const storyFirst = formatType !== null && asksStory(formatType);
   const remix = useRemix(initial, writing, storyFirst);
@@ -122,7 +123,7 @@ export function RemixView({ initial, writing, known, sources, numbers, slug, pro
       <PageHeader title="Remix" description={`${formatName} · ${productName}`} actions={<IconButton icon="close" label="Close" variant="soft" onClick={() => router.push(`/p/${slug}/socials/formats`)} />} />
       <StepTrail steps={steps} />
       <RemixLayout question={busy === "writing" && view !== "story" ? `Writing 3 ${things[view]} for ${productName}` : questionFor(view, productName, withNumber)}
-        aside={<Learning productId={session.productId} productName={productName} step={view} known={known} learned={session.learned} disabled={locked} onChange={remix.changeLearned} />}>
+        aside={<Learning productId={session.productId} productName={productName} channel={channel} step={view} known={known} learned={session.learned} disabled={locked} onChange={remix.changeLearned} />}>
         {view === "story" ? <StoryStep story={story} numbers={numbers} withNumber={withNumber} busy={locked} onNumber={setWithNumber} onTell={(told) => void remix.tellStory(told)} />
           : <Round key={view} remix={remix} step={view} sources={sources} locked={locked} />}
         {view === "look" && <Finish remix={remix} finishing={finishing} onFinish={(wordsOnly) => void openPost(wordsOnly)} />}

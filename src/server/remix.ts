@@ -41,7 +41,8 @@ export async function startRemix(productId: string, formatId: string, assetId: s
   await ensureStarterFormats();
   const [product, format, asset] = await Promise.all([getProduct(productId), getFormat(formatId), assetId ? getAsset(assetId) : null]);
   if (!product) throw new UserError("This product no longer exists.");
-  if (!format || format.type === "apps") throw new UserError("This format no longer exists. Pick another one.");
+  if (!format || format.type === "apps" || format.channel !== "threads") throw new UserError("This format no longer exists. Pick another one.");
+  if (format.channel !== "threads") throw new UserError("Tentacle writes for Threads today. Pick a Threads format.");
   if (assetId && asset?.productId !== productId) throw new UserError("This asset no longer exists. Pick another one.");
   const now = Date.now();
   return store({ id: newId(), productId, formatId, assetId, rounds: [], learned: [], draftId: null, brief: emptyBrief, createdAt: now, updatedAt: now });
@@ -51,10 +52,11 @@ const picksBefore = (session: RemixSession, index: number) => session.rounds.sli
 
 async function write(session: RemixSession, round: RemixRoundName, steering: string | null): Promise<RemixSession> {
   const index = roundNames.indexOf(round);
-  const [product, format, asset, memory, saved] = await Promise.all([
-    getProduct(session.productId), getFormat(session.formatId), session.assetId ? getAsset(session.assetId) : null, memoryPrompt(session.productId), listMemory(session.productId),
+  const [product, format, asset] = await Promise.all([
+    getProduct(session.productId), getFormat(session.formatId), session.assetId ? getAsset(session.assetId) : null,
   ]);
   if (!product || !format) throw new UserError("This remix no longer has its product or format.");
+  const [memory, saved] = await Promise.all([memoryPrompt(session.productId, format.channel), listMemory(session.productId)]);
   if (asksStory(format.type) && !session.brief.story) throw new UserError("Say what happened first.");
   const { variants, pickedId, learned, brief } = await writeOptions({ round, product, format, memory, saved, asset, session, steering });
 

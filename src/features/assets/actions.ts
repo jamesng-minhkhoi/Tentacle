@@ -36,19 +36,6 @@ export async function uploadAsset(productId: string, form: FormData): Promise<Re
   });
 }
 
-export async function addQuote(productId: string, text: string): Promise<Result<string>> {
-  return act(async () => {
-    const product = await productOf(productId);
-    if (!isText(text, 1000)) throw new UserError("Write the quote first, up to 1,000 characters.");
-    const id = newId();
-    await saveAsset({
-      id, productId: product.id, kind: "quote", name: "A saved quote", file: null, mime: null, width: null, height: null,
-      text: text.trim(), source: "You saved this", usedCount: 0, createdAt: Date.now(),
-    });
-    return id;
-  });
-}
-
 export async function editAsset(id: string, name: string, kind: string): Promise<Result> {
   return act(async () => {
     const asset = typeof id === "string" ? await getAsset(id) : null;
@@ -70,7 +57,7 @@ export async function setAssetsRemoved(ids: string[], removed: boolean): Promise
   });
 }
 
-/** Runs after the page is on screen. The page refreshes itself only when something new came in. */
+/** Runs after the page is on screen, to offer the logos and icons in the product's folder. */
 export async function lookInFolder(productId: string): Promise<Result<{ added: number; images: string[] }>> {
   return act(async () => scanFolder(await productOf(productId)), { refresh: false });
 }

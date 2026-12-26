@@ -18,9 +18,9 @@ const one = (text: string) => ({ parts: [text], asks: [] });
 
 describe("directions", () => {
   test("three good ones are taken, with a question for each blank", () => {
-    const result = direct(posts({ learned: [{ part: "taste", text: " Short lines " }, { part: "voice", text: "x" }], facts: [{ words: "check less", from: "For people who run several small products alone" }, { words: "made up", from: "nowhere" }] }));
+    const result = direct(posts({ learned: [{ part: "rule", text: " Short lines " }, { part: "voice", text: "x" }], facts: [{ words: "check less", from: "For people who run several small products alone" }, { words: "made up", from: "nowhere" }] }));
     expect(result.ok && result.value.posts.moment.asks).toEqual({ "what you stopped checking": "What did you stop checking?" });
-    expect(result.ok && result.value.learned).toEqual([{ part: "taste", text: "Short lines" }]);
+    expect(result.ok && result.value.learned).toEqual([{ part: "rule", text: "Short lines" }]);
     expect(result.ok && result.value.facts).toEqual([{ words: "check less", from: "For people who run several small products alone" }]);
   });
 
@@ -74,8 +74,8 @@ test("small helpers", () => {
   expect(copiesWords(source, "The hard part starts the day after you quit")).toBe(true);
   expect(copiesWords(source, "The hard part is next")).toBe(false);
   expect(titleFrom("\n\nfirst line\nsecond")).toBe("first line");
-  const taste = { part: "taste" as const, text: "Short lines.", evidence: "from round 1" };
-  expect(mergeLearned([taste], [{ ...taste, text: "short lines" }, { ...taste, text: "No emoji" }], ["no emoji!"])).toEqual([taste]);
+  const rule = { part: "rule" as const, text: "Short lines.", evidence: "from round 1" };
+  expect(mergeLearned([rule], [{ ...rule, text: "short lines" }, { ...rule, text: "No emoji" }], ["no emoji!"])).toEqual([rule]);
 });
 
 describe("buildPrompt", () => {
@@ -113,8 +113,11 @@ describe("buildPrompt", () => {
 });
 
 describe("formats", () => {
-  test("seven starters, one per type, that fit on Threads", () => {
-    expect(new Set(starterFormats.map((f) => f.type)).size).toBe(7);
+  test("seven Threads starters, one per type, plus Reddit starters that fit in 500 bytes", () => {
+    const threads = starterFormats.filter((f) => f.channel === "threads");
+    const reddit = starterFormats.filter((f) => f.channel === "reddit");
+    expect(new Set(threads.map((f) => f.type)).size).toBe(7);
+    expect(reddit.map((f) => f.name)).toEqual(["Real question", "Show it in a video", "Show a result"]);
     for (const f of starterFormats) expect(f.id.startsWith("starter-") && byteLength(f.example) <= 500).toBe(true);
   });
 

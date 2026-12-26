@@ -39,15 +39,22 @@ export async function saveLessons(session: RemixSession) {
   const now = Date.now();
   const prefix = `${session.id}:learned:`;
   const ids = new Map(session.learned.map((l) => [`${prefix}${l.part}:${l.text}`, l]));
-  const saved = await listMemory(session.productId);
+  const [saved, format] = await Promise.all([listMemory(session.productId), getFormat(session.formatId)]);
+  const channel = format?.channel ?? "threads";
   for (const old of saved) if (old.id.startsWith(prefix) && !ids.has(old.id)) await setMemoryRemoved(old.id, true);
-  for (const [id, l] of ids) await saveMemory({ id, productId: session.productId, part: l.part, text: l.text, evidence: l.evidence.replace(/^from round/, "From remix, round").replace(/^from/, "From"), createdAt: now });
+  for (const [id, l] of ids) {
+    await saveMemory({
+      id, productId: session.productId, part: l.part, channel: l.part === "rule" ? channel : null,
+      text: l.text, evidence: l.evidence.replace(/^from round/, "From remix, round").replace(/^from/, "From"), createdAt: now,
+    });
+  }
   const lines = session.rounds[1];
-  const format = await getFormat(session.formatId);
   for (const v of lines?.variants ?? []) {
-    const part = v.id === lines.pickedId ? "pick" : "pass";
+    if (v.id !== lines.pickedId) continue;
     const text = fillBlanks(v.text, session.brief.answers);
     // A line with an open blank says nothing yet about how the owner writes.
-    if (!blanksIn(text).length) await saveMemory({ id: `${session.id}:hook:${v.id}:${part}`, productId: session.productId, part, text, evidence: `Remix, ${format?.name ?? "saved format"}`, createdAt: now });
+    if (!blanksIn(text).length) {
+      await saveMemory({ id: `${session.id}:hook:${v.id}:hook`, productId: session.productId, part: "hook", channel, text, evidence: `Remix, ${format?.name ?? "saved format"}`, createdAt: now });
+    }
   }
 }

@@ -92,7 +92,7 @@ export function buildPrompt(input: PromptInput): string {
     tasks[round](input),
     describeSteering(input),
     round === "look" ? "" : canLearn
-      ? `In "learned", add at most 1 short sentence the owner's latest pick or words teach. Use "taste" for how posts should look or read, and "context" only for a fact the owner stated in their own words. Leave it empty if it is not clear or already saved.`
+      ? `In "learned", add at most 1 short sentence the owner's latest pick or words teach. Use "rule" for how posts should look or read, and "context" only for a fact the owner stated in their own words. Leave it empty if it is not clear or already saved.`
       : `Leave "learned" empty.`,
     problem ? `Your last answer was rejected because ${problem}. Fix that.` : "",
   ].filter(Boolean).join("\n\n");

@@ -1,8 +1,9 @@
 "use client";
 import { startTransition, useOptimistic, useState } from "react";
 import { toast } from "@/components/ui";
+import { channelLabels, type ChannelName } from "@/lib/channels";
 import type { MemoryItem, MemoryPart, Result } from "@/lib/types";
-import { addMemory, copyTaste, editMemory, learnMyVoice, setMemoriesRemoved } from "./actions";
+import { addMemory, addMemoryToChannels, copyChannelMemory, copyFromThreads, editMemory, learnMyVoice, setMemoriesAndFormatsRemoved, setMemoriesRemoved } from "./actions";
 
 type Change = { id: string; text: string | null };
 const apply = (list: MemoryItem[], { id, text }: Change) => (text === null ? list.filter((m) => m.id !== id) : list.map((m) => (m.id === id ? { ...m, text } : m)));
@@ -15,17 +16,28 @@ async function settle<T>(work: Promise<Result<T>>): Promise<Result<T>> {
 export function useMemory(productId: string, saved: MemoryItem[]) {
   const [items, change] = useOptimistic(saved, apply);
   const [learning, setLearning] = useState(false);
-  const of = (part: MemoryPart) => items.filter((m) => m.part === part);
+  const [copying, setCopying] = useState(false);
+  const of = (part: MemoryPart, channel?: ChannelName | null) =>
+    items.filter((m) => m.part === part && (channel === undefined || m.channel === channel));
 
   const restore = (ids: string[], removed: boolean) => startTransition(async () => {
     const result = await settle(setMemoriesRemoved(ids, removed));
     if (!result.ok) toast.error("Couldn't undo that", result.error);
   });
 
-  const add = async (part: MemoryPart, text: string) => {
-    const result = await settle(addMemory(productId, part, text));
+  const add = async (part: MemoryPart, text: string, channel: ChannelName | null = null) => {
+    const result = await settle(addMemory(productId, part, text, channel));
     if (result.ok) toast.undo({ title: "Added", onUndo: () => restore([result.data], true) });
     else toast.error("Couldn't add that", result.error);
+    return result.ok;
+  };
+
+  const addToChannels = async (part: "hook" | "rule", text: string, channels: ChannelName[]) => {
+    const result = await settle(addMemoryToChannels(productId, part, text, channels));
+    if (result.ok) {
+      const title = channels.length === 1 ? `Added to ${channelLabels[channels[0]]}` : `Added to ${channels.length} channels`;
+      toast.undo({ title, onUndo: () => restore(result.data, true) });
+    } else toast.error("Couldn't add that", result.error);
     return result.ok;
   };
 
@@ -48,10 +60,25 @@ export function useMemory(productId: string, saved: MemoryItem[]) {
     else toast.error("Couldn't remove that", result.error);
   });
 
-  const copyFrom = async (product: { id: string; name: string }) => {
-    const result = await settle(copyTaste(productId, product.id));
-    if (result.ok) toast.undo({ title: `Copied taste from ${product.name}`, onUndo: () => restore(result.data, true) });
+  const copyFrom = async (product: { id: string; name: string }, channel: ChannelName) => {
+    const result = await settle(copyChannelMemory(productId, product.id, channel));
+    if (result.ok) toast.undo({ title: `Copied hooks and rules from ${product.name}`, onUndo: () => restore(result.data, true) });
     else toast.error("Nothing copied", result.error);
+  };
+
+  const copyThreads = async (toChannel: ChannelName) => {
+    setCopying(true);
+    const result = await settle(copyFromThreads(productId, toChannel));
+    setCopying(false);
+    if (!result.ok) return toast.error("Nothing copied", result.error);
+    const { memoryIds, formatIds } = result.data;
+    toast.undo({
+      title: `Copied from Threads to ${channelLabels[toChannel]}`,
+      onUndo: () => startTransition(async () => {
+        const undo = await settle(setMemoriesAndFormatsRemoved(memoryIds, formatIds, true));
+        if (!undo.ok) toast.error("Couldn't undo that", undo.error);
+      }),
+    });
   };
 
   const learn = async () => {
@@ -63,5 +90,5 @@ export function useMemory(productId: string, saved: MemoryItem[]) {
     else toast.undo({ title: `Learned ${result.data.length} thing${result.data.length === 1 ? "" : "s"} about how you sound`, onUndo: () => restore(result.data, true) });
   };
 
-  return { of, add, edit, remove, copyFrom, learn, learning };
+  return { of, add, addToChannels, edit, remove, copyFrom, copyThreads, copying, learn, learning };
 }
