@@ -1,6 +1,7 @@
 "use server";
 import { headers } from "next/headers";
 import type { FixDraft } from "@/lib/search";
+import { cameThrough } from "@/server/access";
 import { act, UserError } from "@/server/action";
 import { getProduct } from "@/server/db/products";
 import { applyDraft, compareLlms, connectApple, connectCloudflare, markFix, openDraft, refreshSearch, startGoogle, undoDraft } from "@/server/search";
@@ -16,8 +17,12 @@ const words = (values: unknown[], max: number) => {
 
 /** Returns Google's page to open. `bucket` is only given for an app on Google Play. */
 export const signInGoogle = async (productId: string, bucket: string | null) => act(async () => {
+  const h = await headers();
+  if (cameThrough(h)) {
+    throw new UserError("Google sign-in only works on the Mac that runs Tentacle. Open it there and sign in once.");
+  }
   if (bucket !== null) words([bucket], 500);
-  const port = (await headers()).get("host")?.split(":").at(-1) ?? "3000";
+  const port = h.get("host")?.split(":").at(-1) ?? "3000";
   return startGoogle(await known(productId), bucket, port);
 }, { refresh: false });
 export const saveAppleKey = async (productId: string, values: Record<string, string>) => act(async () => {

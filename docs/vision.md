@@ -40,7 +40,7 @@ Each product turns its modules on or off: Socials, Website, Mobile app, Developm
 1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.
 2. **It asks before it acts.** Anything that leaves my machine (a post, reply, deploy, email) waits for approval unless I turned that off for that workflow.
 3. **Plain language, power underneath.** "Every Friday at 9:00", not cron. Technical controls live under Advanced.
-4. **Local first.** Runs on my Mac, at `127.0.0.1`, for me only. Writing uses the Claude Code I'm already signed in to, on my own subscription, never a paid API key. Keys and numbers stay on it and never enter git. Numbers from other services are saved here and read again only when they can have changed ([rules](prd/performance.md)). Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
+4. **Local first.** Runs on my Mac, at `127.0.0.1`, for me only. I can also open it from anywhere at a private `workers.dev` address: Cloudflare passes it through to the Mac, and I sign in with one password (decided 2026-12-27). The app, its data and its keys never move to the cloud, so that address works only while the Mac is on and online. Writing uses the Claude Code I'm already signed in to, on my own subscription, never a paid API key. Keys and numbers stay on it and never enter git. Numbers from other services are saved here and read again only when they can have changed ([rules](prd/performance.md)). Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
 5. **Models are swappable.** I can move a workflow to a cheaper model, and Tentacle shows me whether quality held before I do.
 
 6. **Build only what I use.** A feature gets built when I have a real use for it today, not because it completes the picture.
@@ -58,7 +58,7 @@ Each product turns its modules on or off: Socials, Website, Mobile app, Developm
 
 ## Not Tentacle (for now)
 - A SaaS for other people: no accounts, teams or billing
-- A hosted or cloud service
+- A hosted or cloud service. Opening it remotely still uses the app on my Mac
 - A replacement for GitHub, Stripe or analytics tools: it reads from and acts on them
 - A wrapper around n8n: the engine is our own
 

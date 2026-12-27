@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ConfirmDialog, EmptyState, ErrorState, List, ListRow, LoadingState, PageHeader, Section, StaleNotice, Stat, StatusChip } from "@/components/shared";
+import { CenteredPage, ConfirmDialog, EmptyState, ErrorState, List, ListRow, LoadingState, PageHeader, Section, StaleNotice, Stat, StatusChip } from "@/components/shared";
 import { Button, Checkbox, Container, Dialog, Field, Grid, Heading, Icon, IconButton, iconNames, Inline, Input, Link, Menu, Panel, ProductAvatar, Select, Separator, Spinner, Stack, Switch, Tabs, Text, Textarea, Tooltip, toast } from "@/components/ui";
 import { states, type StateOf, type StatefulObject } from "@/lib/ontology";
 import { MemoryTab } from "./memory-tab";
@@ -108,6 +108,9 @@ function Shared() {
           <ErrorState title="Couldn’t load revenue" description="The provider didn’t respond. Try again in a minute." onRetry={() => toast.show("Retrying")} />
           <StaleNotice lastSynced="Dec 16, 09:00" />
         </Stack>
+      </Section>
+      <Section title="CenteredPage" description="Centers one focused panel when there is no sidebar.">
+        <CenteredPage compact><Panel><Text>Centered content</Text></Panel></CenteredPage>
       </Section>
     </Stack>
   );

@@ -36,6 +36,7 @@ export { RemixLayout, SteerField, StepTrail, VariantCard, VariantRow, VariantsLo
 export { PartText } from "./part-text";
 export { ThreadEditor, ThreadMark, ThreadPart, type PartTool } from "./thread-editor";
 export { Breadcrumb, type Crumb } from "./breadcrumb";
+export { CenteredPage } from "./centered-page";
 export { PageHeader } from "./page-header";
 export { MediaDots, PostGrid, PostTile } from "./post-tile";
 export { FreeSlot, QueueDay, QueueList, QueueRow } from "./queue-list";

@@ -71,6 +71,17 @@ When I work inside a product, I want its sidebar to hold only the pages I work i
 - [x] While its Settings are open, the product stays marked in the sidebar
 - [x] Links from other screens still open the exact row
 
+### R8: Open Tentacle away from my Mac (Now)
+When I'm not at my Mac, I want to open Tentacle from any browser, so I can check and queue posts from anywhere.
+
+- [ ] A private https address opens Tentacle while the Mac is on and online. If the Mac can't be reached, the page says so
+- [ ] Outside the Mac nothing shows or changes until I sign in with my password. On the Mac itself there is no sign-in
+- [ ] A sign-in lasts 30 days on that device. Settings has "Sign out" when opened from outside
+- [ ] Choosing a new password signs out every device
+- [ ] After 5 wrong passwords in 15 minutes, that address has to wait
+- [ ] Tentacle starts by itself after I log in to the Mac, and again if it stops
+- [ ] Google sign-in still has to be done on the Mac, and says so
+
 ## Non-goals
 - User accounts and roles
 

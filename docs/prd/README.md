@@ -54,6 +54,7 @@ Rules for every feature that reads another service: [performance requirements](p
 - Revenue is one total from every store, not one column per store. Polar is read-only (2026-12-23)
 - Outside numbers are saved locally and refreshed on an interval per source, never on every visit (2026-12-23)
 - Local first: launchd daemon + localhost web UI (2026-12-08)
+- Remote access through a free Cloudflare Worker and a private tunnel to the Mac, with one owner password. No own domain, no paid plan, no hosting in the cloud (2026-12-27). [How it works](../remote.md)
 - Own workflow engine, not n8n (2026-12-08)
 - Workers are CLI agents on existing subscriptions (2026-12-08)
 - Home layout: Inbox-first (2026-12-08)

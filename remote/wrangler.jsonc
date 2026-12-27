@@ -1,0 +1,16 @@
+{
+  "name": "tentacle",
+  "main": "worker.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-12-01",
+  "observability": {
+    "enabled": false
+  },
+  "vpc_services": [
+    {
+      "binding": "MAC",
+      "service_id": "01a2b793-2e4f-70f3-8f27-3cf4af4dd997"
+    }
+  ]
+}

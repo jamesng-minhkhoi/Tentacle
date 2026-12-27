@@ -168,6 +168,7 @@ export const motionContract = {
   AppShellLoading: { motion: "none", why: "Composes Skeleton, which owns the pulse motion." },
   NavSkeleton: { motion: "none", why: "Composes Skeleton, which owns the pulse motion." },
   Page: { motion: "none", why: "Layout frame (deliberately no motion)." },
+  CenteredPage: { motion: "none", why: "Layout frame (deliberately no motion)." },
   PageBody: { motion: "none", why: "Layout frame (deliberately no motion)." },
   PageLoading: { motion: "none", why: "Composes LoadingState." },
   AppShell: { motion: "none", why: "Persistent navigation shell; inner product skeleton uses SkeletonReveal." },

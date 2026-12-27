@@ -23,3 +23,5 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Development | "New versions" instead of "Releases" when a repo has no GitHub releases, and a "Not labelled" row when PR titles don't say what they are | Real repos differ from the sample; nothing is guessed |
 | Revenue | Churn names the month it covers. Extra rows (Came back, Downgrades, Other changes) appear only when they aren't zero. App store best sellers use RevenueCat's product names | A running month looks better than it is; the steps must add up |
 | Search | A Compare button next to the `llms.txt` check | Comparing uses the Claude subscription, so it only runs when asked |
+| Sign in | One password and one button, only when opened from outside the Mac | Remote access was asked for on 2026-12-27; not drawn on the canvas |
+| Settings | A "This device" panel with Sign out, only when opened from outside the Mac | Same |
