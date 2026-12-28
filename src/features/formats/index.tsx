@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { parseChannel } from "@/lib/channels";
+import { activeLanguage, inLanguage, languageCode, productLanguages } from "@/lib/languages";
 import { listMemory } from "@/server/db/create";
 import { getProductBySlug, listProducts } from "@/server/db/products";
 import { loadFormats } from "@/server/formats";
@@ -17,7 +18,11 @@ export async function FormatsScreen({ params, searchParams }: { params: Promise<
   const channel = parseChannel(search.channel);
   const [formats] = await Promise.all([loadFormats(), ensureStarterWriting(product.id, product.name)]);
   const library = search.view === "library";
-  const live = formats.filter(f => f.channel === channel);
+  const languages = productLanguages(product);
+  const activeLang = activeLanguage(product);
+  const rawLang = typeof search.lang === "string" ? search.lang : null;
+  const languageFilter = library ? (rawLang && rawLang !== "all" ? languageCode(rawLang) : null) : activeLang;
+  const live = formats.filter(f => f.channel === channel && (!languageFilter || inLanguage(f.languages, languageFilter)));
   const selected = live.find(f => f.id === search.format)?.id ?? live[0]?.id ?? "";
   if (search.channel !== channel || search.format === undefined || search.view !== (library ? "library" : "formats")) {
     const query = new URLSearchParams({ channel, format: selected, view: library ? "library" : "formats" });
@@ -29,7 +34,8 @@ export async function FormatsScreen({ params, searchParams }: { params: Promise<
     (library && (!m.channel || m.channel === channel) && ["voice", "voice-example"].includes(m.part)));
   return (
     <FormatsView key={channel} slug={product.slug} product={{ id: product.id, name: product.name, icon: product.icon }}
-      channel={channel} formats={formats} selected={selected}
+      channel={channel} formats={formats} selected={selected} productLanguages={languages}
+      activeLanguage={activeLang} languageFilter={languageFilter}
       library={library} items={writing} others={others} />
   );
 }

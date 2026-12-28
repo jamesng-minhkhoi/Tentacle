@@ -84,6 +84,7 @@ White page, near-black text, soft gray panels with large radii, pill controls, a
 | `EmptyState` | `texts-reveal` | Staggered heading, description, action on mount |
 | `Stat` | `number-subtle-change` | Digit cross-fade via `SubtleNumber` on `value` change only |
 | `StatusChip` | `text-swap-soft` | Soft cross-blur and width ease via `SoftText` on `state` change only |
+| `LanguagePicker`, `LanguageChip`, `HoursChip` | `menu-dropdown` | Origin-aware searchable language, scope, and posting-hours popovers |
 
 ### Enforcement
 - [eslint.layers.mjs](../../eslint.layers.mjs) defines the reusable layered-architecture and universal React/TS rules (design tokens only — no hex/rgb or arbitrary/palette color classes, type-only imports, `eqeqeq`, no `console.log`, complexity <= 15, max-lines <= 250), plus blocking `framer-motion`, `motion`, `gsap`, `transition-all`, and ad-hoc `duration-*` / `delay-*` / `ease-[cubic-bezier...]` in `ui` and `shared`. [eslint.config.mjs](../../eslint.config.mjs) supplies Tentacle's paths, aliases, and vendor lists.

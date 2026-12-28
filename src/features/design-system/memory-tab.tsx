@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { topicsFor } from "@/lib/topics";
-import { TopicBoard, TopicLines, ToneTable, AddLine, EditablePart, ExamplePreview, FormatList, PartComposer, ScopeChip, Workbench, WritingDialog, WritingGroup, WritingRow, AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
+import { TopicBoard, TopicLines, ToneTable, AddLine, EditablePart, ExamplePreview, FormatList, HoursChip, LanguageChip, LanguagePicker, PartComposer, PickedLanguageNote, PictureLanguageNotice, ScopeChip, Workbench, WritingDialog, WritingGroup, WritingRow, AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
 import { Button, Checkbox, Inline, Stack, TextButton, toast } from "@/components/ui";
 
 import { PlacesSample } from "./places-sample";
@@ -16,6 +16,7 @@ export function MemoryTab() {
   return (
     <Stack gap={12}>
       <Section title="Places"><PlacesSample /></Section>
+      <Section title="Languages"><LanguagesSample /></Section>
       <Section title="Knowledge and tone"><TopicSample /></Section>
       <Section title="Format composer"><ComposerSample /></Section>
       <Section title="Asset cards" description="The card is the link. Its menu shows on hover or focus.">
@@ -54,6 +55,24 @@ export function MemoryTab() {
           </Inline>
         </Stack>
       </Section>
+    </Stack>
+  );
+}
+
+function LanguagesSample() {
+  const [lang, setLang] = useState("vi");
+  const [langs, setLangs] = useState<string[] | null>(["en", "vi", "es", "fr"]);
+  const [hours, setHours] = useState<{ from: string; to: string; zone: string | null } | null>({ from: "18:00", to: "21:00", zone: null });
+  return (
+    <Stack gap={4}>
+      <Inline gap={3}>
+        <LanguagePicker value={lang} productLanguages={["en", "vi", "es", "fr", "ja"]} productName="Demo" allowAll onChange={setLang} />
+        <LanguageChip languages={["vi"]} productLanguages={["en", "vi"]} />
+        <LanguageChip languages={langs} productLanguages={["en", "vi", "es", "fr", "ja"]} onChange={setLangs} />
+        {hours && <HoursChip hours={hours} onChange={setHours} />}
+      </Inline>
+      <PickedLanguageNote language="vi" />
+      <PictureLanguageNotice targetLanguage="es" usingLanguage="en" onAddVersion={say("Add")} onUseNoWords={say("No words")} />
     </Stack>
   );
 }

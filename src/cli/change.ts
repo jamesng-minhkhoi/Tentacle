@@ -1,3 +1,4 @@
+import { activeLanguage, languageOf } from "@/lib/languages";
 import { partsOf } from "@/lib/thread";
 import type { Channel, Draft, MediaItem, PostPart } from "@/lib/types";
 import { UserError } from "@/server/action";
@@ -12,7 +13,10 @@ import { labelsOf } from "./look";
 import { draftText, draftView, shortId } from "./show";
 
 const words = { text: { type: "string" }, file: { type: "string" } } as const;
-const postOptions = { ...words, channel: { type: "string", multiple: true }, image: { type: "string", multiple: true }, join: { type: "boolean" } } as const;
+const postOptions = {
+  ...words, channel: { type: "string", multiple: true }, image: { type: "string", multiple: true }, join: { type: "boolean" },
+  language: { type: "string" }, format: { type: "string" }, hook: { type: "string" },
+} as const;
 
 /** A line with only --- starts the next part of a thread. */
 const cutParts = (text: string) => text.replace(/\r\n?/g, "\n").split(/^[ \t]*---[ \t]*$/m).map((t) => t.trim()).filter(Boolean);
@@ -42,7 +46,7 @@ async function reply(draft: Draft, did: string) {
 }
 
 const draftAdd: Command = {
-  usage: "draft add <product> (--text <words> | --file <path or ->) [--channel threads] [--image [part:]<path>] [--join]",
+  usage: "draft add <product> (--text <words> | --file <path or ->) [--channel threads] [--image [part:]<path>] [--join] [--language vi] [--format <name>] [--hook <words>]",
   about: "Save a draft. A line with only --- starts the next part of a thread", options: postOptions,
   async run([name], values) {
     const product = await findProduct(name);
@@ -50,7 +54,10 @@ const draftAdd: Command = {
     if (!texts.length) throw new UserError("There are no words in this post.");
     const channels = pickChannels(await listProductChannels(product.id), asList(values.channel));
     const parts = await withImages(texts.map((text) => ({ text, media: [] })), asList(values.image));
-    return reply(await writeDraft({ id: null, productId: product.id, parts, channelIds: channels.map((c) => c.id), joined: joinedFor(channels, values.join === true) }), "Saved in Drafts.");
+    return reply(await writeDraft({
+      id: null, productId: product.id, parts, channelIds: channels.map((c) => c.id), joined: joinedFor(channels, values.join === true),
+      language: asText(values.language) ?? languageOf(texts.join("\n")) ?? activeLanguage(product), formatName: asText(values.format) ?? null, hook: asText(values.hook) ?? null,
+    }), "Saved in Drafts.");
   },
 };
 
@@ -70,7 +77,7 @@ function newChannels(draft: Draft, mine: Channel[], values: Values) {
 }
 
 const draftEdit: Command = {
-  usage: "draft edit <product> <id> [--text <words> | --file <path or ->] [--channel threads] [--image [part:]<path>] [--no-images] [--join]",
+  usage: "draft edit <product> <id> [--text <words> | --file <path or ->] [--channel threads] [--image [part:]<path>] [--no-images] [--join] [--language vi] [--format <name>] [--hook <words>]",
   about: "Change a draft. What you leave out stays as it is", options: { ...postOptions, "no-images": { type: "boolean" } },
   async run([name, id], values) {
     const product = await findProduct(name);
@@ -80,7 +87,12 @@ const draftEdit: Command = {
     const texts = text === null ? null : cutParts(text);
     if (texts?.length === 0) throw new UserError("There are no words in this post. To remove it: tentacle draft remove <product> <id>");
     const parts = await withImages(newParts(draft, texts, values["no-images"] === true), asList(values.image));
-    return reply(await writeDraft({ id: draft.id, productId: product.id, parts, ...newChannels(draft, await listProductChannels(product.id), values) }), "Changed.");
+    const meta = {
+      ...(values.language !== undefined && { language: asText(values.language) ?? null }),
+      ...(values.format !== undefined && { formatName: asText(values.format) ?? null }),
+      ...(values.hook !== undefined && { hook: asText(values.hook) ?? null }),
+    };
+    return reply(await writeDraft({ id: draft.id, productId: product.id, parts, ...newChannels(draft, await listProductChannels(product.id), values), ...meta }), "Changed.");
   },
 };
 

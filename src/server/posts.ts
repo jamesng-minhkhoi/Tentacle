@@ -1,12 +1,16 @@
 import "server-only";
+import { isChannelName, type ChannelName } from "@/lib/channels";
+import { readerZone } from "@/lib/languages";
+import { dailyWindowSlots, inPostingHours, pickHoursRule } from "@/lib/posting-hours";
 import { channelSlots, freeSlots } from "@/lib/slots";
 import { blanksIn } from "@/lib/blanks";
 import { retitle } from "@/lib/post-title";
 import { findIssues, fromParts, outgoing, partsOf, tidyParts } from "@/lib/thread";
-import type { Channel, Draft, Post, PostPart } from "@/lib/types";
+import type { Channel, Draft, Post, PostingHours, PostPart } from "@/lib/types";
 import { UserError } from "./action";
 import { noteBuffer } from "./connections";
 import { newId, run } from "./db";
+import { listFormats, listMemory } from "./db/create";
 import { withLock } from "./lock";
 import { getDraft, getPost, insertPost, listAllPosts, listGroup, patchPost, saveDraft, setDraftRemoved } from "./db/posts";
 import { listChannels } from "./db/products";
@@ -123,7 +127,7 @@ export async function sendDraft(draft: Draft, when: When, approve?: (saved: Draf
     }
     const rows = channels.map((channel): Post => ({
       id: newId(), groupId: saved.id, productId: saved.productId, channelId: channel.id, title: saved.title, caption: parts[0].text, media: parts[0].media,
-      more: parts.slice(1), joined: saved.joined.includes(channel.id), formatName: saved.formatName, state: "sending", bufferPostId: null, dueAt: when.mode === "schedule" ? when.dueAt : null, sentAt: null, error: null,
+      more: parts.slice(1), joined: saved.joined.includes(channel.id), formatName: saved.formatName, language: saved.language ?? null, hook: saved.hook ?? null, state: "sending", bufferPostId: null, dueAt: when.mode === "schedule" ? when.dueAt : null, sentAt: null, error: null,
       url: null, metrics: {}, metricsAt: null, createdAt: Date.now(),
     }));
     for (const row of rows) await insertPost(row);
@@ -160,7 +164,11 @@ export async function undoSend(groupId: string): Promise<Draft> {
       for (const p of posts.filter((x) => !x.bufferPostId)) await patchPost(p.id, { state: "cancelled" });
     });
     const latest = posts[0];
-    await saveDraft({ ...draft, caption: latest.caption, media: latest.media, more: latest.more, updatedAt: Date.now() });
+    await saveDraft({
+      ...draft, caption: latest.caption, media: latest.media, more: latest.more,
+      formatName: latest.formatName ?? draft.formatName, language: latest.language ?? draft.language ?? null, hook: latest.hook ?? draft.hook ?? null,
+      updatedAt: Date.now(),
+    });
     await setDraftRemoved(groupId, false);
     return await getDraft(groupId) ?? draft;
   });
@@ -232,16 +240,47 @@ export async function retryPost(postId: string): Promise<Post> {
   });
 }
 
-export type Times = { /** Next free times, soonest first. */ free: number[]; taken: { at: number; title: string }[] };
+export type Times = {
+  /** Next free times, soonest first. */ free: number[]; taken: { at: number; title: string }[];
+  ruleHours?: PostingHours | null; readerZone?: string | null;
+};
+export type ReadTimesOptions = { language?: string | null; formatId?: string | null; formatName?: string | null };
 
-/** Free and taken times on these channels. A time counts as free when none of them uses it. `except` is the post being edited. */
-export async function readTimes(channelIds: string[], except: string | null = null): Promise<Times> {
+async function resolveFormatId(channel: ChannelName | null, options?: ReadTimesOptions): Promise<string | undefined> {
+  if (options?.formatId) return options.formatId;
+  if (!options?.formatName) return undefined;
+  const wanted = options.formatName.toLowerCase();
+  return (await listFormats()).find((f) => f.channel === channel && f.name.toLowerCase() === wanted)?.id;
+}
+
+async function matchingHours(channels: Channel[], options?: ReadTimesOptions) {
+  const first = channels[0];
+  if (!first?.productId) return null;
+  const channel: ChannelName | null = isChannelName(first.service) ? first.service : null;
+  const [items, formatId] = await Promise.all([listMemory(first.productId), resolveFormatId(channel, options)]);
+  const rule = pickHoursRule(items, channel, formatId, options?.language ?? undefined);
+  if (!rule?.hours) return null;
+  const zone = rule.hours.zone ?? (options?.language ? readerZone(options.language) : first.timezone);
+  return { hours: rule.hours, zone };
+}
+
+/** Free and taken times on these channels. With a matching hours rule, keeps channel slots inside those hours (or one a day, 30 min in). */
+export async function readTimes(channelIds: string[], except: string | null = null, options?: ReadTimesOptions): Promise<Times> {
   const channels = (await listChannels()).filter((c) => channelIds.includes(c.id));
   const waiting = (await listAllPosts()).filter((p) => (p.state === "scheduled" || p.state === "sending") && channelIds.includes(p.channelId) && p.groupId !== except);
   const now = Date.now();
+  const busy = waiting.map((p) => p.dueAt);
   const slots = [...new Set(channels.flatMap((c) => channelSlots(c, now, now + 14 * 86_400_000)))].sort((a, b) => a - b);
+  const match = await matchingHours(channels, options);
+  const picked = match
+    ? (() => {
+        const inside = slots.filter((at) => inPostingHours(at, match.hours, match.zone));
+        return inside.length ? freeSlots(inside, busy) : freeSlots(dailyWindowSlots(now, 14, match.hours, match.zone), busy);
+      })()
+    : freeSlots(slots, busy);
   return {
-    free: freeSlots(slots, waiting.map((p) => p.dueAt)).slice(0, 12),
+    free: picked.slice(0, 12),
     taken: waiting.flatMap((p) => (p.dueAt === null ? [] : { at: p.dueAt, title: p.title || p.caption.split("\n")[0] })),
+    ...(match && { ruleHours: match.hours, readerZone: match.zone }),
   };
 }

@@ -1,6 +1,8 @@
 "use server";
+import type { VersionPick } from "@/lib/asset-versions";
 import type { Asset, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
+import { addAssetVersion, listVersions, pickVersionForLanguage, relabelAssetVersion, removeAssetVersion, setPictureRemoved, undoAddAssetVersion, undoRelabelAssetVersion, undoRemoveAssetVersion, type AddedVersion, type RemovedVersion } from "@/server/assets";
 import { newId } from "@/server/db";
 import { getAsset, saveAsset, setAssetRemoved } from "@/server/db/create";
 import { getProduct } from "@/server/db/products";
@@ -68,4 +70,44 @@ export async function addFolderImage(productId: string, path: string): Promise<R
     if (!isText(path, 300)) throw new UserError("Choose a file from the list.");
     return saveFile(product.id, path, await readFolderImage(product, path), `file ${path}`);
   });
+}
+
+export async function listAssetVersionsAction(assetId: string): Promise<Result<Asset[]>> {
+  return act(async () => listVersions(isText(assetId, 200) ? assetId : ""), { refresh: false });
+}
+
+export async function addAssetVersionAction(rootId: string, form: FormData, explicitLanguage?: string | null): Promise<Result<AddedVersion>> {
+  return act(async () => {
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new UserError("That file is empty.");
+    return addAssetVersion(rootId, file.name, Buffer.from(await file.arrayBuffer()), explicitLanguage);
+  });
+}
+
+export async function undoAddAssetVersionAction(addedId: string, replacedId: string | null, previousRootId: string | null): Promise<Result> {
+  return act(async () => { await undoAddAssetVersion(addedId, replacedId, previousRootId); return undefined; });
+}
+
+export async function relabelAssetVersionAction(id: string, language: string | null): Promise<Result<{ asset: Asset; replacedId: string | null; previousLanguage: string | null }>> {
+  return act(async () => relabelAssetVersion(id, language));
+}
+
+export async function undoRelabelAssetVersionAction(id: string, previousLanguage: string | null, replacedId: string | null): Promise<Result> {
+  return act(async () => { await undoRelabelAssetVersion(id, previousLanguage, replacedId); return undefined; });
+}
+
+export async function removeAssetVersionAction(id: string): Promise<Result<RemovedVersion>> {
+  return act(async () => removeAssetVersion(id));
+}
+
+export async function undoRemoveAssetVersionAction(info: RemovedVersion): Promise<Result> {
+  return act(async () => { await undoRemoveAssetVersion(info); return undefined; });
+}
+
+export async function setPictureRemovedAction(id: string, removed: boolean): Promise<Result<string[]>> {
+  return act(async () => setPictureRemoved(id, removed === true));
+}
+
+export async function pickAssetVersionAction(productId: string, idOrFile: string, language: string): Promise<Result<VersionPick | null>> {
+  return act(async () => pickVersionForLanguage((await productOf(productId)).id, idOrFile, language), { refresh: false });
 }

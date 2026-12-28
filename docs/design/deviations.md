@@ -34,3 +34,7 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Places · table | Longer lists load with Show more. A row shows the first fact about the audience; the open place has all of it | 3,000 places do not fit one page or one line |
 | Places · place open | An Audience row, a delete button, and "Take off the list" on the post | Not drawn on the canvas |
 | Places · column heading | Opens "What is this product?", where its fit tags are changed | Not drawn on the canvas |
+| Languages · composer | The language button sits next to Goes to in the existing composer. There is no large picture on the left | The board was drawn on an older composer |
+| Languages · Writing rules | A posting time rule shows its hours and whose clock they use, and New rule can set them | Not drawn on the canvas |
+| Languages · picture panel | A picture whose language isn't known shows "Not known". Pictures the product has come before empty slots. "Make a post from it" is at the bottom | Older pictures have no language yet, and clicking a card used to open a post |
+| Languages · times | Free times also show the reader's time when it differs from the owner's | Not drawn on the canvas |

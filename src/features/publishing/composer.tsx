@@ -1,19 +1,32 @@
 "use client";
-import { ComposerField, ComposerFooter, NotReady } from "@/components/shared";
+import { ComposerField, ComposerFooter, LanguagePicker, NotReady } from "@/components/shared";
 import { Button, ComposeDialog, IconButton, Inline, Link, Menu, Pill, Text, TextButton, type MenuItem } from "@/components/ui";
 import { ChannelFixes, PartList } from "./part-list";
 import { listNames } from "./post-checks";
 import { TimePicker, timeNote } from "./time-picker";
 import { useComposer, type ComposerProps, type ComposerState } from "./use-composer";
 
-function ChannelField({ c, channels, accountsHref, isPost }: { c: ComposerState; accountsHref: string; channels: ComposerProps["channels"]; isPost: boolean }) {
-  if (!channels.length) return <ComposerField label="Goes to"><Text variant="small" tone="secondary">No accounts for this product yet. <Link href={accountsHref}>Pick one in this product&apos;s settings</Link>.</Text></ComposerField>;
-  return (
-    <ComposerField label="Goes to">
-      <Inline gap={1.5}>
-        {channels.map((x) => <Pill key={x.id} pressed={c.channelIds.includes(x.id)} icon={c.checks.broken.includes(x) ? "warning" : undefined} disabled={isPost} onClick={() => c.turn(x.id, !c.channelIds.includes(x.id))}>{x.label}</Pill>)}
-      </Inline>
+function ChannelField({ c, channels, accountsHref, productName, isPost }: { c: ComposerState; accountsHref: string; channels: ComposerProps["channels"]; productName: string; isPost: boolean }) {
+  const picker = (
+    <ComposerField label="Language">
+      <LanguagePicker value={c.language} productLanguages={c.knownLanguages} productName={productName} disabled={isPost} onChange={c.changeLanguage} />
     </ComposerField>
+  );
+  if (!channels.length) return (
+    <Inline gap={6} align="start">
+      <ComposerField label="Goes to"><Text variant="small" tone="secondary">No accounts for this product yet. <Link href={accountsHref}>Pick one in this product&apos;s settings</Link>.</Text></ComposerField>
+      {picker}
+    </Inline>
+  );
+  return (
+    <Inline gap={6} align="start">
+      <ComposerField label="Goes to">
+        <Inline gap={1.5}>
+          {channels.map((x) => <Pill key={x.id} pressed={c.channelIds.includes(x.id)} icon={c.checks.broken.includes(x) ? "warning" : undefined} disabled={isPost} onClick={() => c.turn(x.id, !c.channelIds.includes(x.id))}>{x.label}</Pill>)}
+        </Inline>
+      </ComposerField>
+      {picker}
+    </Inline>
   );
 }
 
@@ -66,7 +79,7 @@ export function Composer(props: ComposerProps) {
   return (
     <ComposeDialog size="write" open={c.open} onOpenChange={(open) => { if (!open) c.close(); }} title={{ new: "New post", draft: "Draft", post: "Edit post" }[data.mode]}
       actions={rare.length > 0 && <Menu trigger={<IconButton icon="more" label="More" variant="quiet" />} items={rare} />}>
-      <ChannelField c={c} channels={channels} accountsHref={props.accountsHref} isPost={isPost} />
+      <ChannelField c={c} channels={channels} accountsHref={props.accountsHref} productName={props.productName} isPost={isPost} />
       {!locked && c.checks.hasContent && <ChannelFixes c={c} isPost={isPost} />}
       <PartList c={c} data={data} channels={channels} link={props.link} locked={locked} isPost={isPost} />
       <Footer c={c} props={props} />

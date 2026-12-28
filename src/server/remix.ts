@@ -1,5 +1,6 @@
 import "server-only";
 import { cleanAnswer } from "@/lib/blanks";
+import { activeLanguage, inLanguage, languageCode } from "@/lib/languages";
 import { blanksOf } from "@/lib/remix-post";
 import { asksStory, learnedFromLook, mergeLearned, pickedOf, roundNames } from "@/lib/remix-rules";
 import type { Learned, RemixRoundName, RemixSession, Story } from "@/lib/types";
@@ -37,15 +38,25 @@ const store = async (session: RemixSession) => {
   return next;
 };
 
-export async function startRemix(productId: string, formatId: string, assetId: string | null): Promise<RemixSession> {
+export async function startRemix(productId: string, formatId: string, assetId: string | null, rawLanguage?: string | null): Promise<RemixSession> {
   await ensureStarterFormats();
   const [product, format, asset] = await Promise.all([getProduct(productId), getFormat(formatId), assetId ? getAsset(assetId) : null]);
   if (!product) throw new UserError("This product no longer exists.");
   if (!format || format.type === "apps") throw new UserError("This format no longer exists. Pick another one.");
   if (format.channel !== "threads") throw new UserError("Tentacle writes for Threads today. Pick a Threads format.");
   if (assetId && asset?.productId !== productId) throw new UserError("This asset no longer exists. Pick another one.");
+  const language = rawLanguage ? languageCode(rawLanguage) : activeLanguage(product);
+  if (rawLanguage && !language) throw new UserError(`“${rawLanguage}” isn't a language code. Try en, vi, ja or pt-BR.`);
   const now = Date.now();
-  return store({ id: newId(), productId, formatId, assetId, rounds: [], learned: [], draftId: null, brief: emptyBrief, createdAt: now, updatedAt: now });
+  return store({ id: newId(), productId, formatId, assetId, rounds: [], learned: [], draftId: null, brief: { ...emptyBrief, language }, createdAt: now, updatedAt: now });
+}
+
+export async function setRemixLanguage(sessionId: string, rawLanguage: string): Promise<RemixSession> {
+  const session = await mustGetIdle(sessionId);
+  const language = languageCode(rawLanguage);
+  if (!language) throw new UserError(`“${rawLanguage}” isn't a language code. Try en, vi, ja or pt-BR.`);
+  if (session.brief.language === language) return session;
+  return store(await keepDraft({ ...session, brief: { ...session.brief, language } }));
 }
 
 const picksBefore = (session: RemixSession, index: number) => session.rounds.slice(0, index).map((r) => r.pickedId).join();
@@ -57,9 +68,11 @@ async function write(session: RemixSession, round: RemixRoundName, steering: str
   ]);
   if (!product || !format) throw new UserError("This remix no longer has its product or format.");
   if (format.channel !== "threads") throw new UserError("Tentacle writes for Threads today. Pick a Threads format.");
-  const [memory, saved] = await Promise.all([memoryPrompt(session.productId, format.channel, format.id), listMemory(session.productId)]);
+  const language = session.brief.language ?? activeLanguage(product);
+  const [memory, saved] = await Promise.all([memoryPrompt(session.productId, format.channel, format.id, language), listMemory(session.productId)]);
+  const hooks = saved.filter((m) => m.part === "hook" && (!m.channel || m.channel === format.channel) && inLanguage(m.languages, language)).map((m) => m.text);
   if (asksStory(format.type) && !session.brief.story) throw new UserError("Say what happened first.");
-  const { variants, pickedId, learned, brief } = await writeOptions({ round, product, format, memory, saved, asset, session, steering });
+  const { variants, pickedId, learned, brief } = await writeOptions({ round, product, format, memory, saved, asset, session, steering, language, hooks });
 
   const latest = await mustGet(session.id);
   if (picksBefore(latest, index) !== picksBefore(session, index)) throw new UserError("You picked something else in the meantime. Try again.");
@@ -68,7 +81,7 @@ async function write(session: RemixSession, round: RemixRoundName, steering: str
   const evidence = steering ? "from your words" : `from round ${index}`;
   return store({
     ...latest,
-    rounds: [...latest.rounds.slice(0, index), { name: round, variants, pickedId, steering }], brief: { ...latest.brief, ...brief },
+    rounds: [...latest.rounds.slice(0, index), { name: round, variants, pickedId, steering }], brief: { ...latest.brief, language, ...brief },
     learned: mergeLearned(latest.learned, lessons.map((l) => ({ ...l, evidence })), saved.map((m) => m.text)),
   });
 }

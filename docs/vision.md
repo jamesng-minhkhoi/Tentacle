@@ -15,10 +15,11 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 - **A content scheduler** inside Socials: queue the post and Buffer publishes it.
 - **A `tentacle` command** so Claude can do the everyday work for me: look at numbers, save drafts and facts, and line up a week of posts. Nothing goes out until I say yes to that exact list (2026-12-29).
 - **Formats** are shared across products. I can build and preview a format for Threads, Reddit, X, YouTube or LinkedIn. Each product keeps its own hooks and rules for all or some formats on one channel. Remix writes only for Threads, grouping ordered parts into posts and the hooks and rules that fit (2026-12-28).
-- **In v1, seven Threads formats:** thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Tentacle never makes up a fact, a number or a story: it leaves a blank for me to fill. Posts are in English. Slideshows and video come later (decided 2026-12-23).
+- **In v1, seven Threads formats:** thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Tentacle never makes up a fact, a number or a story: it leaves a blank for me to fill. Slideshows and video come later (decided 2026-12-23).
+- **Posts in any language.** Each product has its own languages, and every post has one. Formats work in every language; a tone line, rule or hook can be kept to some. One picture can have a version per language, times follow the reader's time zone, and results compare by language, format and hook (2026-12-29).
 - **An overview per product** that shows what's going on with it.
 - **Development and Revenue show real numbers** (decided 2026-12-23): Development reads GitHub through the `gh` login on this Mac, Revenue adds up RevenueCat (the app stores, one key per product) and Polar (my own checkout, one token for all). All of them only read.
-- **Search, inside Growth:** how people find a product through Google, the app stores and AI answers. It shows the numbers, says what to fix next, and drafts each fix for me to approve (decided and built 2026-12-23).
+- **Search, inside Growth:** how people find a product through Google, the app stores and AI answers. It shows the numbers, says what to fix next, and drafts each fix for me to approve (decided and built 2026-12-23). It also shows which parts of the store page are still in English for each language (2026-12-29).
 - **Later: workflows** (autopilots, like n8n) that automate the repeat work, using the AI CLI agents I already pay for.
 - **An inbox** that brings everything needing my decision to one place.
 

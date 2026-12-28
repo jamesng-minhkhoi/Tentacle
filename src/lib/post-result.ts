@@ -1,3 +1,4 @@
+import { languageLabel } from "./languages";
 import type { Post } from "./types";
 
 const day = 86_400_000;
@@ -57,4 +58,32 @@ export function verdictOf({ count, normal }: Pick<PostResult, "count" | "normal"
   if (ratio >= 1.2) return { title: "This post got more likes and replies than your normal post.", better: true };
   if (ratio >= 0.8) return { title: `This post got about as many ${end}`, better: false };
   return { title: "This post got fewer likes and replies than your normal post.", better: false };
+}
+
+export type CompareBy = "language" | "format" | "hook";
+export type CompareRow = { key: string | null; label: string; posts: number; medianViews: number | null; note: string | null };
+export const compareMinPosts = 5;
+
+const groupKey = (post: Post, by: CompareBy) => (by === "language" ? post.language ?? null : by === "format" ? post.formatName ?? null : post.hook ?? null);
+const groupLabel = (key: string | null, by: CompareBy) => {
+  if (key) return by === "language" ? languageLabel(key) : key;
+  return by === "language" ? "Not labelled" : by === "format" ? "No format" : "No hook";
+};
+
+/** Groups published posts by language, format or hook, with median views when at least 5 posts have views. */
+export function comparePosts(posts: Post[], by: CompareBy): CompareRow[] {
+  const groups = new Map<string | null, Post[]>();
+  for (const post of posts) {
+    const key = groupKey(post, by);
+    const list = groups.get(key);
+    if (list) list.push(post);
+    else groups.set(key, [post]);
+  }
+  return [...groups.entries()].map(([key, list]): CompareRow => {
+    const views = list.flatMap((p) => (p.metrics.views === undefined ? [] : [p.metrics.views]));
+    const enough = views.length >= compareMinPosts;
+    const medianViews = enough ? median(views) : null;
+    const note = enough ? null : list.length >= compareMinPosts && !views.length ? "no views yet" : "too few to compare";
+    return { key, label: groupLabel(key, by), posts: list.length, medianViews, note };
+  }).sort((a, b) => (b.medianViews ?? -1) - (a.medianViews ?? -1) || b.posts - a.posts || a.label.localeCompare(b.label));
 }

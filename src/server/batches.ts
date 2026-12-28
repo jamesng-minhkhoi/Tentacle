@@ -1,11 +1,14 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { swapMediaForLanguage } from "@/lib/asset-versions";
+import { languageName } from "@/lib/languages";
 import { partsOf, tidyParts } from "@/lib/thread";
 import { serviceLabel } from "@/lib/threads-limits";
-import type { Channel, Draft, Post, Product } from "@/lib/types";
+import type { Asset, Channel, Draft, Post, Product } from "@/lib/types";
 import { isUserError, UserError } from "./action";
 import { getConnection } from "./connections";
 import { claimBatch, getBatch, insertBatch, saveOutcome, type Batch, type BatchItem, type BatchOutcome } from "./db/batches";
+import { listAssets } from "./db/create";
 import { listAllPosts, listGroup } from "./db/posts";
 import { listProductChannels } from "./db/products";
 import { assertReady, openDraft, sendOpenDraft } from "./drafts";
@@ -20,7 +23,7 @@ const mostPosts = 30;
 const titleOf = (draft: Draft) => draft.title || draft.caption.split("\n")[0].slice(0, 60) || "Untitled";
 export const channelLabelOf = (c: Channel) => `${serviceLabel(c.service)} ${c.displayName || c.name}`;
 
-/** Changes when any word, picture, channel or time does. Pictures count by what is in the file. */
+/** Changes when any word, picture, channel, time, language, format or hook does. Pictures count by what is in the file. */
 async function fingerprint(draft: Draft, dueAt: number) {
   const parts = await Promise.all(tidyParts(partsOf(draft)).map(async (p) => ({
     text: p.text,
@@ -30,7 +33,18 @@ async function fingerprint(draft: Draft, dueAt: number) {
       return [createHash("sha256").update(file.bytes).digest("hex"), m.alt ?? ""];
     })),
   })));
-  return createHash("sha256").update(JSON.stringify([draft.productId, parts, [...draft.channelIds].sort(), [...draft.joined].sort(), dueAt])).digest("hex");
+  return createHash("sha256").update(JSON.stringify([
+    draft.productId, parts, [...draft.channelIds].sort(), [...draft.joined].sort(),
+    draft.language ?? null, draft.formatName ?? null, draft.hook ?? null, dueAt,
+  ])).digest("hex");
+}
+
+function mediaWarnings(draft: Draft, assets: Asset[]): string[] {
+  if (!draft.language) return [];
+  const allMedia = tidyParts(partsOf(draft)).flatMap((p) => p.media);
+  const { missing } = swapMediaForLanguage(allMedia, assets, draft.language);
+  const target = languageName(draft.language);
+  return missing.map((m) => `Picture “${m.name}” has no ${target} version${m.usingLanguage ? ` (using ${languageName(m.usingLanguage)})` : ""}.`);
 }
 
 /** A stand-in for a post on this list, so the next one can't take its time or its place in the queue. */
@@ -59,7 +73,7 @@ async function giveTimes(drafts: Draft[], picks: Pick[]) {
   const taken = new Set(picks.flatMap((p) => p.dueAt ?? []));
   const list: { draft: Draft; dueAt: number }[] = [];
   for (const [i, draft] of drafts.entries()) {
-    const dueAt = picks[i].dueAt ?? (await readTimes(draft.channelIds)).free.find((at) => !taken.has(at));
+    const dueAt = picks[i].dueAt ?? (await readTimes(draft.channelIds, null, { language: draft.language, formatName: draft.formatName })).free.find((at) => !taken.has(at));
     if (dueAt === undefined) throw new UserError(`There is no free time left for “${titleOf(draft)}”. Give it one, like ${draft.id.slice(0, 8)}@2027-01-31T18:30.`);
     taken.add(dueAt);
     list.push({ draft, dueAt });
@@ -76,9 +90,10 @@ export async function prepareBatch(product: Product, picks: Pick[]): Promise<Bat
   if (drafts.some((d) => d.productId !== product.id)) throw new UserError(`Every draft on this list must belong to ${product.name}.`);
   const list = await giveTimes(drafts, picks);
   await checkList(list);
-  const channels = await listProductChannels(product.id);
+  const [channels, assets] = await Promise.all([listProductChannels(product.id), listAssets(product.id)]);
   const items = await Promise.all(list.map(async ({ draft, dueAt }): Promise<BatchItem> => ({
     draftId: draft.id, title: titleOf(draft), dueAt, joined: draft.joined, parts: tidyParts(partsOf(draft)), print: await fingerprint(draft, dueAt),
+    language: draft.language ?? null, formatName: draft.formatName ?? null, hook: draft.hook ?? null, warnings: mediaWarnings(draft, assets),
     channels: channels.filter((c) => draft.channelIds.includes(c.id)).map((c) => ({ id: c.id, label: channelLabelOf(c) })),
   })));
   const batch: Batch = { id: `${product.slug}-${randomBytes(3).toString("hex")}`, productId: product.id, items, createdAt: Date.now(), sentAt: null, outcome: [], replacedBy: null };

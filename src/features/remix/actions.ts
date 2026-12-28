@@ -4,7 +4,7 @@ import { maxSteering, roundNames } from "@/lib/remix-rules";
 import type { Learned, RemixRoundName, RemixSession, Result, Story } from "@/lib/types";
 import { act, UserError } from "@/server/action";
 import { listMemory, saveMemory, setMemoryRemoved } from "@/server/db/create";
-import { answerBlank, changeLearned, finishRemix, pickVariant, startRemix, tellStory, writeRound } from "@/server/remix";
+import { answerBlank, changeLearned, finishRemix, pickVariant, setRemixLanguage, startRemix, tellStory, writeRound } from "@/server/remix";
 
 /** Actions are open endpoints, so nothing about the arguments is taken for granted. */
 function id(value: unknown): string {
@@ -22,8 +22,12 @@ function learnedText(value: unknown): string {
   return text;
 }
 
-export async function begin(productId: string, formatId: string, assetId: string | null): Promise<Result<RemixSession>> {
-  return act(() => startRemix(id(productId), id(formatId), assetId ? id(assetId) : null));
+export async function begin(productId: string, formatId: string, assetId: string | null, language?: string | null): Promise<Result<RemixSession>> {
+  return act(() => startRemix(id(productId), id(formatId), assetId ? id(assetId) : null, language ?? null));
+}
+
+export async function changeLanguage(sessionId: string, language: string): Promise<Result<RemixSession>> {
+  return act(() => setRemixLanguage(id(sessionId), id(language)));
 }
 
 export async function write(sessionId: string, round: RemixRoundName, steering: string | null): Promise<Result<RemixSession>> {

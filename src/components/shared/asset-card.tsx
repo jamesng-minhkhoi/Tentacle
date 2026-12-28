@@ -35,21 +35,32 @@ function Picture({ kind, file, mime, text }: { kind: AssetKind; file: string | n
   return <Glyph name={kind === "moment" ? "code" : "picture"} />;
 }
 
-/** One asset. The whole card is the link; rare actions sit in a menu that shows on hover or focus. */
-export function AssetCard({ href, name, detail, kind, file, mime, text, isNew, menu }: {
-  href: string; name: string; detail: string; kind: AssetKind; file: string | null; mime: string | null; text: string | null;
+/** One asset. The whole card is the link or button; rare actions sit in a menu that shows on hover or focus. */
+export function AssetCard({ href, onClick, selected, name, detail, kind, file, mime, text, isNew, menu }: {
+  href?: string; onClick?: () => void; selected?: boolean; name: string; detail: string; kind: AssetKind; file: string | null; mime: string | null; text: string | null;
   isNew?: boolean; menu: MenuItem[];
 }) {
+  const inner = (
+    <>
+      <span className={`relative flex h-39 w-full items-center justify-center overflow-hidden rounded-card ${tiles[kind]} ${selected ? "ring-2 ring-primary" : ""}`}>
+        <Picture kind={kind} file={file} mime={mime} text={text} />
+        {isNew && <span className="absolute top-2.5 left-2.5 rounded-full bg-canvas px-2.25 py-1 type-micro !font-medium text-tag-new">New</span>}
+      </span>
+      <span className="line-clamp-2 type-compact break-words">{name}</span>
+      <span className="-mt-1.25 truncate type-caption text-secondary">{detail}</span>
+    </>
+  );
   return (
     <li className="group relative min-w-0">
-      <Link href={href} unstyled className="focus-ring flex flex-col gap-2 rounded-card text-left text-primary">
-        <span className={`relative flex h-39 w-full items-center justify-center overflow-hidden rounded-card ${tiles[kind]}`}>
-          <Picture kind={kind} file={file} mime={mime} text={text} />
-          {isNew && <span className="absolute top-2.5 left-2.5 rounded-full bg-canvas px-2.25 py-1 type-micro !font-medium text-tag-new">New</span>}
-        </span>
-        <span className="line-clamp-2 type-compact break-words">{name}</span>
-        <span className="-mt-1.25 truncate type-caption text-secondary">{detail}</span>
-      </Link>
+      {onClick ? (
+        <button type="button" onClick={onClick} aria-pressed={selected} className="focus-ring flex w-full flex-col gap-2 rounded-card text-left text-primary">
+          {inner}
+        </button>
+      ) : (
+        <Link href={href ?? "#"} unstyled className="focus-ring flex flex-col gap-2 rounded-card text-left text-primary">
+          {inner}
+        </Link>
+      )}
       <div className="absolute top-2 right-2 opacity-0 transition-opacity duration-(--duration-quick) ease-(--ease-smooth-out) group-focus-within:opacity-100 group-hover:opacity-100 has-data-[state=open]:opacity-100">
         <Menu trigger={<IconButton icon="more" label={`Options for ${name}`} />} items={menu} />
       </div>

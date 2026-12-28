@@ -1,8 +1,10 @@
 import { EmptyState, FreeSlot, Page, PageBody, PageHeader, QueueDay, QueueList, QueueRow, StatusChip } from "@/components/shared";
+import { languageName, productLanguages } from "@/lib/languages";
 import { settingsOf } from "@/lib/modules";
 import { partsOf } from "@/lib/thread";
 import type { Channel } from "@/lib/types";
 import { dayTitle, formatTime, formatWhen } from "@/lib/when";
+import { listAssets } from "@/server/db/create";
 import { listPosts } from "@/server/db/posts";
 import { Composer } from "./composer";
 import { loadComposer, toComposerChannel } from "./composer-data";
@@ -15,7 +17,7 @@ function Row({ group, href, zone, now, channels }: { group: PostGroup; href: str
   const missed = failed && group.at !== null ? `was due ${formatWhen(group.at, now, zone)}` : null;
   return (
     <QueueRow at={group.at === null ? "Now" : formatTime(group.at, zone)} href={`${href}?post=${group.id}`} media={group.first.media[0]} text={group.first.caption} parts={partsOf(group.first).length} title={group.title}
-      detail={[group.first.formatName, group.channels, missed].filter(Boolean).join(" · ")} problem={failed ? failureText(group, channels) : undefined}
+      detail={[group.first.formatName, group.first.language && languageName(group.first.language), group.channels, missed].filter(Boolean).join(" · ")} problem={failed ? failureText(group, channels) : undefined}
       status={<StatusChip object="post" state={group.state === "failed" || group.state === "sending" ? group.state : "scheduled"} />}
       action={failed && !group.id.startsWith("buffer-") && <RetryButton ids={group.posts.filter((p) => p.state === "failed").map((p) => p.id)} />} />
   );
@@ -23,9 +25,10 @@ function Row({ group, href, zone, now, channels }: { group: PostGroup; href: str
 
 export async function QueueScreen(props: ScreenProps) {
   const { product, channels, buffer, zone, now, home, syncedAt } = await loadScreen(props);
-  const [posts, composer] = await Promise.all([
-    listPosts(product.id, ["scheduled", "sending", "failed"]), props.searchParams.then((q) => loadComposer(q, product, channels)),
+  const [posts, assets, query] = await Promise.all([
+    listPosts(product.id, ["scheduled", "sending", "failed"]), listAssets(product.id), props.searchParams,
   ]);
+  const composer = await loadComposer(query, product, channels, assets);
   const href = `${home}/queue`;
   const groups = groupPosts(posts, channels);
   const failed = groups.filter((g) => g.state === "failed");
@@ -51,7 +54,7 @@ export async function QueueScreen(props: ScreenProps) {
         </QueueList>
       </PageBody>
       <SyncOnOpen shownAt={syncedAt} />
-      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} link={product.siteUrl} backHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
+      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} productName={product.name} productLanguages={productLanguages(product)} assets={assets} link={product.siteUrl} backHref={href} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );
 }

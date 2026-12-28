@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { MemoryCard, ScopeChip, WritingGroup, WritingRow, PlaceRow, PlaceTable } from "@/components/shared";
+import { HoursChip, LanguageChip, MemoryCard, ScopeChip, WritingGroup, WritingRow, PlaceRow, PlaceTable } from "@/components/shared";
 import { Button, Menu, Text, TextButton } from "@/components/ui";
 import type { ChannelName } from "@/lib/channels";
+import { inLanguage } from "@/lib/languages";
 import { channelFixedRules, placeStatsFor } from "@/lib/starter-writing";
 import { builtIns } from "@/lib/topics";
 import { appliesTo } from "@/lib/composer";
@@ -48,19 +49,25 @@ export function RedditPlaces({ memory }: { memory: ReturnType<typeof useMemory> 
   </>;
 }
 
-export function FormatsWriting({ memory, channel, formats, part, current, onAdd }: {
+export function FormatsWriting({ memory, channel, formats, part, current, language, productLanguages, productName, onAdd }: {
   memory: ReturnType<typeof useMemory>; channel: ChannelName; formats: Format[];
-  part: "hook" | "rule"; current?: string; onAdd: () => void;
+  part: "hook" | "rule"; current?: string; language?: string | null; productLanguages?: string[]; productName?: string; onAdd: () => void;
 }) {
   const library = current === undefined;
-  const items = memory.of(part, channel).filter(m => library || appliesTo(m, current))
+  const items = memory.of(part, channel)
+    .filter(m => (library || appliesTo(m, current)) && (!language || inLanguage(m.languages, language)))
     .sort((a, b) => Number(a.evidence === "Starter") - Number(b.evidence === "Starter") || Number(!a.scope) - Number(!b.scope));
   const fixed = part === "rule" && library && channelFixedRules[channel];
   return (
     <WritingGroup part={part} library={library} onAdd={onAdd}>
       {items.map(item => (
         <WritingRow key={item.id} text={item.text} evidence={library ? item.evidence : undefined}
-          hook={part === "hook"} max={parts[part].max} onEdit={text => memory.edit(item, text)} onRemove={() => memory.remove(item)}>
+          hook={part === "hook"} max={parts[part].max} onEdit={text => memory.edit(item, text)} onRemove={() => memory.remove(item)}
+          hours={item.hours ? <HoursChip hours={item.hours} onChange={next => memory.setHours(item, next)} /> : undefined}
+          language={productLanguages ? (
+            <LanguageChip languages={item.languages} productLanguages={productLanguages} productName={productName}
+              subtleWhenAll onChange={library ? next => memory.setLanguages(item, next) : undefined} />
+          ) : undefined}>
           <ScopeChip formats={formats} scope={item.scope ?? null} library={library} onChange={scope => memory.scope(item, scope)} />
         </WritingRow>
       ))}

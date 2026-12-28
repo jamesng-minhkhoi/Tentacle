@@ -97,7 +97,8 @@ When I make a post, I want it built from my product's own icon, screenshots, art
 When Tentacle writes for me, I want it in my language and my way of talking, so I don't rewrite every line.
 
 - [x] Formats › Writing rules shows Tone, Rules, Hooks in order. Sounds like, Words to avoid and Posts you wrote apply everywhere by default. I can limit each entry to this channel.
-- [ ] I set the language per product: Vietnamese, English, or both mixed. v1 is English only
+- [x] Each product has its own languages, any of them. Every post has one, picked before writing (2026-12-29)
+- [x] A tone line, rule or hook works in every language unless I limit it. If two disagree, the limited one wins, except the locked "Always" rules
 - [ ] I can paste posts I wrote myself as examples of how I sound
 - [ ] After 5 examples, Learn my voice proposes up to 6 voice rules (casing, pronouns, sentence length, recurring jokes), each showing its evidence: my posts or my edits. I can fix or remove any of them, with Undo
 - [ ] When I rewrite a generated line, the change counts as evidence for Voice

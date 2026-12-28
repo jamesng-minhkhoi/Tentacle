@@ -1,5 +1,6 @@
 import { dayLabel, plural, type Trend } from "@/lib/days";
 import { addDays, daysBetween, type DayCount, type SitePages, type SiteStatus, type StoreListing } from "@/lib/search";
+import type { StorePageRow } from "@/lib/store-page";
 import { dayKey, formatDateTime, formatTime, localZone } from "@/lib/when";
 import { downReason } from "@/server/search/rank";
 import { botNames } from "@/server/search/read-page";
@@ -94,4 +95,34 @@ export function siteChecks(site: SitePages): Check[] {
 /** One amount a day, for the chart. */
 export function clicksPerDay(days: DayCount[], count: number) {
   return lastDays(days, count).days.map((d) => ({ day: d.day, label: dayLabel(d.day), value: d.value }));
+}
+
+function listEnglish(rows: StorePageRow[], field: "nameState" | "descriptionState" | "screenshotsState", label: string, state: StorePageRow["nameState"] = "english") {
+  const names = rows.filter((r) => r[field] === state).map((r) => r.label);
+  return names.length ? `${label}: ${names.join(", ")}.` : null;
+}
+
+/** One short line above the store-page table saying what is still in English or unreadable. */
+export function storePageSummary(rows: StorePageRow[]): string {
+  const base = rows.find((r) => r.nameState === "base" || r.descriptionState === "base" || r.screenshotsState === "base");
+  if (!base) return "Couldn't read the English store page, so other languages can't be compared yet.";
+  const others = rows.filter((r) => r.language !== base.language);
+  if (!others.length) return "Only English is set for this product.";
+  if (others.every((r) => r.nameState === "unknown" && r.descriptionState === "unknown" && r.screenshotsState === "unknown")) {
+    return "Couldn't read the other store pages yet.";
+  }
+  const allShotsEnglish = others.every((r) => r.screenshotsState === "english");
+  const parts: string[] = [];
+  if (allShotsEnglish) {
+    parts.push(base.screenshotCount ? `All ${base.screenshotCount} screenshots are still in English on every other language.` : "Screenshots are still in English on every other language.");
+  }
+  const names = listEnglish(others, "nameState", "Name still in English");
+  const descs = listEnglish(others, "descriptionState", "Description still in English");
+  const shots = allShotsEnglish ? null : listEnglish(others, "screenshotsState", "Screenshots still in English");
+  const someShots = listEnglish(others, "screenshotsState", "Some screenshots still in English", "some-english");
+  for (const part of [names, descs, shots, someShots]) if (part) parts.push(part);
+  if (!parts.length && others.some((r) => r.nameState === "unknown" || r.descriptionState === "unknown" || r.screenshotsState === "unknown")) {
+    return "Some store pages couldn't be read yet.";
+  }
+  return parts.length ? parts.join(" ") : "Every language has its own name, description and screenshots.";
 }

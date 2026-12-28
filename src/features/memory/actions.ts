@@ -1,8 +1,10 @@
 "use server";
 import { channelLabels, checkChannelForPart, isChannelName, type ChannelName } from "@/lib/channels";
 import { copyParts } from "@/lib/composer";
+import { languageCode } from "@/lib/languages";
+import { checkPostingHours } from "@/lib/posting-hours";
 import { normalizeSubreddit } from "@/lib/starter-writing";
-import type { MemoryItem, MemoryPart, Result } from "@/lib/types";
+import type { MemoryItem, MemoryPart, PostingHours, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
 import { newId, run } from "@/server/db";
 import { listFormats, listMemory, saveFormat, saveMemory, setFormatRemoved, setMemoryRemoved } from "@/server/db/create";
@@ -25,13 +27,18 @@ function checkText(text: unknown, part: MemoryPart): string {
   return clean;
 }
 
-export async function addMemory(productId: string, part: MemoryPart, text: string, channel: ChannelName | null = null, scope: string[] | null = null): Promise<Result<string>> {
+export async function addMemory(
+  productId: string, part: MemoryPart, text: string, channel: ChannelName | null = null,
+  scope: string[] | null = null, languages: string[] | null = null, hours: PostingHours | null = null,
+): Promise<Result<string>> {
   return act(async () => {
     const product = await productOf(productId);
     if (!isPart(part)) throw new UserError("Choose where this belongs.");
     const scoped = checkChannelForPart(part, channel);
     if (!scoped.ok) throw new UserError(scoped.error);
     await validateScope(part, scoped.channel, scope);
+    const cleanLanguages = cleanMemoryLanguages(part, languages);
+    const cleanHours = cleanMemoryHours(part, hours);
     let clean = checkText(text, part);
     if (part === "place") {
       const sub = normalizeSubreddit(clean);
@@ -41,9 +48,24 @@ export async function addMemory(productId: string, part: MemoryPart, text: strin
       clean = sub;
     }
     const id = newId();
-    await saveMemory({ id, productId: product.id, part, scope, channel: scoped.channel, text: clean, evidence: parts[part].evidence, createdAt: Date.now() });
+    await saveMemory({ id, productId: product.id, part, scope, languages: cleanLanguages, hours: cleanHours, channel: scoped.channel, text: clean, evidence: parts[part].evidence, createdAt: Date.now() });
     return id;
   });
+}
+
+function cleanMemoryLanguages(part: MemoryPart, languages: string[] | null): string[] | null {
+  if (languages === null || !languages.length) return null;
+  if (part === "context" || part === "never" || part === "place") throw new UserError("Only rules, hooks, tone and pasted posts have a language.");
+  if (!Array.isArray(languages) || languages.some((l) => !languageCode(l))) throw new UserError("Pick valid language codes.");
+  return [...new Set(languages.map((l) => languageCode(l) ?? l))];
+}
+
+function cleanMemoryHours(part: MemoryPart, hours: PostingHours | null): PostingHours | null {
+  if (hours === null) return null;
+  if (part !== "rule") throw new UserError("Only posting rules can set hours.");
+  const clean = checkPostingHours(hours);
+  if (!clean) throw new UserError("Enter valid hours like 18:00 to 21:00 and a valid time zone.");
+  return clean;
 }
 
 async function validateScope(part: MemoryPart, channel: ChannelName | null, scope: string[] | null) {
@@ -170,10 +192,40 @@ export async function copyFromThreads(productId: string, toChannel: ChannelName)
   });
 }
 
-export async function learnMyVoice(productId: string, channel: ChannelName | null = null): Promise<Result<string[]>> {
+export async function learnMyVoice(productId: string, channel: ChannelName | null = null, language: string | null = null): Promise<Result<string[]>> {
   return act(async () => {
     if (channel !== null && !isChannelName(channel)) throw new UserError("Choose a channel.");
-    return learnVoice((await productOf(productId)).id, channel);
+    const lang = language ? languageCode(language) : null;
+    if (language && !lang) throw new UserError("Choose a valid language code.");
+    return learnVoice((await productOf(productId)).id, channel, lang);
+  });
+}
+
+export async function setMemoryLanguages(productId: string, id: string, languages: string[] | null): Promise<Result> {
+  return act(async () => {
+    const product = await productOf(productId);
+    const item = (await listMemory(product.id)).find((m) => m.id === id);
+    if (!item || item.part === "context" || item.part === "never" || item.part === "place") {
+      throw new UserError("Only rules, hooks, tone and pasted posts have a language.");
+    }
+    if (languages !== null && (!Array.isArray(languages) || languages.some((l) => !languageCode(l)))) {
+      throw new UserError("Pick valid language codes.");
+    }
+    const clean = languages?.length ? [...new Set(languages.map((l) => languageCode(l) ?? l))] : null;
+    await saveMemory({ ...item, languages: clean });
+    return undefined;
+  });
+}
+
+export async function setMemoryHours(productId: string, id: string, hours: PostingHours | null): Promise<Result> {
+  return act(async () => {
+    const product = await productOf(productId);
+    const item = (await listMemory(product.id)).find((m) => m.id === id);
+    if (!item || item.part !== "rule") throw new UserError("Only posting rules can set hours.");
+    const clean = hours === null ? null : checkPostingHours(hours);
+    if (hours !== null && !clean) throw new UserError("Enter valid hours like 18:00 to 21:00 and a valid time zone.");
+    await saveMemory({ ...item, hours: clean });
+    return undefined;
   });
 }
 

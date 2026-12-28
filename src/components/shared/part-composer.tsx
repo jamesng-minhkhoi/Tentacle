@@ -1,15 +1,17 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { Icon, Menu, type MenuItem } from "@/components/ui";
+import { Icon, Menu, Popover, type MenuItem } from "@/components/ui";
 import type { FormatPart } from "@/lib/types";
 
 export function AddLine({ label, onClick }: { label: string; onClick: () => void }) {
   return <button type="button" onClick={onClick} className="focus-ring inline-flex h-8 items-center gap-1.5 self-start rounded-sm type-label hover:underline"><Icon name="plus" size="sm" />{label}</button>;
 }
 
-export function PartComposer({ name, status, reason, onName, onSave, onRemove, children }: {
-  name: string; status: string; reason: string; onName: (name: string) => void; onSave: () => void; onRemove: () => void; children: ReactNode;
+export function PartComposer({ name, status, reason, onName, onSave, onRemove, languageMenu, children }: {
+  name: string; status: string; reason: string; onName: (name: string) => void; onSave: () => void; onRemove: () => void; languageMenu?: ReactNode; children: ReactNode;
 }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreButton = <button type="button" aria-label="More" className="focus-ring grid size-8 place-items-center rounded-full text-neutral hover:bg-surface"><Icon name="more" /></button>;
   return (
     <section aria-label="Composer" className="flex min-w-0 flex-col gap-3 px-2 py-1.5">
       <div>
@@ -17,8 +19,18 @@ export function PartComposer({ name, status, reason, onName, onSave, onRemove, c
           <input aria-label="Format name" value={name} maxLength={60} onChange={e => onName(e.target.value)} onBlur={onSave}
             onKeyDown={enter} className="focus-ring min-w-0 flex-1 type-brand !leading-7 !tracking-[-.02em]" />
           <span role="status" className="type-caption text-secondary">{status}</span>
-          <Menu trigger={<button aria-label="More" className="focus-ring grid size-8 place-items-center rounded-full text-neutral hover:bg-surface"><Icon name="more" /></button>}
-            items={[{ label: "Remove format", onSelect: onRemove, danger: true }]} />
+          {languageMenu ? (
+            <Popover compact open={moreOpen} onOpenChange={setMoreOpen} label="Format options" trigger={moreButton}>
+              {languageMenu}
+              <div className="my-2 border-t border-border" />
+              <button type="button" onClick={() => { setMoreOpen(false); onRemove(); }}
+                className="focus-ring flex min-h-9 w-full items-center rounded-sm px-1 text-left type-compact text-danger hover:bg-surface">
+                Remove format
+              </button>
+            </Popover>
+          ) : (
+            <Menu trigger={moreButton} items={[{ label: "Remove format", onSelect: onRemove, danger: true }]} />
+          )}
         </div>
         <div className="type-small !leading-4.5 text-secondary">{reason}</div>
       </div>

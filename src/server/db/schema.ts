@@ -79,4 +79,21 @@ export const migrations: string[][] = [
     `CREATE TABLE lock (key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at INTEGER NOT NULL)`,
     `CREATE TABLE batch (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, items TEXT NOT NULL, created_at INTEGER NOT NULL, sent_at INTEGER, outcome TEXT, replaced_by TEXT)`,
   ],
+  // Languages: product list/current/provider, rule/format labels & examples, posting hours, draft/post metadata, and asset versions.
+  [
+    `ALTER TABLE product ADD COLUMN languages TEXT NOT NULL DEFAULT '["en"]'`,
+    `ALTER TABLE product ADD COLUMN language TEXT`,
+    `ALTER TABLE product ADD COLUMN apple_campaign TEXT`,
+    `ALTER TABLE memory_item ADD COLUMN languages TEXT`,
+    `ALTER TABLE memory_item ADD COLUMN hours TEXT`,
+    `ALTER TABLE format ADD COLUMN languages TEXT`,
+    `ALTER TABLE format ADD COLUMN examples TEXT`,
+    `ALTER TABLE draft ADD COLUMN language TEXT`,
+    `ALTER TABLE draft ADD COLUMN hook TEXT`,
+    `ALTER TABLE post ADD COLUMN language TEXT`,
+    `ALTER TABLE post ADD COLUMN hook TEXT`,
+    `ALTER TABLE asset ADD COLUMN language TEXT`,
+    `ALTER TABLE asset ADD COLUMN version_of TEXT`,
+    `UPDATE memory_item SET hours = '{"from":"18:00","to":"21:00","zone":null}' WHERE id LIKE 'starter:%:threads:evening' AND hours IS NULL`,
+  ],
 ];

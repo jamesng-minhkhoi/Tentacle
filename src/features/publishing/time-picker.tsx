@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { FixFirst } from "@/components/shared";
 import { Button, Input, Popover, PopoverRow, Stack, TextButton } from "@/components/ui";
+import { dualTimeLabel, hoursLabel } from "@/lib/posting-hours";
 import { isEvening, slotName, slotPart } from "@/lib/time-labels";
 import { formatWhen, fromInputTime, localZone, toInputTime } from "@/lib/when";
 import type { ComposerState } from "./use-composer";
@@ -14,6 +15,17 @@ function whenLabel({ c: { when, times }, now, zone }: Props) {
   if (when.mode === "now") return "now";
   if (when.mode === "schedule") return when.dueAt ? formatWhen(when.dueAt, now, zone) : "at a time you pick";
   return times?.free.length ? formatWhen(times.free[0], now, zone) : "in the next free slot";
+}
+
+/** "18:30 in Madrid", only when the readers' clock differs from the owner's. */
+function readerTime(at: number, ownerZone: string, readerZone?: string | null) {
+  if (!readerZone || readerZone === ownerZone) return "";
+  const label = dualTimeLabel(at, ownerZone, readerZone);
+  return label.includes(" in ") ? label.split(", ").slice(1).join(", ") : "";
+}
+
+function slotDisplay(at: number, now: number, ownerZone: string, readerZone?: string | null) {
+  return [slotName(at, now, ownerZone), readerTime(at, ownerZone, readerZone)].filter(Boolean).join(" · ");
 }
 
 /** The time in the footer is a button: free times first, then any other time. A taken time is never replaced quietly. */
@@ -37,7 +49,7 @@ export function TimePicker(props: Props) {
         </FixFirst>
       )}
       <Stack gap={0}>
-        {rows.map((at) => <PopoverRow key={at} note={isEvening(at, zone) ? "Free, evening" : "Free"} onClick={() => pick(at)}>{slotName(at, now, zone)}</PopoverRow>)}
+        {rows.map((at) => <PopoverRow key={at} note={isEvening(at, times?.readerZone ?? zone) ? "Free, evening" : "Free"} onClick={() => pick(at)}>{slotDisplay(at, now, zone, times?.readerZone)}</PopoverRow>)}
         {typing ? (
           <Input type="datetime-local" autoFocus aria-label={`Date and time in ${zone}`} min={toInputTime(now, zone)} defaultValue={typed ? toInputTime(typed, zone) : ""}
             onChange={(e) => setWhen({ mode: "schedule", dueAt: fromInputTime(e.target.value, zone) })} />
@@ -48,10 +60,16 @@ export function TimePicker(props: Props) {
   );
 }
 
+function dualNote(at: number | null | undefined, ownerZone: string, otherZone: string | null | undefined) {
+  const label = at ? readerTime(at, ownerZone, otherZone) : "";
+  return label && `${label}.`;
+}
+
 /** The quiet line under a time that is fine. */
 export function timeNote({ c: { when, times, selected }, zone }: Props) {
   if (when.mode === "now") return "You get 10 seconds to undo.";
   const at = when.mode === "schedule" ? when.dueAt : times?.free[0];
-  const good = at && isEvening(at, zone) && selected.some((c) => c.service === "threads") ? "18:00 to 21:00 looks good for Threads so far." : "";
-  return [when.mode === "queue" ? "Next free slot." : "", good].filter(Boolean).join(" ");
+  const rule = times?.ruleHours ? `Rule: ${hoursLabel(times.ruleHours)}.` : "";
+  const good = !rule && at && isEvening(at, zone) && selected.some((c) => c.service === "threads") ? "18:00 to 21:00 looks good for Threads so far." : "";
+  return [when.mode === "queue" ? "Next free slot." : "", dualNote(at, zone, times?.readerZone), rule, good].filter(Boolean).join(" ");
 }

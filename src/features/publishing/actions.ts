@@ -3,12 +3,13 @@ import type { PostMedia } from "@/lib/threads-limits";
 import { tidyParts } from "@/lib/thread";
 import type { Draft, Post, PostPart, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
+import { addAssetVersion, undoAddAssetVersion, type AddedVersion } from "@/server/assets";
 import { listGroup } from "@/server/db/posts";
 import { listProductChannels } from "@/server/db/products";
 import { assertPostable, readId, readParts, readTime } from "@/server/draft-input";
 import { hideDraft, sendOpenDraft, writeDraft, type DraftInput } from "@/server/drafts";
 import { saveMedia } from "@/server/media";
-import { readTimes, retryPost, syncPosts, undoSend, updateScheduled, type Times, type When } from "@/server/posts";
+import { readTimes, retryPost, syncPosts, undoSend, updateScheduled, type ReadTimesOptions, type Times, type When } from "@/server/posts";
 
 export const saveDraftAction = async (input: DraftInput): Promise<Result<Draft>> => act(() => writeDraft(input));
 
@@ -53,9 +54,22 @@ export async function updatePostAction(groupId: string, change: { parts?: PostPa
 export const retryPostAction = async (postId: string): Promise<Result<Post>> => act(() => retryPost(readId(postId)));
 
 /** Free and taken times on these channels. `except` is the post being edited. */
-export async function readTimesAction(channelIds: string[], except: string | null): Promise<Result<Times>> {
-  return act(async () => readTimes(Array.isArray(channelIds) ? channelIds.slice(0, 50).map(readId) : [], except === null ? null : readId(except)), { refresh: false });
+export async function readTimesAction(channelIds: string[], except: string | null, options?: ReadTimesOptions): Promise<Result<Times>> {
+  return act(async () => readTimes(Array.isArray(channelIds) ? channelIds.slice(0, 50).map(readId) : [], except === null ? null : readId(except), options), { refresh: false });
 }
 
 export const syncAction = async (force = false): Promise<Result<{ syncedAt: number | null; error: string | null }>> =>
   act(() => syncPosts({ force: force === true }));
+
+/** Adds a version of an asset picture for the post's language from Composer or Remix. */
+export async function addLanguagePictureAction(rootId: string, form: FormData, language: string): Promise<Result<AddedVersion>> {
+  return act(async () => {
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new UserError("That file is empty.");
+    return addAssetVersion(readId(rootId), file.name, Buffer.from(await file.arrayBuffer()), readId(language));
+  });
+}
+
+export async function undoLanguagePictureAction(addedId: string, replacedId: string | null, previousRootId: string | null): Promise<Result> {
+  return act(async () => { await undoAddAssetVersion(readId(addedId), replacedId, previousRootId); return undefined; });
+}

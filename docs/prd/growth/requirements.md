@@ -17,6 +17,7 @@ When I want more people to find a product, I want its Google, app store and AI-a
 - [x] "Fix next" lists the few changes with the most to gain, each with its reason and source
 - [x] Every fix opens as a draft with before and after. Website changes are prepared in the site's folder on this Mac; store text is ready to copy. Nothing goes live without my approval
 - [x] Checks whether AI crawlers can read the site, whether pages answer a question first, and whether `llms.txt` claims something the product doesn't do
+- [x] Shows the App Store name, description and first screenshots for each of the product's languages, flagging what is still in English (and "Not known" when a page can't be read)
 - [x] A source that isn't connected says so, and never shows zero
 - [ ] Google Play rating and reviews (Later). The store rating is the App Store one, from the US
 

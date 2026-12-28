@@ -18,6 +18,7 @@ Code: `src/server/search/` (reading and drafts), `src/features/search/` (screen)
 | Google Play | The same sign-in, plus the Play Console bucket name | Monthly install files |
 | App Store Connect | Team key: issuer ID, key ID, `.p8` text, and the vendor number | Daily sales reports, new reviews, keywords per language |
 | App Store rating | No key, Apple's public lookup | US rating and number of ratings |
+| App Store pages by language | No key, `apps.apple.com/<country>/app/id<id>?l=<lang>` | Store name, description, locale and iPhone screenshots per product language |
 | Vercel | No key: its deploys are recorded on GitHub, read through `gh` | Last production deploy |
 | Cloudflare | API token with Workers Scripts: Read, plus the account ID | Last deploy of the site's Worker |
 | The website | No key | Whether it answers, `robots.txt`, `llms.txt`, up to 60 pages from the sitemap |

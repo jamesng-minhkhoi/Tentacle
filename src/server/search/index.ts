@@ -1,6 +1,8 @@
 import "server-only";
 import { host, type AppleData, type ClaimCheck, type GoogleData, type SitePages, type SiteStatus, type StoreListing } from "@/lib/search";
+import { languagesToFetch, type StorePagesData } from "@/lib/store-page";
 import { dayKey } from "@/lib/days";
+import { productLanguages } from "@/lib/languages";
 import { isOn } from "@/lib/modules";
 import type { Product } from "@/lib/types";
 import { isUserError, UserError } from "../action";
@@ -16,6 +18,7 @@ import { askJson, searchStandIn, SourceError } from "./http";
 import { rankFixes } from "./rank";
 import { clearDays, lastDay, listDays, readKey, readSaved, refreshPart, save, saveDays, writeKey } from "./saved";
 import { readSitePages, readStatus } from "./site";
+import { readStorePages } from "./store-page";
 
 export { hasClient as hasGoogleClient };
 export { applyDraft, markFix, undoDraft };
@@ -23,6 +26,19 @@ export type { SourceState } from "./saved";
 type Listing = StoreListing & { appId: string };
 type Deploy = { at: number | null };
 type CloudflareKey = { token: string; account: string };
+
+const languagesOf = (product: Product) => languagesToFetch(productLanguages(product));
+
+async function refreshStorePages(product: Product) {
+  const listing = (await readSaved<Listing>(product.id, "listing"))?.data;
+  if (!listing?.appId) return false;
+  const languages = languagesOf(product);
+  const scope = [...languages].sort().join(",");
+  const before = await readSaved<StorePagesData>(product.id, "store-pages");
+  const complete = before?.data.appId === listing.appId && languages.every((lang) => before.data.pages.some((page) => page.language === lang));
+  const fetchedAt = !before ? null : complete ? before.fetchedAt : 0;
+  return refreshPart<StorePagesData>(product, "store-pages", freshFor.search, (prev) => readStorePages(listing.appId, languages, prev), { scope, fetchedAt });
+}
 
 const placeOf = async (product: Product) => {
   await refreshPart<Place>(product, "place", freshFor.deploys, () => findPlace(product));
@@ -159,6 +175,7 @@ export async function refreshSearch(product: Product, part: "quick" | "slow"): P
       await saveDays(id, "app-store", "installs", read.installs);
       return read.data;
     }),
+    async () => mobile && refreshStorePages(product),
   ];
   const results = await Promise.allSettled((part === "quick" ? quick : slow).map((read) => read()));
   const errors = results.flatMap((r) => (r.status === "rejected" ? [r.reason as unknown] : []));
@@ -179,12 +196,12 @@ export async function searchSources(productId: string) {
 const dataOf = async <T>(productId: string, part: string) => (await readSaved<T>(productId, part))?.data ?? null;
 
 async function savedParts(id: string) {
-  const [status, deploy, cloudflare, listing, site, google, apple, claims, place] = await Promise.all([
+  const [status, deploy, cloudflare, listing, site, google, apple, claims, place, storePages] = await Promise.all([
     dataOf<SiteStatus>(id, "status"), dataOf<Deploy>(id, "deploy"), dataOf<Deploy>(id, "cloudflare"), dataOf<Listing>(id, "listing"), dataOf<SitePages>(id, "pages"),
-    dataOf<GoogleData>(id, "google"), dataOf<AppleData>(id, "apple"), dataOf<ClaimCheck>(id, "claims"), dataOf<Place>(id, "place"),
+    dataOf<GoogleData>(id, "google"), dataOf<AppleData>(id, "apple"), dataOf<ClaimCheck>(id, "claims"), dataOf<Place>(id, "place"), dataOf<StorePagesData>(id, "store-pages"),
   ]);
   const deploys = [deploy?.at, cloudflare?.at].filter((at) => typeof at === "number");
-  return { status, listing: listing?.appId ? listing : null, site, google, apple, claims, place, deployedAt: deploys.length ? Math.max(...deploys) : null };
+  return { status, listing: listing?.appId ? listing : null, site, google, apple, claims, place, storePages, deployedAt: deploys.length ? Math.max(...deploys) : null };
 }
 
 async function savedDays(id: string) {
@@ -195,7 +212,7 @@ async function savedDays(id: string) {
 /** Everything the screen shows, from our own database. A module that is off adds nothing to it. Calls nobody. */
 export async function searchActivity(product: Product, now = Date.now()) {
   const [saved, days, done] = await Promise.all([savedParts(product.id), savedDays(product.id), doneFixes(product.id, now)]);
-  const parts = { ...saved, ...(!isOn(product, "website") && { status: null, site: null, claims: null, deployedAt: null }), ...(!isOn(product, "mobile") && { listing: null, apple: null }) };
+  const parts = { ...saved, ...(!isOn(product, "website") && { status: null, site: null, claims: null, deployedAt: null }), ...(!isOn(product, "mobile") && { listing: null, apple: null, storePages: null }) };
   const { status, site, claims, google, apple } = parts;
   const siteName = product.siteUrl && host(product.siteUrl);
   return { now, ...parts, days, fixes: rankFixes({ status, site, claims, siteName, pages: isOn(product, "website") ? google?.pages ?? [] : [], keywords: apple?.keywords ?? [] }, done) };

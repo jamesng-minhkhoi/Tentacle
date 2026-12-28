@@ -28,6 +28,8 @@ When I want to post about a product, I want one composer for all its channels, s
 - [x] A post can have parts. I can add, split, move and remove them, and add my link with one click. It is never added for me (2026-12-23)
 - [x] LinkedIn, Instagram and TikTok can't post a thread. I can join the parts into one post for them, or leave them out (2026-12-23)
 - [x] A long first part gets one tip, which never stops the post (2026-12-23)
+- [x] Every post has a language, starting in the product's current language; switching it swaps asset pictures and warns in amber (never blocking) if a version is missing (2026-12-29)
+- [x] When a posting hours rule applies, the time picker shows the reader's clock when it differs from the owner's (2026-12-29)
 
 ### R2: Queue and schedule it (Now)
 When a post is ready, I want to drop it into the next free slot or pick a time, so it goes out without me being there.
@@ -65,11 +67,11 @@ When I work on posts, I want them in one place named after what they are, so I d
 ### R5: Let Claude do it, with one yes (Now, built 2026-12-29)
 When I don't want to open Tentacle, I want Claude to do the work and show me one list, so a week of posts takes one yes.
 
-- [x] A `tentacle` command shows a product's status, results, drafts, queue, knowledge, formats, places and free times
-- [x] It can add, change and remove drafts and facts. Removing can be undone
-- [x] A list shows the exact words, pictures, channel and time of every post before anything is sent
+- [x] A `tentacle` command shows a product's status, results (including `--by language|format|hook`), drafts, queue, languages, knowledge, formats, places and free times (with `--language` and `--format`)
+- [x] It can add, change and remove drafts (with `--language`, `--format`, `--hook`), languages and facts. Removing can be undone
+- [x] A list shows the exact words, language, pictures (warning on a language mismatch without blocking), channel and time of every post before anything is sent
 - [x] Claude Code asks me before a list is sent, in auto mode too
-- [x] A list goes out once. If anything on it changed, or it is more than 7 days old, none of it goes out
+- [x] A list goes out once. If anything on it changed (words, pictures, channels, time, language, format or hook), or it is more than 7 days old, none of it goes out
 - [x] A sent list can be taken back until each post goes out
 - [x] The app and the command can't send the same post twice, even at the same moment
 - [x] The command can't touch keys, passwords or deploys, remove a product, or post right now

@@ -4,7 +4,7 @@ import { toast } from "@/components/ui";
 import { blanksOf } from "@/lib/remix-post";
 import { roundNames } from "@/lib/remix-rules";
 import type { Learned, RemixRoundName, RemixSession, Result, Story } from "@/lib/types";
-import { fillBlank, pick, saveLearned, tell, write } from "./actions";
+import { changeLanguage, fillBlank, pick, saveLearned, tell, write } from "./actions";
 
 export type Step = "story" | RemixRoundName;
 export type Failure = { round: RemixRoundName; steering: string | null; message: string };
@@ -80,6 +80,24 @@ export function useRemix(initial: RemixSession, writing: RemixRoundName | null, 
 
   const answer = (blank: string, words: string) => save(fillBlank(session.id, blank, words), "Couldn't save your answer");
 
+  const setLanguage = async (code: string) => {
+    if (busy || session.brief.language === code) return;
+    const before = session;
+    setSession({ ...session, brief: { ...session.brief, language: code } });
+    const now = await save(changeLanguage(session.id, code), "Couldn’t change language");
+    if (!now) {
+      setSession(before);
+      return;
+    }
+    toast.undo({
+      title: "Changed remix language",
+      onUndo: () => {
+        const prev = before.brief.language;
+        if (prev) void save(changeLanguage(session.id, prev), "Couldn’t undo that");
+      },
+    });
+  };
+
   /** Only the learned list is taken from the answer: a round may have been written in the meantime. */
   const changeLearned = async (from: Learned | null, to: Learned | null) => {
     const result = await safely(saveLearned(initial.id, from, to));
@@ -88,7 +106,7 @@ export function useRemix(initial: RemixSession, writing: RemixRoundName | null, 
     return result.ok;
   };
 
-  return { session, view, setView, busy, failure, writeRound, open, choose, tellStory, answer, changeLearned };
+  return { session, view, setView, busy, failure, writeRound, open, choose, tellStory, answer, setLanguage, changeLearned };
 }
 
 export type Remix = ReturnType<typeof useRemix>;

@@ -6,16 +6,34 @@ import { connectBuffer, disconnectBuffer, refreshChannels } from "@/server/conne
 import { assignChannel, getProduct, listChannels, type ProductDetail } from "@/server/db/products";
 import { addIcon, changeIcon } from "@/server/icons";
 import { connectPolar, disconnectPolar, pickPolarItem, refreshPolarItems } from "@/server/polar-sales";
-import { changeDetail, setModule } from "@/server/products";
+import { addProductLanguage, changeDetail, removeProductLanguage, setModule, selectProductLanguage } from "@/server/products";
 import { saveGoogleClient } from "@/server/search";
 
-const details: ProductDetail[] = ["name", "folderPath", "siteUrl", "repoUrl"];
+const details: ProductDetail[] = ["name", "folderPath", "siteUrl", "repoUrl", "appleCampaign"];
 const short = (value: unknown, max = 2000): value is string => typeof value === "string" && value.length <= max && !value.includes("\0");
 
 export const saveDetail = async (id: string, detail: ProductDetail, value: string) =>
   act(async () => {
     if (!short(id) || !details.includes(detail) || !short(value)) throw new UserError("That value can't be used.");
     return changeDetail(id, detail, value);
+  });
+
+export const addLanguage = async (id: string, code: string) =>
+  act(async () => {
+    if (!short(id) || !short(code, 30)) throw new UserError("That language can't be added.");
+    return addProductLanguage(id, code);
+  });
+
+export const removeLanguage = async (id: string, code: string) =>
+  act(async () => {
+    if (!short(id) || !short(code, 30)) throw new UserError("That language can't be removed.");
+    return removeProductLanguage(id, code);
+  });
+
+export const selectLanguage = async (id: string, code: string) =>
+  act(async () => {
+    if (!short(id) || !short(code, 30)) throw new UserError("That language can't be used.");
+    return selectProductLanguage(id, code, { addIfMissing: true });
   });
 
 export const pickIcon = async (id: string, icon: string | null) =>

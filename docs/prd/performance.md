@@ -41,6 +41,7 @@ Applies to every feature. Decided 2026-12-23.
 | Google Play: reviews | 24 hours | [Only the last 7 days can be read](https://developers.google.com/android-publisher/reply-to-reviews), so a week without a read loses reviews | Reviews since the last read | Later |
 | Cloudflare and Vercel deploys | 1 hour | Changes when I deploy | The latest deploy | Built |
 | Website pages, `robots.txt`, `llms.txt` | 24 hours | Pages change slowly | Up to 60 pages from the sitemap | Built |
+| App Store pages by language | 24 hours (and when product languages change) | Store listings change only on release or metadata edits | One public App Store page per product language (plus English reference) | Built |
 | App Store search, for Four apps | Only while typing, and the same words once until the app restarts | One small public request | Up to 6 apps | Built |
 | Website is up | 15 minutes | One small request, and an outage is urgent | The home page's status | Built |
 

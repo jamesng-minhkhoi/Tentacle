@@ -40,8 +40,15 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 
 ## The `tentacle` command (2026-12-29)
 - Code: `src/cli`, on the same server code as the screens. Lists are in the `batch` table. [Plan](../../plans/2026-12-29-command-line.md)
-- No screen changed. The approval is Claude Code's own question.
+- Languages support ([plan](../../plans/2026-12-29-languages.md)): `languages <product> [--add] [--remove] [--use]`, `--by language|format|hook` on `results`, `--language` on `formats`, `times`, `draft add` and `draft edit`, `--format` and `--hook` on `draft add` and `draft edit`, language shown in `drafts`, `queue` and `batch show`, picture-language mismatch warnings on lists, and language/format/hook included in the list fingerprint.
 - Tested with a stand-in Buffer. No real list has been sent yet.
+
+## Languages on screens (2026-12-29)
+- **Formats**: searchable language pill beside the channels (`LanguagePicker`), product's languages first, `"Find or add a language"`. Choosing one is remembered for the product and filters formats, rules and preview example words. Limited formats show `"Only Vietnamese"`. Missing non-English examples say `"Preview, in English for now"` with `"Write one in <language>"`. The `⋯` menu holds `"Use this format in: Every language / Only these"` with chips and `"+ Language"`, above `"Remove format"`.
+- **Writing rules**: filter pill defaults to `"Every language"`; rules, hooks and tone rows show a language column (`Vietnamese` or amber `"4 languages"`) that opens the `"Use it in"` popover. The New rule dialog adds `"Use it in"` and optional posting hours (`from`, `to`, whose time). Posting time rules show an editable chip such as `"6 to 9 pm, reader’s time"`.
+- **Assets**: one card per picture with version summary (`"3 of 6 languages"`, `"English only"`, `"No words, fits every language"`). Clicking opens the side panel with a slot per language, multi-file `"Add screenshots"` drop/upload (Claude reads the language and warns when unsure), language correction, remove version, `"Make a post from it"`, and Undo on every change.
+- **Composer & Remix**: new drafts start in the product's active language. Language pill swaps asset pictures to the matching version (hand-added files stay untouched) and shows `"<Language> version picked for you"` or an amber non-blocking notice with `"Add <Language> version"` and `"Use one without words"`. Time picker shows the reader's clock when it differs (`"6:30 for you, 18:30 in New York"`). Drafts and Queue rows name the language when set.
+- **Product settings**: App Store provider number (`pt=`) row under Mobile, saying where to find it in App Store Connect.
 
 ## Open questions
 - Which agent and model generate text while AI agents settings are Later?

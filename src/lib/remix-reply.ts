@@ -5,9 +5,9 @@ import type { Learned } from "./types";
 /** What we accept back from Claude. Anything that breaks a rule is refused with the reason, and asked for once more. */
 export type Lesson = Pick<Learned, "part" | "text">;
 export type Fact = { words: string; from: string };
-export type RawPost = { parts: string[]; asks: Record<string, string> };
+export type RawPost = { parts: string[]; asks: Record<string, string>; hook: string | null };
 export type DirectionReply = { posts: Record<DirectionKind, RawPost>; facts: Fact[]; learned: Lesson[] };
-export type LineReply = { lines: string[]; learned: Lesson[] };
+export type LineReply = { lines: string[]; hooks: (string | null)[]; learned: Lesson[] };
 export type LookReply = { line: string; pictureId: string | null };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -16,6 +16,13 @@ const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const no = (problem: string) => ({ ok: false as const, problem });
 /** Short enough for a first glance. The form only warns, so a few more are let through than asked for. */
 const longestFirst = 200;
+
+/** A hook name is kept only when it matches the saved list. Wrong names are dropped, never saved. */
+function validHook(value: unknown, hooks: string[] | undefined): string | null {
+  const named = str(value).toLowerCase();
+  if (!named || !hooks?.length) return null;
+  return hooks.find((h) => h.trim().toLowerCase() === named) ?? null;
+}
 
 function readLessons(value: unknown): Lesson[] {
   return list(value).flatMap((raw): Lesson[] => {
@@ -26,7 +33,7 @@ function readLessons(value: unknown): Lesson[] {
 }
 
 /** `known` is everything the owner or their connected data really said. */
-export type Truth = { source: string; known: string; productName: string };
+export type Truth = { source: string; known: string; productName: string; hooks?: string[] };
 
 function wordsProblem(text: string, { source, known }: Truth): string | null {
   if (!text) return "a part was empty";
@@ -37,11 +44,12 @@ function wordsProblem(text: string, { source, known }: Truth): string | null {
   return number ? `a post used the number ${number}, which nobody gave you. Use a [blank] or no number` : null;
 }
 
-function readPost(raw: unknown): RawPost {
-  const { parts, asks } = isRecord(raw) ? raw : {};
+function readPost(raw: unknown, hooks: string[] | undefined): RawPost {
+  const { parts, asks, hook } = isRecord(raw) ? raw : {};
   return {
     parts: list(parts).map(str),
     asks: Object.fromEntries(list(asks).flatMap((a) => (isRecord(a) && str(a.blank) && str(a.question) ? [[str(a.blank).replace(/[[\]]/g, "").trim(), str(a.question).slice(0, 120)]] : []))),
+    hook: validHook(hook, hooks),
   };
 }
 
@@ -64,7 +72,7 @@ function plugProblem(posts: RawPost[], name: string): string | null {
 
 export function checkDirections(reply: unknown, truth: Truth & { needed: number; memory: string[]; /** The owner gave details of their own, so nothing has to stay blank. */ told: boolean; /** They asked for something else, so naming the product is their call. */ steered: boolean }): Checked<DirectionReply> {
   if (!isRecord(reply)) return no("there was no answer");
-  const posts = Object.fromEntries(directionKinds.map((kind) => [kind, readPost(reply[kind])])) as Record<DirectionKind, RawPost>;
+  const posts = Object.fromEntries(directionKinds.map((kind) => [kind, readPost(reply[kind], truth.hooks)])) as Record<DirectionKind, RawPost>;
   const all = directionKinds.map((kind) => posts[kind]);
   for (const post of all) {
     const problem = postProblem(post, truth.needed, truth);
@@ -90,16 +98,23 @@ export function checkLines(reply: unknown, truth: Truth & { current: string; bla
     if (namesProduct(line, truth.productName) && !namesProduct(truth.current, truth.productName)) return no("a first line named the product");
   }
   if (new Set([truth.current, ...lines].map((l) => tokens(l).join(" "))).size !== 3) return no("two first lines were the same");
-  return { ok: true, value: { lines, learned: readLessons(isRecord(reply) ? reply.learned : []) } };
+  const hooks = isRecord(reply) ? [validHook(reply.firstHook, truth.hooks), validHook(reply.secondHook, truth.hooks)] : [null, null];
+  return { ok: true, value: { lines, hooks, learned: readLessons(isRecord(reply) ? reply.learned : []) } };
 }
+
+const nonSpaced = /[\u3040-\u30ff\u3400-\u9fff\u0e00-\u0eff\u1780-\u17ff]/;
+const compact = (text: string) => text.replace(/[\s。、！？.,!?「」『』()（）"']+/g, "").toLowerCase();
 
 /** The words for a quote card must already be in the post. */
 export function checkLook(reply: unknown, { post, pictureIds }: { post: string; pictureIds: string[] }): Checked<LookReply> {
   const line = isRecord(reply) ? str(reply.line) : "";
   const pictureId = isRecord(reply) ? str(reply.pictureId) || null : null;
   if (!line || Array.from(line).length > 200) return no("the card had no words, or too many");
-  const said = new Set(tokens(post));
-  if (tokens(line).some((t) => !said.has(t))) return no("the card used words that are not in the post");
+  const fromPost = nonSpaced.test(line) ? compact(post).includes(compact(line)) : (() => {
+    const said = new Set(tokens(post));
+    return tokens(line).every((t) => said.has(t));
+  })();
+  if (!fromPost) return no("the card used words that are not in the post");
   if (blanksIn(line).length) return no("the card had a blank in it");
   if (pictureId && !pictureIds.includes(pictureId)) return no("it chose a picture that does not exist");
   return { ok: true, value: { line, pictureId } };
@@ -112,9 +127,9 @@ const learned = { type: "array", maxItems: 2, items: object({ part: { type: "str
 
 export const replySchemas = {
   direction: (needed: number) => object({
-    ...Object.fromEntries(directionKinds.map((kind) => [kind, object({ parts: { type: "array", minItems: needed, maxItems: needed, items: line }, asks: { type: "array", items: object({ blank: line, question: line }) } })])),
+    ...Object.fromEntries(directionKinds.map((kind) => [kind, object({ parts: { type: "array", minItems: needed, maxItems: needed, items: line }, asks: { type: "array", items: object({ blank: line, question: line }) }, hook: { type: "string" } }, ["hook"])])),
     facts: { type: "array", maxItems: 2, items: object({ words: line, from: line }) }, learned,
   }),
-  hook: () => object({ first: line, second: line, learned }),
+  hook: () => object({ first: line, second: line, firstHook: { type: "string" }, secondHook: { type: "string" }, learned }, ["firstHook", "secondHook"]),
   look: () => object({ line, pictureId: { type: "string" } }, ["pictureId"]),
 };

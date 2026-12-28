@@ -3,22 +3,35 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createClient, type Client, type InValue } from "@libsql/client";
+import { languageOf } from "@/lib/languages";
 import { dataDir } from "../paths";
 import { migrations } from "./schema";
 
 type Holder = { tentacleDb?: { dir: string; ready: Promise<Client> } };
 const holder = globalThis as Holder;
+const languagesMigration = 11;
+
+async function backfillPostLanguages(client: Client) {
+  const { rows } = await client.execute("SELECT id, caption, more FROM post WHERE language IS NULL");
+  for (const row of rows) {
+    const more = JSON.parse(String(row.more ?? "[]")) as { text?: string }[];
+    const lang = languageOf([String(row.caption ?? ""), ...more.map((p) => p.text ?? "")].join("\n"));
+    if (lang) await client.execute({ sql: "UPDATE post SET language = ? WHERE id = ? AND language IS NULL", args: [lang, String(row.id)] });
+  }
+}
 
 async function open(dir: string): Promise<Client> {
   const client = createClient({ url: pathToFileURL(join(dir, "tentacle.db")).href, timeout: 5_000 });
   await client.execute("PRAGMA journal_mode = WAL");
   const version = async () => Number((await client.execute("PRAGMA user_version")).rows[0]?.[0] ?? 0);
-  for (let i = await version(); i < migrations.length; i++) {
+  const start = await version();
+  for (let i = start; i < migrations.length; i++) {
     try { await client.batch([...migrations[i], `PRAGMA user_version = ${i + 1}`], "write"); } catch (error) {
       // The app and the command can start together. Whoever comes second finds this step already done.
       if (await version() <= i) throw error;
     }
   }
+  if (start < languagesMigration && await version() >= languagesMigration) await backfillPostLanguages(client);
   return client;
 }
 

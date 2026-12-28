@@ -1,5 +1,6 @@
 import "server-only";
 import type { ChannelName } from "@/lib/channels";
+import { inLanguage } from "@/lib/languages";
 import { knowledgeLines, voiceExamplesNeeded } from "@/lib/topics";
 import { topicList } from "./db/knowledge";
 import { formatMemory } from "@/lib/memory-prompt";
@@ -7,7 +8,7 @@ import { starterWritingFor } from "@/lib/starter-writing";
 import type { MemoryItem } from "@/lib/types";
 import { UserError } from "./action";
 import { claude } from "./agent";
-import { all, newId } from "./db";
+import { newId } from "./db";
 import { insertMemoryIfMissing, listAssets, listMemory, saveMemory } from "./db/create";
 import { getProduct } from "./db/products";
 
@@ -18,13 +19,14 @@ export async function ensureStarterWriting(productId: string, productName: strin
   }
 }
 
-/** Everything saved about a product for `channel`, ready to paste into a writing prompt. */
-export async function memoryPrompt(productId: string, channel: ChannelName | null, formatId?: string): Promise<string> {
+/** Everything saved about a product for `channel` (and `language` when given), ready to paste into a writing prompt. */
+export async function memoryPrompt(productId: string, channel: ChannelName | null, formatId?: string, language?: string | null): Promise<string> {
   const product = await getProduct(productId);
   if (product) await ensureStarterWriting(product.id, product.name);
   const [items, assets, { topics }] = await Promise.all([listMemory(productId), listAssets(productId), topicList(productId, product?.name ?? "")]);
   const other = items.filter(m => m.part !== "context" && m.part !== "never");
-  return formatMemory([...knowledgeLines(items, assets, topics), ...other], channel, formatId, topics);
+  const facts = knowledgeLines(items, assets, topics).map((f) => ({ ...f, languages: null }));
+  return formatMemory([...facts, ...other], channel, formatId, topics, language);
 }
 
 export { voiceExamplesNeeded };
@@ -56,20 +58,23 @@ function voicePrompt(posts: string[], known: string[]) {
 }
 
 /** Asks for short observations about the owner's own posts. The evidence is counted here, not taken on trust. */
-export async function learnVoice(productId: string, channel: ChannelName | null = null): Promise<string[]> {
-  const examplesUsed = (await listMemory(productId)).filter(m => m.part === "voice-example" && (!m.channel || m.channel === channel)).slice(-30);
-  const examples = examplesUsed.map(m => m.text.slice(0, 1000));
+export async function learnVoice(productId: string, channel: ChannelName | null = null, language: string | null = null): Promise<string[]> {
+  const all = await listMemory(productId);
+  const langMatch = (m: MemoryItem) => !language || inLanguage(m.languages, language);
+  const examplesUsed = all.filter((m) => m.part === "voice-example" && (!m.channel || m.channel === channel) && langMatch(m)).slice(-30);
+  const examples = examplesUsed.map((m) => m.text.slice(0, 1000));
   if (examples.length < voiceExamplesNeeded) throw new UserError(`Paste at least ${voiceExamplesNeeded} posts first.`);
-  const known = (await all("SELECT text FROM memory_item WHERE product_id = ? AND part = 'voice' AND (channel IS NULL OR channel=?) ORDER BY created_at DESC LIMIT 60", [productId, channel])).map((r) => String(r.text));
+  const known = all.filter((m) => m.part === "voice" && (!m.channel || m.channel === channel) && langMatch(m)).sort((a, b) => b.createdAt - a.createdAt).slice(0, 60).map((m) => m.text);
   const { observations } = await claude.ask<Reply>({ prompt: voicePrompt(examples, known), schema });
   const taken = new Set(known.map((t) => t.toLowerCase()));
   const items: MemoryItem[] = [];
+  const languages = language && examplesUsed.some((m) => m.languages?.length) ? [language] : null;
   for (const { text, posts } of observations.slice(0, maxObservations)) {
     const clean = text.trim().slice(0, 200);
     const count = new Set(posts.filter((n) => n >= 1 && n <= examples.length)).size;
     if (!clean || count < 2 || taken.has(clean.toLowerCase())) continue;
     taken.add(clean.toLowerCase());
-    items.push({ id: newId(), productId, part: "voice", channel: examplesUsed.some(m => m.channel) ? channel : null, text: clean, evidence: `from ${count} of your posts`, createdAt: Date.now() + items.length });
+    items.push({ id: newId(), productId, part: "voice", channel: examplesUsed.some((m) => m.channel) ? channel : null, languages, text: clean, evidence: `from ${count} of your posts`, createdAt: Date.now() + items.length });
   }
   for (const item of items) await saveMemory(item);
   return items.map((i) => i.id);

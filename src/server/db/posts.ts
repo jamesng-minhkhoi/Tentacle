@@ -5,7 +5,7 @@ import { all, json, num, one, run, text, type Row } from ".";
 const toDraft = (r: Row): Draft => ({
   id: String(r.id), productId: String(r.product_id), title: String(r.title), caption: String(r.caption), media: json(r.media),
   source: text(r.source), more: json(r.more), joined: json(r.joined),
-  channelIds: json(r.channel_ids), formatName: text(r.format_name), remixId: text(r.remix_id),
+  channelIds: json(r.channel_ids), formatName: text(r.format_name), language: text(r.language), hook: text(r.hook), remixId: text(r.remix_id),
   createdAt: Number(r.created_at), updatedAt: Number(r.updated_at),
 });
 
@@ -19,10 +19,10 @@ export async function getDraft(id: string) {
 
 export const saveDraft = (d: Draft) =>
   run(
-    `INSERT INTO draft (id, product_id, title, caption, media, channel_ids, format_name, remix_id, created_at, updated_at, source, more, joined) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `INSERT INTO draft (id, product_id, title, caption, media, channel_ids, format_name, language, hook, remix_id, created_at, updated_at, source, more, joined) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET title=excluded.title, caption=excluded.caption, media=excluded.media, channel_ids=excluded.channel_ids,
-     source=excluded.source, more=excluded.more, joined=excluded.joined, format_name=excluded.format_name, updated_at=excluded.updated_at`,
-    [d.id, d.productId, d.title, d.caption, JSON.stringify(d.media), JSON.stringify(d.channelIds), d.formatName, d.remixId, d.createdAt, d.updatedAt,
+     source=excluded.source, more=excluded.more, joined=excluded.joined, format_name=excluded.format_name, language=excluded.language, hook=excluded.hook, updated_at=excluded.updated_at`,
+    [d.id, d.productId, d.title, d.caption, JSON.stringify(d.media), JSON.stringify(d.channelIds), d.formatName, d.language ?? null, d.hook ?? null, d.remixId, d.createdAt, d.updatedAt,
       d.source, JSON.stringify(d.more), JSON.stringify(d.joined)],
   );
 
@@ -31,7 +31,8 @@ export const setDraftRemoved = (id: string, removed: boolean) =>
 
 const toPost = (r: Row): Post => ({
   id: String(r.id), groupId: String(r.group_id), productId: String(r.product_id), channelId: String(r.channel_id), title: String(r.title),
-  caption: String(r.caption), media: json(r.media), more: json(r.more), joined: Boolean(num(r.joined)), formatName: text(r.format_name), state: String(r.state) as PostState,
+  caption: String(r.caption), media: json(r.media), more: json(r.more), joined: Boolean(num(r.joined)), formatName: text(r.format_name),
+  language: text(r.language), hook: text(r.hook), state: String(r.state) as PostState,
   bufferPostId: text(r.buffer_post_id), dueAt: num(r.due_at), sentAt: num(r.sent_at), error: text(r.error), url: text(r.url),
   metrics: json(r.metrics), metricsAt: num(r.metrics_at), createdAt: Number(r.created_at),
 });
@@ -53,16 +54,16 @@ export const listGroup = async (groupId: string) => (await all("SELECT * FROM po
 
 export const insertPost = (p: Post) =>
   run(
-    `INSERT INTO post (id, group_id, product_id, channel_id, title, caption, media, format_name, state, buffer_post_id, due_at, sent_at, error, url, metrics, metrics_at, created_at, more, joined)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    [p.id, p.groupId, p.productId, p.channelId, p.title, p.caption, JSON.stringify(p.media), p.formatName, p.state, p.bufferPostId, p.dueAt,
+    `INSERT INTO post (id, group_id, product_id, channel_id, title, caption, media, format_name, language, hook, state, buffer_post_id, due_at, sent_at, error, url, metrics, metrics_at, created_at, more, joined)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [p.id, p.groupId, p.productId, p.channelId, p.title, p.caption, JSON.stringify(p.media), p.formatName, p.language ?? null, p.hook ?? null, p.state, p.bufferPostId, p.dueAt,
       p.sentAt, p.error, p.url, JSON.stringify(p.metrics), p.metricsAt, p.createdAt, JSON.stringify(p.more), Number(p.joined)],
   );
 
-export type PostPatch = Partial<Pick<Post, "title" | "caption" | "media" | "more" | "state" | "bufferPostId" | "dueAt" | "sentAt" | "error" | "url" | "metrics" | "metricsAt">>;
+export type PostPatch = Partial<Pick<Post, "title" | "caption" | "media" | "more" | "state" | "bufferPostId" | "dueAt" | "sentAt" | "error" | "url" | "metrics" | "metricsAt" | "language" | "hook">>;
 const columns: Record<keyof PostPatch, string> = {
   title: "title", caption: "caption", media: "media", more: "more", state: "state", bufferPostId: "buffer_post_id", dueAt: "due_at", sentAt: "sent_at",
-  error: "error", url: "url", metrics: "metrics", metricsAt: "metrics_at",
+  error: "error", url: "url", metrics: "metrics", metricsAt: "metrics_at", language: "language", hook: "hook",
 };
 
 /** With `from`, only updates while the post is still in one of those states. Returns false when it lost the race. */

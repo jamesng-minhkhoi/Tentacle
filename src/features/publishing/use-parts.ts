@@ -79,5 +79,6 @@ export function useParts(initial: EditorPart[]) {
     addMedia: (key: string, item: EditorPart["media"][number]) => change(key, (p) => ({ media: [...p.media, item] })),
     removeMedia: (key: string, index: number) => change(key, (p) => ({ media: p.media.filter((_, i) => i !== index) })),
     moveMedia: (key: string, from: number, to: number) => change(key, (p) => ({ media: swap(p.media, from, to) })),
+    replaceAllMedia: (updater: (media: EditorPart["media"]) => EditorPart["media"]) => setParts((all) => all.map((p) => ({ ...p, media: updater(p.media) }))),
   };
 }

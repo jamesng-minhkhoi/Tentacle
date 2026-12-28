@@ -1,5 +1,5 @@
 "use client";
-import { BlankQuestion, FileDrop, FixFirst, MediaStrip, PartText, ThreadEditor, ThreadPart, Tip, type PartTool } from "@/components/shared";
+import { BlankQuestion, FileDrop, FixFirst, MediaStrip, PartText, PickedLanguageNote, PictureLanguageNotice, ThreadEditor, ThreadPart, Tip, type PartTool } from "@/components/shared";
 import { Button, Stack } from "@/components/ui";
 import { questionFor } from "@/lib/blanks";
 import { firstPartTip } from "@/lib/post-tips";
@@ -57,14 +57,28 @@ function tools(c: ComposerState, part: KeyedPart, index: number, pickFile: () =>
   ];
 }
 
+function PictureNotes({ c, part, index }: { c: ComposerState; part: KeyedPart; index: number }) {
+  const missingHere = c.missing.filter((m) => part.media.some((item) => item.file === m.file));
+  const showPicked = index === 0 && !missingHere.length && c.pickedExact && part.media.length > 0;
+  return (
+    <>
+      {showPicked && <PickedLanguageNote language={c.language} />}
+      {missingHere.map((item) => (
+        <PictureLanguageNotice key={item.file} targetLanguage={c.language} usingLanguage={item.usingLanguage} busy={c.uploading}
+          onAddVersion={(file) => void c.addMissingVersion(item, file)} onUseNoWords={() => c.useNoWordsVersion(item)} />
+      ))}
+    </>
+  );
+}
+
 function PartBelow({ c, part, index, asks, isPost, canSplit }: Omit<Shared, "locked"> & { part: KeyedPart; index: number; canSplit: boolean }) {
   const { post: { asking, stopAsking, fill }, checks: { issues, blanks } } = c;
   const mine = issues.filter((i) => i.part === index && i.kind !== "thread" && !c.joined.includes(i.channel.id));
   const tip = index === 0 && c.selected.some((x) => canThread(x.service)) ? firstPartTip(part.text) : null;
   const asked = asking?.key === part.key && blanks.includes(asking.blank) ? asking.blank : null;
-  if (!mine.length && !tip && !asked) return null;
   return (
     <>
+      <PictureNotes c={c} part={part} index={index} />
       {asked && <BlankQuestion key={asked} inset question={questionFor(asked, asks)} count={`Blank ${blanks.indexOf(asked) + 1} of ${blanks.length}`} quiet="Not now" onQuiet={stopAsking} onFill={(answer) => fill(asked, answer)} />}
       {mine.map((i) => (i.kind === "over" ? <OverLimit key={i.channel.id} c={c} issue={i} canSplit={canSplit} isPost={isPost} />
         : <FixFirst key={i.channel.id + i.text} title={sentences(i.text)[0]}>{sentences(i.text)[1]}</FixFirst>))}

@@ -3,7 +3,10 @@ import type { PostPart } from "@/lib/types";
 import { all, db, json, num, one, run, text, type Row } from ".";
 
 /** One post on a list: the exact words, channels and time that were shown, and a fingerprint of all of it. */
-export type BatchItem = { draftId: string; title: string; dueAt: number; channels: { id: string; label: string }[]; joined: string[]; parts: PostPart[]; print: string };
+export type BatchItem = {
+  draftId: string; title: string; dueAt: number; channels: { id: string; label: string }[]; joined: string[]; parts: PostPart[]; print: string;
+  language?: string | null; formatName?: string | null; hook?: string | null; warnings?: string[];
+};
 /** What happened to one post. `postIds` is empty when nothing reached Buffer. */
 export type BatchOutcome = { draftId: string; postIds: string[]; error: string | null };
 export type Batch = { id: string; productId: string; items: BatchItem[]; createdAt: number; sentAt: number | null; outcome: BatchOutcome[]; /** A newer list with some of the same drafts. This one can't be sent any more. */ replacedBy: string | null };

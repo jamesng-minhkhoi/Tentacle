@@ -2,13 +2,14 @@ import "server-only";
 import { open, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, sep } from "node:path";
+import { activeLanguage, languageCode, productLanguages } from "@/lib/languages";
 import { moduleIds } from "@/lib/modules";
 import { plainUrl, readmeName, readmeSite, repoFrom, slugify, title } from "@/lib/product-folder";
 import { repoName } from "@/lib/repo";
 import type { Module, Product } from "@/lib/types";
 import { UserError } from "./action";
 import { all, newId } from "./db";
-import { getProduct, listProducts, saveProduct, setProductDetail, setProductModules, type ProductDetail } from "./db/products";
+import { getProduct, listProducts, saveProduct, setProductDetail, setProductLanguage, setProductLanguages, setProductModules, type ProductDetail } from "./db/products";
 import { findIcons } from "./icons";
 import { forgetFound } from "./search/saved";
 
@@ -132,8 +133,15 @@ const siteAddress = (value: string) => {
   return optionalUrl(url, "website");
 };
 
-const clean: Record<ProductDetail, (value: string, id: string) => string | null | Promise<string>> = {
-  name: cleanName, siteUrl: siteAddress, repoUrl: repoAddress,
+function cleanAppleCampaign(value: string) {
+  const digits = value.trim();
+  if (!digits) return null;
+  if (!/^\d{1,15}$/.test(digits)) throw new UserError("The App Store provider number (pt) uses digits only.");
+  return digits;
+}
+
+const clean: Record<ProductDetail, (value: string, id: string) => string | null | Promise<string | null>> = {
+  name: cleanName, siteUrl: siteAddress, repoUrl: repoAddress, appleCampaign: cleanAppleCampaign,
   folderPath: async (value, id) => { const folder = await resolveFolder(value); await refuseDuplicate(folder, id); return folder; },
 };
 
@@ -147,6 +155,49 @@ export async function changeDetail(id: string, detail: ProductDetail, value: str
   await setProductDetail(id, detail, after || null);
   if (detail === "siteUrl" || detail === "folderPath") await forgetFound(id, detail === "siteUrl");
   return { before, after };
+}
+
+function mustLanguage(raw: string): string {
+  const code = languageCode(raw);
+  if (!code) throw new UserError(`“${raw}” isn't a language code. Try en, vi, ja or pt-BR.`);
+  return code;
+}
+
+export async function addProductLanguage(id: string, raw: string): Promise<string[]> {
+  const product = await getProduct(id);
+  if (!product) throw new UserError("This product no longer exists.");
+  const code = mustLanguage(raw);
+  const current = productLanguages(product);
+  const next = current.includes(code) ? current : [...current, code];
+  await setProductLanguages(id, next);
+  return next;
+}
+
+export async function removeProductLanguage(id: string, raw: string): Promise<{ languages: string[]; current: string }> {
+  const product = await getProduct(id);
+  if (!product) throw new UserError("This product no longer exists.");
+  const code = mustLanguage(raw);
+  const list = productLanguages(product);
+  if (!list.includes(code)) return { languages: list, current: activeLanguage(product) };
+  if (list.length <= 1) throw new UserError("Keep at least one language.");
+  const next = list.filter((l) => l !== code);
+  await setProductLanguages(id, next);
+  const current = product.language === code ? next[0] : activeLanguage({ languages: next, language: product.language });
+  if (product.language === code) await setProductLanguage(id, current);
+  return { languages: next, current };
+}
+
+export async function selectProductLanguage(id: string, raw: string, { addIfMissing = false } = {}): Promise<string> {
+  const product = await getProduct(id);
+  if (!product) throw new UserError("This product no longer exists.");
+  const code = mustLanguage(raw);
+  const list = productLanguages(product);
+  if (!list.includes(code)) {
+    if (!addIfMissing) throw new UserError(`Add ${code} first: tentacle languages ${product.slug} --add ${code}`);
+    await setProductLanguages(id, [...list, code]);
+  }
+  await setProductLanguage(id, code);
+  return code;
 }
 
 /** Off hides the module and stops its reads. Its keys, numbers and posts stay. */

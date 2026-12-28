@@ -15,6 +15,7 @@ const view = (batch: Batch, results: ItemResult[]) => ({
   id: batch.id, sent: batch.sentAt !== null, replacedBy: batch.replacedBy, createdAt: new Date(batch.createdAt).toISOString(),
   posts: batch.items.map((i) => ({
     draftId: i.draftId, at: new Date(i.dueAt).toISOString(), channels: i.channels.map((c) => c.label), parts: i.parts,
+    language: i.language ?? null, format: i.formatName ?? null, hook: i.hook ?? null, warnings: i.warnings ?? [],
     outcome: results.find((r) => r.draftId === i.draftId) ?? null,
   })),
 });

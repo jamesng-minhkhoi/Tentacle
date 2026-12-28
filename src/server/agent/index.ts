@@ -6,6 +6,7 @@ import { UserError } from "../action";
 /** Writes text. Today that is Claude Code on this Mac; another writer only has to match this shape. */
 export interface TextAgent {
   ask<T>(request: { prompt: string; schema: object }): Promise<T>;
+  askWithImage<T>(request: { prompt: string; schema: object; image: { bytes: Buffer; mime: string }; model?: string }): Promise<T>;
 }
 
 const timeoutMs = 180_000;
@@ -24,9 +25,13 @@ export function explainFailure(message: string): string {
   return "Claude couldn't write this. Try again.";
 }
 
-function runClaude(prompt: string, schema: object): Promise<string> {
-  const args = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json",
-    "--model", process.env.TENTACLE_MODEL ?? "sonnet", "--json-schema", JSON.stringify(schema)];
+const plainReply = ["--output-format", "json"];
+/** Claude Code takes a picture only as a stream, and then answers as a stream too: one JSON object a line, the result last. */
+const streamed = ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"];
+
+function runClaude(input: string, schema: object, io = plainReply, model?: string): Promise<string> {
+  const args = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--no-session-persistence", ...io,
+    "--model", model ?? process.env.TENTACLE_MODEL ?? "sonnet", "--json-schema", JSON.stringify(schema)];
   return new Promise((resolve, reject) => {
     const child = spawn(/*turbopackIgnore: true*/ process.env.TENTACLE_CLAUDE_BIN ?? "claude", args, { cwd: tmpdir(), env: subscriptionEnv(), timeout: timeoutMs, stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
@@ -39,16 +44,34 @@ function runClaude(prompt: string, schema: object): Promise<string> {
       else if (out.trim()) resolve(out);
       else reject(new UserError(explainFailure(err || `exit ${code}`)));
     });
-    child.stdin.end(prompt);
+    child.stdin.end(input);
   });
 }
 
+function parseReply<T>(out: string): T {
+  let reply: Reply;
+  try { reply = JSON.parse(out) as Reply; } catch { throw new UserError(explainFailure(out)); }
+  if (reply.is_error || !reply.structured_output) throw new UserError(explainFailure(reply.result ?? ""));
+  return reply.structured_output as T;
+}
+
+const resultLine = (out: string) => out.trim().split("\n").findLast((line) => line.includes('"type":"result"')) ?? "";
+
 export const claude: TextAgent = {
   async ask<T>({ prompt, schema }: { prompt: string; schema: object }) {
-    const out = await runClaude(prompt, schema);
-    let reply: Reply;
-    try { reply = JSON.parse(out) as Reply; } catch { throw new UserError(explainFailure(out)); }
-    if (reply.is_error || !reply.structured_output) throw new UserError(explainFailure(reply.result ?? ""));
-    return reply.structured_output as T;
+    return parseReply<T>(await runClaude(prompt, schema));
+  },
+  async askWithImage<T>({ prompt, schema, image, model }: { prompt: string; schema: object; image: { bytes: Buffer; mime: string }; model?: string }) {
+    const payload = JSON.stringify({
+      type: "user",
+      message: {
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: image.mime, data: image.bytes.toString("base64") } },
+          { type: "text", text: prompt },
+        ],
+      },
+    }) + "\n";
+    return parseReply<T>(resultLine(await runClaude(payload, schema, streamed, model)));
   },
 };

@@ -1,6 +1,8 @@
 import "server-only";
+import { assetCards, pickAssetVersion } from "@/lib/asset-versions";
 import { partsFor, postGroups } from "@/lib/composer";
 import { blanksIn, fillBlanks } from "@/lib/blanks";
+import { activeLanguage } from "@/lib/languages";
 import { pickedWords } from "@/lib/remix-post";
 import { buildPrompt, type PromptInput } from "@/lib/remix-prompt";
 import { checkDirections, checkLines, checkLook, replySchemas, type Lesson, type Truth } from "@/lib/remix-reply";
@@ -29,10 +31,10 @@ async function ask<T>(input: PromptInput, schema: object, check: (reply: unknown
 const facts = (saved: MemoryItem[]) => saved.filter((m) => m.part === "context").map((m) => m.text);
 
 /** Everything that may be said as true: saved facts and the owner's own words. */
-function truthFor({ format, product, saved, session, asset, steering }: RoundInput): Truth {
+function truthFor({ format, product, saved, session, asset, steering, hooks, language }: RoundInput): Truth {
   const { story, answers } = session.brief;
   const said = [...facts(saved), product.name, story?.number, story?.text, asset?.name, asset?.text, steering, ...session.rounds.map((r) => r.steering), ...Object.values(answers)];
-  return { source: partsFor(format).map(p => p.example).join("\n"), productName: product.name, known: said.filter(Boolean).join("\n") };
+  return { source: partsFor(format, language).map(p => p.example).join("\n"), productName: product.name, known: said.filter(Boolean).join("\n"), hooks };
 }
 
 async function writeDirections(input: RoundInput): Promise<Written> {
@@ -42,8 +44,8 @@ async function writeDirections(input: RoundInput): Promise<Written> {
   const rules = { ...truthFor(input), needed, memory: facts(saved), told: steered || Boolean(session.brief.story), steered };
   const { posts, facts: used, learned } = await ask({ ...input, pictures: [] }, replySchemas.direction(needed), (reply) => checkDirections(reply, rules));
   const variants = directionKinds.map((kind): Variant => {
-    const { parts: [text, ...more], asks } = posts[kind];
-    return { id: newId(), name: directions[kind].name, why: directionWhy(kind, [text, ...more], product.name), text, more, asks };
+    const { parts: [text, ...more], asks, hook } = posts[kind];
+    return { id: newId(), name: directions[kind].name, why: directionWhy(kind, [text, ...more], product.name), text, more, asks, hook };
   });
   return { variants, pickedId: null, learned, brief: { facts: used, answers: {} } };
 }
@@ -55,19 +57,27 @@ async function writeLines(input: RoundInput): Promise<Written> {
   const more = picked.more ?? [];
   const { line: own, rest } = firstLineOf(picked.text, more.length > 0);
   const truth = truthFor(input);
-  const { lines, learned } = await ask({ ...input, pictures: [] }, replySchemas.hook(),
+  const { lines, hooks, learned } = await ask({ ...input, pictures: [] }, replySchemas.hook(),
     (reply) => checkLines(reply, { ...truth, known: `${truth.known}\n${[picked.text, ...more].join("\n")}`, current: own, blanks: blanksIn(picked.text, ...more) }));
-  const variants = [own, ...lines].map((line, i): Variant => ({ id: newId(), name: `First line ${i + 1}`, why: "", text: `${line}${rest}`, more }));
+  const lineChoices = [own, ...lines];
+  const hookChoices = [picked.hook ?? null, ...hooks];
+  const variants = lineChoices.map((line, i): Variant => ({ id: newId(), name: `First line ${i + 1}`, why: "", text: `${line}${rest}`, more, hook: hookChoices[i] }));
   return { variants, pickedId: variants[0].id, learned };
 }
 
 const isPicture = (a: Asset) => Boolean(a.file && a.mime?.startsWith("image/")) && ["screenshot", "art", "photo"].includes(a.kind);
 const asMedia = (a: Asset): MediaItem => ({ file: a.file ?? "", mime: a.mime ?? "", width: a.width ?? 0, height: a.height ?? 0, alt: a.name });
 
-async function choosePictures({ session, asset, steering }: RoundInput): Promise<Asset[]> {
-  if (asset?.file && !steering) return [asset];
-  const others = (await listAssets(session.productId)).filter((a) => a.id !== asset?.id && isPicture(a));
-  return [...(asset?.file ? [asset] : []), ...others].slice(0, 20);
+async function choosePictures({ session, asset, steering, product, language }: RoundInput): Promise<Asset[]> {
+  const lang = language ?? session.brief.language ?? activeLanguage(product);
+  const allAssets = await listAssets(session.productId);
+  const pickedFor = (id: string) => pickAssetVersion(allAssets, id, lang)?.asset;
+  const chosen = asset?.file ? (pickedFor(asset.id) ?? asset) : null;
+  if (chosen && !steering) return [chosen];
+  const others = assetCards(allAssets)
+    .map(({ root }) => pickedFor(root.id) ?? root)
+    .filter((a) => a.id !== chosen?.id && isPicture(a));
+  return [...(chosen ? [chosen] : []), ...others].slice(0, 20);
 }
 
 /** Pictures only: the words are final by now, so Claude never gets to change them. */

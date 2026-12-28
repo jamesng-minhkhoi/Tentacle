@@ -68,38 +68,44 @@ export function exampleText(parts: FormatPart[]) {
   return postExamples(parts).map(p => p.example.replace(/\n{2,}/g, "\n")).join("\n\n");
 }
 
-export function partsFor(format: Format): FormatPart[] {
-  if (format.parts) return format.parts;
+const withLanguageExample = (parts: FormatPart[], format: Format, language?: string | null) => {
+  const examples = language ? format.examples?.[language] : undefined;
+  if (!examples) return parts;
+  return parts.map((p) => (Object.hasOwn(examples, p.id) && p.example ? { ...p, example: examples[p.id] } : p));
+};
+
+export function partsFor(format: Format, language?: string | null): FormatPart[] {
+  if (format.parts) return withLanguageExample(format.parts, format, language);
   const { example, channel, type } = format;
   const part = (place: string, label: string, hint: string, words = "") =>
     ({ id: place, place, label, hint, example: words.slice(0, 500) });
-  if (channel === "youtube") return [
+  if (channel === "youtube") return withLanguageExample([
     part("Video", "Your screen recording", "Vertical or square, 3 minutes at most. First seconds show the action."),
     part("Title", "What it does", "100 characters at most", example),
     part("Description", "One or two lines", "Then the store link"),
-  ];
-  if (channel === "reddit") return [
+  ], format, language);
+  if (channel === "reddit") return withLanguageExample([
     part("Title", "Title", "Say what the post is about", example),
     part("Post", "Post", "Give the details"),
-  ];
+  ], format, language);
   if (format.id === "starter-thread") {
     const [opening, ...closing] = example.split("\n\n");
     const [first, ...list] = opening.split("\n");
-    return [
+    return withLanguageExample([
       part("Part 1", "First line", "Say who it is for", first),
       { ...part("Part 1", "Short list", "2 to 4 items, one line each", list.join("\n")), id: "list" },
       part("Part 2", "Last part", "What the list leaves out, then the store link", closing.join("\n\n")),
-    ];
+    ], format, language);
   }
   if (type === "thread") {
     const [first, list, ...last] = example.split("\n\n");
-    return [
+    return withLanguageExample([
       part("Part 1", "First line", "Say who it is for", first),
       part("Part 2", "Short list", "2 to 4 items, one line each", list),
       part("Part 3", "Last part", "What the list leaves out", last.join("\n\n")),
-    ];
+    ], format, language);
   }
-  return [part("Part 1", "First line", format.why.slice(0, 160), example)];
+  return withLanguageExample([part("Part 1", "First line", format.why.slice(0, 160), example)], format, language);
 }
 
 export function copyParts(format: Format, channel: ChannelName) {

@@ -1,16 +1,19 @@
 "use client";
 import { useRef, useState, type ReactNode } from "react";
-import { AddLine, EditablePart, ExamplePreview, PartComposer } from "@/components/shared";
+import { AddLine, EditablePart, ExamplePreview, LanguageScopeFields, PartComposer } from "@/components/shared";
 import { toast } from "@/components/ui";
 import { ordered, partsFor, places, postAnchor, reinsert, togglePost, type PostAnchor } from "@/lib/composer";
 import { evidenceFor } from "@/lib/format-evidence";
+import { languageName } from "@/lib/languages";
 import type { Format, FormatPart, MediaItem } from "@/lib/types";
-import { editFormat, restorePart } from "./actions";
+import { editFormat, restorePart, writeFormatExampleAction } from "./actions";
 
 type Removal = { part: FormatPart; index: number; anchor?: PostAnchor };
 type Draft = { name: string; parts: FormatPart[] };
 type Props = {
   format: Format & { image: MediaItem | null }; product: string; icon: string | null;
+  language: string; productLanguages: string[]; productName: string;
+  onFormatLanguages: (next: string[] | null) => void;
   hooks: ReactNode; rules: ReactNode; onRemove: () => void;
 };
 
@@ -71,13 +74,29 @@ function useEditor(format: Format) {
   } };
 }
 
-export function Editor({ format, product, icon, hooks, rules, onRemove }: Props) {
+export function Editor({ format, product, icon, language, productLanguages, productName, onFormatLanguages, hooks, rules, onRemove }: Props) {
   const { draft, update, status, changeParts, move, add, commit } = useEditor(format);
+  const [examples, setExamples] = useState(format.examples ?? null);
+  const [writingExample, setWritingExample] = useState(false);
   const { parts, name } = draft;
   const evidence = evidenceFor(format, "");
   const reason = evidence.numbers ?? (evidence.reason === "Not studied" ? "Not studied. Nothing here claims to work yet." : evidence.reason);
+  const hasExample = language === "en" || Boolean(examples?.[language] && Object.values(examples[language]).some(Boolean));
+  const previewParts = partsFor({ ...format, parts, examples }, language);
+  const writeExample = async () => {
+    setWritingExample(true);
+    const result = await writeFormatExampleAction(format.id, language).catch(() => null);
+    setWritingExample(false);
+    if (!result?.ok) return toast.error(`Couldn’t write a ${languageName(language)} example`, result?.error);
+    setExamples(result.data.examples ?? null);
+    toast.show(`Wrote an example in ${languageName(language)}`);
+  };
+  const languageMenu = (
+    <LanguageScopeFields legend="Use this format in" languages={format.languages ?? null}
+      onChange={onFormatLanguages} productLanguages={productLanguages} productName={productName} defaultCode={language} />
+  );
   return <>
-    <PartComposer name={name} status={status} reason={reason} onName={value => update({ ...draft, name: value })} onSave={commit} onRemove={onRemove}>
+    <PartComposer name={name} status={status} reason={reason} languageMenu={languageMenu} onName={value => update({ ...draft, name: value })} onSave={commit} onRemove={onRemove}>
       {parts.map((part, i) => (
         <EditablePart key={part.id} part={part} index={i} count={parts.length} places={places(format.channel)}
           samePost={parts[i - 1]?.place === part.place} onTogglePost={() => changeParts(togglePost(parts, i))}
@@ -89,6 +108,7 @@ export function Editor({ format, product, icon, hooks, rules, onRemove }: Props)
       {parts.length < 8 && <AddLine label="Add a part" onClick={add} />}
       {rules}
     </PartComposer>
-    <ExamplePreview channel={format.channel} parts={parts} product={product} icon={icon} image={format.image} />
+    <ExamplePreview channel={format.channel} parts={previewParts} product={product} icon={icon} image={format.image}
+      language={language} hasExample={hasExample} writingExample={writingExample} onWriteExample={() => void writeExample()} />
   </>;
 }

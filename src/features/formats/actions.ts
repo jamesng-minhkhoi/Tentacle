@@ -2,9 +2,12 @@
 import { isChannelName, type ChannelName } from "@/lib/channels";
 import { exampleText, partsFor, places, reinsert, type PostAnchor } from "@/lib/composer";
 import { newId } from "@/server/db";
-import type { FormatPart, Result } from "@/lib/types";
+import type { Format, FormatPart, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
-import { listFormats, saveFormat, setFormatRemoved } from "@/server/db/create";
+import { listFormats, saveFormat, setFormatLanguages, setFormatRemoved } from "@/server/db/create";
+import { writeFormatExample } from "@/server/formats";
+import { selectProductLanguage } from "@/server/products";
+import { languageCode } from "@/lib/languages";
 
 export async function removeFormat(id: string, removed: boolean): Promise<Result> {
   return act(async () => {
@@ -65,5 +68,27 @@ export async function restorePart(id: string, part: FormatPart, index: number, a
     const checked = checkedParts(parts, format.channel);
     await saveFormat({ ...format, parts: checked, edited: true, example: exampleText(checked) });
     return undefined;
+  });
+}
+
+export async function setFormatLanguagesAction(id: string, languages: string[] | null): Promise<Result> {
+  return act(async () => {
+    if (languages !== null && (!Array.isArray(languages) || languages.some((l) => !languageCode(l)))) {
+      throw new UserError("Pick valid language codes.");
+    }
+    const clean = languages?.length ? [...new Set(languages.map((l) => languageCode(l) ?? l))] : null;
+    await setFormatLanguages(id, clean);
+    return undefined;
+  });
+}
+
+export async function writeFormatExampleAction(id: string, language: string): Promise<Result<Format>> {
+  return act(async () => writeFormatExample(id, language));
+}
+
+export async function selectLanguageAction(productId: string, code: string): Promise<Result<string>> {
+  return act(async () => {
+    if (typeof productId !== "string" || typeof code !== "string" || code.length > 30) throw new UserError("That language can't be used.");
+    return selectProductLanguage(productId, code, { addIfMissing: true });
   });
 }

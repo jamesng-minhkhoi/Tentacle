@@ -12,7 +12,7 @@ import {
   ArrowSquareOutIcon, ArticleIcon, ChatsCircleIcon, CopyIcon, FacebookLogoIcon, ListMagnifyingGlassIcon, MapPinIcon, RocketLaunchIcon,
   InfoIcon, ListChecksIcon, TagIcon, UsersThreeIcon, ProhibitIcon, QuotesIcon, TargetIcon, SealCheckIcon, GameControllerIcon, EyeIcon, ArrowsLeftRightIcon, ArrowElbowDownLeftIcon,
   AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, BookOpenIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
-  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon, YoutubeLogoIcon,
+  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TranslateIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon, YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
@@ -33,7 +33,7 @@ const icons = {
   loader: CircleNotchIcon, more: DotsHorizontalIcon, pause: PauseIcon, pencil: Pencil1Icon,
   play: PlayIcon, plus: PlusIcon, retry: ReloadIcon, search: MagnifyingGlassIcon, settings: GearIcon,
   sparkles: SparkleIcon, trash: TrashIcon, growth: TrendUpIcon, close: Cross2Icon,
-  heart: HeartIcon, comment: ChatBubbleIcon, repost: LoopIcon, send: PaperPlaneIcon,
+  heart: HeartIcon, comment: ChatBubbleIcon, repost: LoopIcon, send: PaperPlaneIcon, language: TranslateIcon,
   posts: NotePencilIcon, globe: GlobeIcon, phone: MobileIcon, name: IdCardIcon, account: PersonIcon, link: Link2Icon, key: KeyIcon, card: CreditCardIcon,
   formats: LayersIcon, draft: FileTextIcon, book: BookOpenIcon, image: ImageIcon, queue: ListBulletIcon,
   // Other companies, in one neutral tint like every other icon.

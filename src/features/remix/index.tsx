@@ -2,9 +2,10 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { EmptyState, Page } from "@/components/shared";
 import { Button } from "@/components/ui";
+import { activeLanguage, productLanguages } from "@/lib/languages";
 import { asksStory } from "@/lib/remix-rules";
 import type { Product, RemixSession } from "@/lib/types";
-import { getFormat, getRemix, listMemory } from "@/server/db/create";
+import { getFormat, getRemix, listAssets, listMemory } from "@/server/db/create";
 import { getProductBySlug } from "@/server/db/products";
 import { savedApps } from "@/server/four-apps";
 import { storyNumbers } from "@/server/maker-numbers";
@@ -18,12 +19,13 @@ const first = (value: string | string[] | undefined) => (Array.isArray(value) ? 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 async function OpenRemix({ session, product }: { session: RemixSession; product: Product }) {
-  const [format, memory] = await Promise.all([getFormat(session.formatId), listMemory(product.id)]);
+  const [format, memory, assets] = await Promise.all([getFormat(session.formatId), listMemory(product.id), listAssets(product.id)]);
   const facts = memory.filter((m) => m.part === "context");
   const sources = Object.fromEntries(facts.filter((m) => /^from /i.test(m.evidence)).map((m) => [m.text, lowerFirst(m.evidence)]));
   const numbers = format && asksStory(format.type) ? await storyNumbers(product) : [];
   return (
     <RemixView key={session.id} initial={session} writing={writingRound(session.id)} known={facts[0] ?? null} sources={sources} numbers={numbers}
+      productLanguages={productLanguages(product)} defaultLanguage={activeLanguage(product)} assets={assets}
       slug={product.slug} productName={product.name} channel={format?.channel ?? "threads"} formatName={format?.name ?? "Remix"} formatType={format?.type ?? null} />
   );
 }

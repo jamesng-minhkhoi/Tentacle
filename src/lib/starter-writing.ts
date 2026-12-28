@@ -26,7 +26,7 @@ export function normalizeSubreddit(input: string): string | null {
   return /^[A-Za-z0-9_]{2,21}$/.test(clean) ? `r/${clean}` : null;
 }
 
-type StarterSpec = { scope?: string[]; slug: string; channel: ChannelName; part: MemoryPart; text: string; evidence: string };
+type StarterSpec = { scope?: string[]; hours?: MemoryItem["hours"]; slug: string; channel: ChannelName; part: MemoryPart; text: string; evidence: string };
 
 const starterId = (productId: string, channel: ChannelName, slug: string) =>
   `starter:${productId}:${channel}:${slug}`;
@@ -40,7 +40,7 @@ export function starterWritingFor(productId: string, productName: string): Memor
     { slug: "open-next", channel: "threads", part: "hook", text: "A first part that makes people open part 2", scope: ["starter-thread"], evidence: "3× a normal post, on 31 of 41 accounts" },
     { slug: "store-link", channel: "threads", part: "rule", text: "Put the store link in part 2", scope: ["starter-thread", "starter-confession", "starter-screenshot"], evidence: "Keeps part 1 about the story" },
     { slug: "quote-cards", channel: "threads", part: "rule", text: "No quote cards", evidence: "0.75× a normal post, better on only 2 of 11 accounts" },
-    { slug: "evening", channel: "threads", part: "rule", text: "Post between 6 and 9 pm", evidence: "1.3× a normal post" },
+    { slug: "evening", channel: "threads", part: "rule", text: "Post between 6 and 9 pm", hours: { from: "18:00", to: "21:00", zone: null }, evidence: "1.3× a normal post" },
     { slug: "plain-words", channel: "youtube", part: "hook", text: "What it does, in plain words", evidence: "Not studied" },
     { slug: "needs-video", channel: "youtube", part: "rule", text: "Every post needs a video", evidence: "Not studied" },
     { slug: "one-action", channel: "youtube", part: "rule", text: "One action per video", scope: ["starter-youtube-screenshot"], evidence: "Not studied" },
@@ -60,7 +60,7 @@ export function starterWritingFor(productId: string, productName: string): Memor
     part: s.part,
     channel: s.channel,
     text: s.text,
-    evidence: s.evidence, scope: s.scope ?? null,
+    evidence: s.evidence, scope: s.scope ?? null, hours: s.hours ?? null,
     createdAt: i + 1,
   }));
 }

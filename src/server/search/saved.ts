@@ -14,7 +14,7 @@ export type Saved<T> = { state: SourceState; problem: string | null; fetchedAt: 
 const keyOf = (productId: string, part: string) => `search:${productId}:${part}`;
 type Place = Pick<Product, "id" | "siteUrl" | "folderPath">;
 /** Names a read by the address and folder it is for, so one for the old address never joins, blocks or overwrites one for the new. */
-const readOf = ({ id, siteUrl, folderPath }: Place, part: string) => `${keyOf(id, part)}@${siteUrl} ${folderPath}`;
+const readOf = ({ id, siteUrl, folderPath }: Place, part: string, scope = "") => `${keyOf(id, part)}@${siteUrl} ${folderPath}${scope ? ` ${scope}` : ""}`;
 
 export async function readSaved<T>(productId: string, part: string): Promise<Saved<T> | null> {
   const saved = await getSetting(keyOf(productId, part));
@@ -27,11 +27,20 @@ export async function save<T>(product: Place, part: string, data: T) {
 }
 
 /** Reads one part unless it is recent. A failure keeps the last good numbers and says what went wrong. */
-export async function refreshPart<T>(product: Place, part: string, every: number, read: (before: T | null, current: () => Promise<boolean>) => Promise<T | null>): Promise<boolean> {
-  const key = readOf(product, part);
-  const current = async () => { const now = await getProduct(product.id); return now !== null && readOf(now, part) === key; };
+export async function refreshPart<T>(
+  product: Place,
+  part: string,
+  every: number,
+  read: (before: T | null, current: () => Promise<boolean>) => Promise<T | null>,
+  extra?: { scope?: string; fetchedAt?: number | null },
+): Promise<boolean> {
+  const scope = extra?.scope ?? "";
+  const baseKey = readOf(product, part);
+  const key = readOf(product, part, scope);
+  const current = async () => { const now = await getProduct(product.id); return now !== null && readOf(now, part) === baseKey; };
   const before = await readSaved<T>(product.id, part);
-  return readIfDue(key, every, before?.fetchedAt ?? null, async () => {
+  const fetchedAt = extra && "fetchedAt" in extra ? (extra.fetchedAt ?? null) : (before?.fetchedAt ?? null);
+  return readIfDue(key, every, fetchedAt, async () => {
     try {
       const data = await read(before?.data ?? null, current);
       if (data === null || !(await current())) return false;
@@ -84,7 +93,7 @@ export const clearDays = async (productId: string, source: DaySource, metric: Da
 
 /** The website or the folder changed, so what was found there no longer counts. Keys stay, and the next read starts over. */
 export async function forgetFound(productId: string, site: boolean) {
-  const parts = ["place", "status", "deploy", "pages", "claims", "listing"].map((part) => keyOf(productId, part));
+  const parts = ["place", "status", "deploy", "pages", "claims", "listing", "store-pages"].map((part) => keyOf(productId, part));
   await all(`DELETE FROM setting WHERE key IN (${parts.map(() => "?").join(",")})`, parts);
   const again = async <T>(part: string, change: (data: T) => T) => {
     const saved = await readSaved<T>(productId, part);

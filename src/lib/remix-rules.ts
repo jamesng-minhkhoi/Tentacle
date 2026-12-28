@@ -40,7 +40,10 @@ export const tokens = (text: string) => text.toLowerCase().replace(/[’']/g, ""
 
 export const countNames = (text: string, name: string) => {
   const [words, wanted] = [tokens(text).join(" "), tokens(name).join(" ")];
-  return wanted ? ` ${words.replaceAll(" ", "  ")} `.split(` ${wanted.replaceAll(" ", "  ")} `).length - 1 : 0;
+  if (!wanted) return 0;
+  // Non-spaced scripts (Japanese, Chinese, Thai) keep a whole clause in one token, so check substring there.
+  if (/[\u3040-\u30ff\u3400-\u9fff\u0e00-\u0eff\u1780-\u17ff]/.test(text)) return text.toLowerCase().split(name.toLowerCase()).length - 1;
+  return ` ${words.replaceAll(" ", "  ")} `.split(` ${wanted.replaceAll(" ", "  ")} `).length - 1;
 };
 export const namesProduct = (text: string, name: string) => countNames(text, name) > 0;
 
@@ -73,7 +76,7 @@ export function firstLineOf(text: string, isThread: boolean): { line: string; re
   const at = text.indexOf("\n");
   if (at > 0) return { line: text.slice(0, at).trim(), rest: text.slice(at) };
   if (isThread) return { line: text, rest: "" };
-  const sentence = /^.*?[.!?](?=\s+\S)/.exec(text);
+  const sentence = /^.*?[.!?。！？](?=\s*\S)/.exec(text);
   return sentence ? { line: sentence[0], rest: text.slice(sentence[0].length) } : { line: text, rest: "" };
 }
 

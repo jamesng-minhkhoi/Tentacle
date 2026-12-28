@@ -1,6 +1,7 @@
 import { BarList, ChartEmpty, ChartPanel, Dashboard, DashboardRow, LineChart, Page, PageHeader, RangeMenu, TrendStat } from "@/components/shared";
 import { Link } from "@/components/ui";
 import { dayLabel } from "@/lib/days";
+import { productLanguages } from "@/lib/languages";
 import { searchPeriods } from "@/lib/search";
 import { isOn, settingsOf } from "@/lib/modules";
 import type { Product } from "@/lib/types";
@@ -8,6 +9,7 @@ import { searchActivity, type SearchActivity } from "@/server/search";
 import { SiteChecks } from "./checks";
 import { FixList } from "./fix-list";
 import { FreshSearch } from "./fresh-search";
+import { StorePages } from "./store-pages";
 import { clicksPerDay, clickStat, installStat, ratingStat, siteChecks, siteStat } from "./summary";
 
 const shown = 5;
@@ -71,6 +73,7 @@ export async function SearchOverview({ product, days: asked }: { product: Produc
   const days = readDays(asked);
   const data = await searchActivity(product);
   const [website, mobile] = [isOn(product, "website"), isOn(product, "mobile")];
+  const languages = productLanguages(product);
   const about = website && mobile ? "Google, app stores and AI answers" : website ? "Google and AI answers" : "App stores";
   return (
     <Page>
@@ -85,6 +88,7 @@ export async function SearchOverview({ product, days: asked }: { product: Produc
           {website && <Checks data={data} product={product} />}
           {website && <GoogleCharts data={data} days={days} settings={settingsOf(product.slug, "Google Search")} />}
         </DashboardRow>
+        {mobile && <StorePages languages={languages} saved={data.storePages} hasApp={Boolean(data.listing?.appId)} />}
       </Dashboard>
     </Page>
   );

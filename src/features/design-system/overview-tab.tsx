@@ -2,7 +2,7 @@
 import { useState } from "react";
 import {
   AutoSaveField, BarList, ChangeChart, ChartEmpty, ChartKey, ChartPanel, ChartRows, ChoiceMenu, ColumnChart, CheckRow, Dashboard, DashboardRow, FixRow, FixRows, FormStack, Funnel, HeatGrid, IconPicker, KeyForm, KeysForm, LineChart, PostRow,
-  ProductRow, ProductRows, Section, SeriesChart, SettingsList, SettingsPanel, SettingsRow, SidebarButton, StatusChip, Timeline, TimelineItem, TrendStat,
+  ProductRow, ProductRows, Section, SeriesChart, SettingsList, SettingsPanel, SettingsRow, SidebarButton, StatusChip, StorePageTable, Timeline, TimelineItem, TrendStat,
 } from "@/components/shared";
 import { Button, Field, Input, ProductAvatar, Stack, Switch, toast } from "@/components/ui";
 
@@ -44,6 +44,13 @@ export function OverviewTab() {
             <ChartPanel title="Can AI read your site?" note="CheckRow"><ChartRows><CheckRow state="good" title="AI crawlers are allowed in" meta="ChatGPT, Claude" /><CheckRow state="bad" title="Pages load without JavaScript" meta="31 of 42" /><CheckRow state="unknown" title="Is llms.txt still true?" meta="Not compared yet" /></ChartRows></ChartPanel>
             <ChartPanel title="Products">
               <ProductRows><ProductRow href="/design-system" name="Side project" revenue="MRR not connected" activity="5 posts this week" points={[1, 1, 2, 2, 3]} color="orange" /></ProductRows>
+            </ChartPanel>
+            <ChartPanel title="Store page by language" note="StorePageTable">
+              <StorePageTable rows={[
+                { language: "en", label: "English", name: "Sample: Notes", nameState: "base", descriptionState: "base", screenshots: [], screenshotCount: 0, screenshotsState: "base", problem: null },
+                { language: "vi", label: "Vietnamese", name: "Sample: Ghi chú", nameState: "translated", descriptionState: "translated", screenshots: [], screenshotCount: 0, screenshotsState: "english", problem: null },
+                { language: "ja", label: "Japanese", name: null, nameState: "unknown", descriptionState: "unknown", screenshots: [], screenshotCount: 0, screenshotsState: "unknown", problem: null },
+              ]} />
             </ChartPanel>
           </DashboardRow>
         </Dashboard>

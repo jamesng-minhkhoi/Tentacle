@@ -1,4 +1,5 @@
 import "server-only";
+import { languageOf } from "@/lib/languages";
 import { outgoing, partsOf } from "@/lib/thread";
 import type { Post } from "@/lib/types";
 import { getConnection, noteBuffer } from "./connections";
@@ -46,8 +47,10 @@ const worthShowing = (r: RemotePost) => r.state !== "failed" || (r.dueAt ?? r.cr
 /** A post made in Buffer itself: shown so its time slot isn't offered as free. */
 async function adopt(r: RemotePost, productId: string) {
   const id = newId();
+  const more = (r.thread ?? []).slice(1).map((text) => ({ text, media: [] }));
   await insertPost({
-    id, groupId: `buffer-${r.id}`, productId, channelId: r.channelId, title: "", caption: r.text, media: [], more: (r.thread ?? []).slice(1).map((text) => ({ text, media: [] })), joined: false, formatName: null,
+    id, groupId: `buffer-${r.id}`, productId, channelId: r.channelId, title: "", caption: r.text, media: [], more, joined: false,
+    formatName: null, language: languageOf([r.text, ...more.map((p) => p.text)].join("\n")), hook: null,
     ...fromRemote(r), metrics: r.metrics, metricsAt: r.metricsAt, createdAt: r.createdAt,
   });
 }

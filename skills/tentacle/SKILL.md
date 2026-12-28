@@ -15,12 +15,13 @@ is not.
 | Question | Command |
 | --- | --- |
 | What needs me? | `tentacle status [product]` |
-| What did well? | `tentacle results <product> --days 30` |
+| What did well? | `tentacle results <product> --days 30 [--by language\|format\|hook]` |
 | What is waiting? | `tentacle drafts <product>`, `tentacle queue <product>` |
-| What may a post say, and how? | `tentacle formats <product> --channel threads` |
+| What may a post say, and how? | `tentacle formats <product> --channel threads [--language vi]` |
+| Which languages does it use? | `tentacle languages <product> [--add ja] [--remove ja] [--use vi]` |
 | What is true, with IDs? | `tentacle knowledge <product>` |
 | Where can it be promoted? | `tentacle places <product> --find <words>` |
-| When is there room? | `tentacle times <product>` |
+| When is there room? | `tentacle times <product> [--language vi] [--format <name>]` |
 
 Add `--json` to read an answer in code. Looking is free: Buffer is asked at
 most once an hour. Use `queue --refresh` only when the owner says it is out of
@@ -36,13 +37,19 @@ date, because Buffer's Free plan allows few requests.
    in Tentacle, put a blank like `[what you stopped doing]` in its place.
    Tentacle won't send a post with a blank of two words or more in it, so use at
    least two words.
-4. Save it: `tentacle draft add <product> --file post.txt --channel threads`.
+4. Save it: `tentacle draft add <product> --file post.txt --channel threads --language vi --format "<name>" --hook "<saved hook>"`.
    A line with only `---` starts the next part of a thread. `--image 2:photo.png`
    puts a picture on part 2. `--join` makes a thread one post where threads
-   don't exist.
+   don't exist. `--language`, `--format` and `--hook` are optional but saved on
+   the draft, its list check and its sent posts.
 5. Read "Not ready" in the answer. Ask the owner about a blank, then change the
    same draft: `tentacle draft edit <product> <id> --file post.txt`. A second
    `draft add` would leave two copies.
+
+`batch show`, `drafts` and `queue` name each post's language. A picture with no
+matching version in the post's language appears as a warning on the list and
+never stops sending. Changing a draft's language, format or hook invalidates a
+prepared list just like changing its words.
 
 Saving drafts needs no approval: nothing leaves this Mac, and
 `draft remove … --undo` brings one back.

@@ -1,4 +1,5 @@
 import { EmptyState, Page, PageBody, PageHeader, PostGrid, PostTile } from "@/components/shared";
+import { languageName } from "@/lib/languages";
 import { partsOf } from "@/lib/thread";
 import { formatAgo } from "@/lib/when";
 import { listDrafts } from "@/server/db/posts";
@@ -16,7 +17,7 @@ export async function DraftsScreen(props: Pick<ScreenProps, "params">) {
           <PostGrid>
             {drafts.map((d) => (
               <PostTile key={d.id} href={`${home}/queue?draft=${d.id}`} media={d.media} text={d.caption} parts={partsOf(d).map((p) => p.text)} title={titleOf(d)}
-                detail={[d.formatName, `edited ${formatAgo(d.updatedAt, now, zone)}`].filter(Boolean).join(" · ")} />
+                detail={[d.formatName, d.language && languageName(d.language), `edited ${formatAgo(d.updatedAt, now, zone)}`].filter(Boolean).join(" · ")} />
             ))}
           </PostGrid>
         ) : <EmptyState title="No drafts" muted="yet" description="Close a post before sending it and it waits here." />}

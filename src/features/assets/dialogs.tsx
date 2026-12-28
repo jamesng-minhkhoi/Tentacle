@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { List, ListRow } from "@/components/shared";
 import { Button, Dialog, Field, Input, Select, Stack } from "@/components/ui";
-import type { AssetKind } from "@/lib/types";
-import { isKind, kindChoices, type AssetView } from "./labels";
+import type { Asset, AssetKind } from "@/lib/types";
+import { isKind, kindChoices } from "./labels";
 
-export function EditDialog({ asset, onSave, onClose }: { asset: AssetView; onSave: (name: string, kind: AssetKind) => void; onClose: () => void }) {
+export function EditDialog({ asset, onSave, onClose }: { asset: Pick<Asset, "id" | "name" | "kind" | "file">; onSave: (name: string, kind: AssetKind) => void; onClose: () => void }) {
   const [name, setName] = useState(asset.name);
   const [kind, setKind] = useState<AssetKind>(asset.kind);
   return (

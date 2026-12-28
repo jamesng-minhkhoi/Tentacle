@@ -1,7 +1,9 @@
 import { MonthBar, MonthDay, MonthGrid, MonthPost, Page, PageHeader } from "@/components/shared";
 import { withParam } from "@/lib/address";
+import { productLanguages } from "@/lib/languages";
 import { settingsOf } from "@/lib/modules";
 import { addMonths, dayKey, dayNumber, formatDate, isMonthKey, monthDays, monthTitle, weekday } from "@/lib/when";
+import { listAssets } from "@/server/db/create";
 import { listPosts } from "@/server/db/posts";
 import { Composer } from "./composer";
 import { loadComposer, toComposerChannel } from "./composer-data";
@@ -15,7 +17,8 @@ import { ResultDialog, SentDialog } from "./sent-dialog";
 export async function CalendarScreen(props: ScreenProps) {
   const { product, channels, buffer, zone, now, home, syncedAt } = await loadScreen(props);
   const query = await props.searchParams;
-  const [composer, posts] = await Promise.all([loadComposer(query, product, channels), listPosts(product.id, ["scheduled", "sending", "published", "failed"])]);
+  const [assets, posts] = await Promise.all([listAssets(product.id), listPosts(product.id, ["scheduled", "sending", "published", "failed"])]);
+  const composer = await loadComposer(query, product, channels, assets);
   const today = dayKey(now, zone);
   const month = typeof query.month === "string" && isMonthKey(query.month) ? query.month : today.slice(0, 7);
   const days = monthDays(month);
@@ -43,7 +46,7 @@ export async function CalendarScreen(props: ScreenProps) {
       <SyncOnOpen shownAt={syncedAt} />
       {opened && result && <ResultDialog key={opened.id} {...result} backHref={here} />}
       {opened && !result && <SentDialog key={opened.id} {...sentPost(opened, channels, zone)} backHref={here} />}
-      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} link={product.siteUrl} backHref={here} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
+      {composer && <Composer key={`${composer.mode} ${composer.id}`} data={composer} channels={channels.map(toComposerChannel)} productId={product.id} productName={product.name} productLanguages={productLanguages(product)} assets={assets} link={product.siteUrl} backHref={here} accountsHref={settingsOf(product.slug, "Accounts")} zone={zone} now={now} />}
     </Page>
   );
 }

@@ -2,14 +2,26 @@
 import { Popover as P } from "radix-ui";
 import type { ReactElement, ReactNode } from "react";
 
+const sizes = {
+  default: "w-100 gap-3 rounded-lg px-4.5 pt-4 pb-2",
+  compact: "w-[278px] rounded-md px-3.5 py-3",
+  flush: "w-[272px] rounded-lg overflow-hidden",
+  panel: "w-[280px] gap-3 rounded-lg p-4",
+};
+
 /** A small panel that opens from a word or a button, for a choice that needs more than a menu row. */
-export function Popover({ trigger, label, compact, open, onOpenChange, children }: { trigger: ReactElement; compact?: boolean; label: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+export function Popover({ trigger, label, compact, size, side, align = "start", sideOffset = 10, onOpenAutoFocus, open, onOpenChange, children }: {
+  trigger: ReactElement; compact?: boolean; size?: keyof typeof sizes; side?: "top" | "bottom"; align?: "start" | "center" | "end";
+  sideOffset?: number; onOpenAutoFocus?: (e: Event) => void; label: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode;
+}) {
+  const look = sizes[size ?? (compact ? "compact" : "default")];
+  const defaultSide = side ?? (compact || size === "flush" || size === "panel" ? "bottom" : "top");
   return (
     <P.Root open={open} onOpenChange={onOpenChange}>
       <P.Trigger asChild>{trigger}</P.Trigger>
       <P.Portal>
-        <P.Content aria-label={label} side={compact ? "bottom" : "top"} align="start" sideOffset={10} collisionPadding={16}
-          className={`t-dropdown z-50 flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto bg-canvas text-primary shadow-[var(--shadow-popover)] outline-none ${compact ? "w-[278px] rounded-md px-3.5 py-3" : "w-100 gap-3 rounded-lg px-4.5 pt-4 pb-2"}`}>
+        <P.Content aria-label={label} side={defaultSide} align={align} sideOffset={sideOffset} collisionPadding={16} onOpenAutoFocus={onOpenAutoFocus}
+          className={`t-dropdown z-50 flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto bg-canvas text-primary shadow-[var(--shadow-popover)] outline-none ${look}`}>
           {children}
         </P.Content>
       </P.Portal>

@@ -61,6 +61,8 @@ export async function ProductSettings({ product, open }: { product: Product; ope
         </ModulePanel>
         <ModulePanel {...panel("mobile")}>
           <AppStoreRow {...shared} source={sources.apple} onConnect={saveAppleKey} />
+          <DetailRow productId={id} detail="appleCampaign" icon="tag" name="App Store provider number" value={product.appleCampaign ?? ""} placeholder="123456" maxLength={15}
+            hint="In App Store Connect, open App Analytics → Campaigns and copy the pt= number. Tentacle uses it to tag your App Store links by channel, format and language." />
           <GooglePlayRow {...google} problem={website ? null : sources.signInProblem} bucket={sources.bucket} />
         </ModulePanel>
         <ModulePanel {...panel("development")}>
