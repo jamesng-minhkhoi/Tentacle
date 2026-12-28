@@ -21,6 +21,16 @@ export type MotionContractEntry =
 
 /** Every PascalCase export from ui and shared barrels must declare its transition or why it is static. */
 export const motionContract = {
+  Workbench: { motion: "none", why: "Static layout and native controls." },
+  FormatList: { motion: "none", why: "Static layout and native controls." },
+  ExamplePreview: { motion: "none", why: "Static layout and native controls." },
+  AddLine: { motion: "none", why: "Static layout and native controls." },
+  PartComposer: { motion: "menu-dropdown" },
+  EditablePart: { motion: "menu-dropdown" },
+  ScopeChip: { motion: "menu-dropdown" },
+  WritingDialog: { motion: "modal" },
+  WritingGroup: { motion: "none", why: "Static layout and native controls." },
+  WritingRow: { motion: "none", why: "Static layout and native controls." },
   // UI primitives
   ProductAvatar: { motion: "skeleton-reveal" },
   Button: { motion: "icon-swap" },

@@ -4,7 +4,7 @@ import type { Format } from "./types";
 export const starterFormats: Format[] = [
   {
     id: "starter-thread", name: "Thread with a list", type: "thread", channel: "threads", hasImage: false, source: "starter", createdAt: 1,
-    example: "check less. what can wait until Friday:\n\n1. yesterday's likes\n2. your store page\n\nlook when you can act on it.",
+    example: "check less. what can wait until Friday:\n1. yesterday's likes\n2. your store page\n\nlook when you can act on it.",
     why: "A plain first line says who it is for, then a short list gives them something to keep.",
   },
   {
@@ -51,5 +51,29 @@ export const starterFormats: Format[] = [
     id: "starter-reddit-result", name: "Show a result", type: "build-in-public", channel: "reddit", hasImage: false, source: "starter", createdAt: 10,
     example: "[a real number, and what got you there]",
     why: "Weak evidence",
+  },
+  {
+    id: "starter-x-question", name: "One question", type: "question", channel: "x", hasImage: false, source: "starter", createdAt: 11,
+    example: "What do you check before you ship?", why: "Not studied",
+  },
+  {
+    id: "starter-x-build-in-public", name: "Show a result", type: "build-in-public", channel: "x", hasImage: false, source: "starter", createdAt: 12,
+    example: "[a real number] and what changed", why: "Not studied",
+  },
+  {
+    id: "starter-x-opinion", name: "Unpopular opinion", type: "opinion", channel: "x", hasImage: false, source: "starter", createdAt: 13,
+    example: "[your view] because [one reason]", why: "Not studied",
+  },
+  {
+    id: "starter-youtube-screenshot", name: "Show one thing", type: "screenshot", channel: "youtube", hasImage: false, source: "starter", createdAt: 14,
+    example: "Show the first step in action", why: "Not studied",
+  },
+  {
+    id: "starter-youtube-build-in-public", name: "Before and after", type: "build-in-public", channel: "youtube", hasImage: false, source: "starter", createdAt: 15,
+    example: "What changed after one small fix", why: "Not studied",
+  },
+  {
+    id: "starter-youtube-question", name: "Answer a question", type: "question", channel: "youtube", hasImage: false, source: "starter", createdAt: 16,
+    example: "How do you get started?", why: "Not studied",
   },
 ];

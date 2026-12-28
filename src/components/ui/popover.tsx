@@ -3,13 +3,13 @@ import { Popover as P } from "radix-ui";
 import type { ReactElement, ReactNode } from "react";
 
 /** A small panel that opens from a word or a button, for a choice that needs more than a menu row. */
-export function Popover({ trigger, label, open, onOpenChange, children }: { trigger: ReactElement; label: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+export function Popover({ trigger, label, compact, open, onOpenChange, children }: { trigger: ReactElement; compact?: boolean; label: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
   return (
     <P.Root open={open} onOpenChange={onOpenChange}>
       <P.Trigger asChild>{trigger}</P.Trigger>
       <P.Portal>
-        <P.Content aria-label={label} side="top" align="start" sideOffset={10} collisionPadding={16}
-          className="t-dropdown z-50 flex max-h-[var(--radix-popover-content-available-height)] w-100 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto rounded-lg bg-canvas px-4.5 pt-4 pb-2 text-primary shadow-[var(--shadow-popover)] outline-none">
+        <P.Content aria-label={label} side={compact ? "bottom" : "top"} align="start" sideOffset={10} collisionPadding={16}
+          className={`t-dropdown z-50 flex max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-2rem)] flex-col overflow-y-auto bg-canvas text-primary shadow-[var(--shadow-popover)] outline-none ${compact ? "w-[278px] rounded-md px-3.5 py-3" : "w-100 gap-3 rounded-lg px-4.5 pt-4 pb-2"}`}>
           {children}
         </P.Content>
       </P.Portal>

@@ -17,10 +17,10 @@ export async function ensureStarterWriting(productId: string, productName: strin
 }
 
 /** Everything saved about a product for `channel`, ready to paste into a writing prompt. Under 6,000 characters. */
-export async function memoryPrompt(productId: string, channel: ChannelName | null): Promise<string> {
+export async function memoryPrompt(productId: string, channel: ChannelName | null, formatId?: string): Promise<string> {
   const product = await getProduct(productId);
   if (product) await ensureStarterWriting(product.id, product.name);
-  return formatMemory(await listMemory(productId), channel);
+  return formatMemory(await listMemory(productId), channel, formatId);
 }
 
 export const voiceExamplesNeeded = 5;
@@ -68,4 +68,22 @@ export async function learnVoice(productId: string): Promise<string[]> {
   }
   for (const item of items) await saveMemory(item);
   return items.map((i) => i.id);
+}
+
+/** Only Undo may restore a historical scope containing formats that have since been removed. */
+const previousScopes = new Map<string, { itemId: string; scope: string[] | null; expires: number }>();
+
+export function rememberScope(item: MemoryItem) {
+  const now = Date.now();
+  for (const [key, entry] of previousScopes) if (entry.expires < now) previousScopes.delete(key);
+  const key = newId();
+  previousScopes.set(key, { itemId: item.id, scope: item.scope ?? null, expires: now + 120_000 });
+  return key;
+}
+
+export async function restoreScope(item: MemoryItem, key: string) {
+  const entry = previousScopes.get(key);
+  if (!entry || entry.itemId !== item.id || entry.expires < Date.now()) throw new UserError("That change has expired.");
+  await saveMemory({ ...item, scope: entry.scope });
+  previousScopes.delete(key);
 }

@@ -24,3 +24,7 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Search | A Compare button next to the `llms.txt` check | Comparing uses the Claude subscription, so it only runs when asked |
 | Sign in | One password and one button, only when opened from outside the Mac | Remote access was asked for on 2026-12-27; not drawn on the canvas |
 | Settings | A "This device" panel with Sign out, only when opened from outside the Mac | Same |
+| Formats · Main | Part options appear on hover or keyboard focus, and stay visible on touch screens. | The menu provides example editing, grouping, movement and removal. |
+| Formats · YouTube | The header explains that writing comes next. The part list also has Add a part. | The approved plan limits writing to Threads and allows editing every channel. |
+| Formats · Scope | The dialog is centered in the viewport and lists every available format under Some formats. | The static board positions it with fixed coordinates and shows a sample selection. |
+| Formats · Library | Remove appears on hover and focus or stays visible on touch screens. A product copy menu appears when another product exists. On small screens the columns stack with labels. | The plan requires removal and copying. Stacking keeps long entries readable. |

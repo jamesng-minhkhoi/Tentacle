@@ -1,9 +1,10 @@
 import "server-only";
+import { partsFor, postGroups } from "@/lib/composer";
 import { blanksIn, fillBlanks } from "@/lib/blanks";
 import { pickedWords } from "@/lib/remix-post";
 import { buildPrompt, type PromptInput } from "@/lib/remix-prompt";
 import { checkDirections, checkLines, checkLook, replySchemas, type Lesson, type Truth } from "@/lib/remix-reply";
-import { directionKinds, directions, directionWhy, firstLineOf, partsNeeded, pickedOf, type Checked, type LookKind } from "@/lib/remix-rules";
+import { directionKinds, directions, directionWhy, firstLineOf, pickedOf, type Checked, type LookKind } from "@/lib/remix-rules";
 import type { Asset, MediaItem, MemoryItem, Product, RemixBrief, RemixRound, RemixSession, Variant } from "@/lib/types";
 import { UserError } from "./action";
 import { claude } from "./agent";
@@ -31,12 +32,12 @@ const facts = (saved: MemoryItem[]) => saved.filter((m) => m.part === "context")
 function truthFor({ format, product, saved, session, asset, steering }: RoundInput): Truth {
   const { story, answers } = session.brief;
   const said = [...facts(saved), product.name, story?.number, story?.text, asset?.name, asset?.text, steering, ...session.rounds.map((r) => r.steering), ...Object.values(answers)];
-  return { source: format.example, productName: product.name, known: said.filter(Boolean).join("\n") };
+  return { source: partsFor(format).map(p => p.example).join("\n"), productName: product.name, known: said.filter(Boolean).join("\n") };
 }
 
 async function writeDirections(input: RoundInput): Promise<Written> {
   const { format, product, session, asset, steering, saved } = input;
-  const needed = partsNeeded(format.type);
+  const needed = postGroups(partsFor(format)).length;
   const steered = Boolean(steering ?? asset);
   const rules = { ...truthFor(input), needed, memory: facts(saved), told: steered || Boolean(session.brief.story), steered };
   const { posts, facts: used, learned } = await ask({ ...input, pictures: [] }, replySchemas.direction(needed), (reply) => checkDirections(reply, rules));

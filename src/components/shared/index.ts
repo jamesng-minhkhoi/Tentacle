@@ -50,3 +50,6 @@ export { StatusChip } from "./status-chip";
 export { ViewSwitch } from "./view-switch";
 export { MonthBar, MonthDay, MonthGrid, MonthPost } from "./month-grid";
 export { SentPost, type SentPostProps } from "./sent-post";
+export { Workbench, FormatList, ExamplePreview } from "./workbench";
+export { AddLine, PartComposer, EditablePart } from "./part-composer";
+export { ScopeChip, WritingDialog, WritingGroup, WritingRow } from "./writing-library";

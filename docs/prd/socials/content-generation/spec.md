@@ -6,16 +6,13 @@ Status: **READY_WITH_CONDITIONS**: built and checked on sample data. Not tried w
 
 Formats by channel and Knowledge follow the [grouping design](https://claude.ai/artifact/WjGpqT594yKjZT6gsdAkLN#page-grouping), approved 2026-12-27. [Plan](../../../plans/2026-12-27-formats-by-channel.md).
 
-The [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) is the design for Formats, Remix, Four apps and the result of a post. It replaces the older boards for those screens.
+The [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) is the design for Remix, Four apps and the result of a post. It replaces the older boards for those screens.
 
 ## Screens
 | Screen | Design |
 |---|---|
 | The idea | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Generate) |
-| Formats, Threads | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Formats) |
-| Formats, Reddit | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-FormatsReddit) |
-| Formats, a channel with nothing yet | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-FormatsEmpty) |
-| Add a rule (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-AddRule) |
+| Formats and Hooks & rules | Main, Scope, YouTube and Library HTML boards in the [approved composer plan](../../../plans/2026-12-28-format-composer.md) |
 | Remix, round 1: direction | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make) |
 | Remix, round 2: hook | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make2) |
 | Remix, round 3: look | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make3) |
@@ -25,10 +22,18 @@ The [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) 
 
 Photos in the mockups are placeholders, not the real photo source.
 
+## R0 and R9 · Format composer
+
+The Formats URL carries `channel`, `format` and `view` (formats or library). Unknown selections fall back to the first live format for the channel. At 1100px and above the list, editor and preview share one row. Narrower windows stack them in that order.
+
+The shared format has a 1–60 character name and one to eight parts. A null `format.parts` derives defaults. Otherwise the JSON array stores stable IDs, position, label (1–60), hint (up to 160) and example (up to 500). Adjacent parts can share a post number. Numbers start at 1 with no gaps. Preview and counts use whole posts. A single newline separates parts within an example post, a blank line separates posts. Reddit uses Title and Post. YouTube uses Video, Title and Description. Blur and Enter save and set `edited` to protect local changes. Remix collects labels and hints per post. Its prompt, schema and answer checks expect one item per post.
+
+Only hooks and rules use `memory_item.scope`. Null applies across the channel. Selected scopes contain 1–50 distinct live format IDs on that channel. Filter before applying the writing prompt budget. Removed formats stop counting without widening the scope. Undo can restore a previous selection. Copy from Threads translates IDs to existing names or new copies, skipping unmapped selections. Copy across products retains IDs. Starter evidence upgrades only untouched rows. Fixed platform rules are read-only. No video upload, publishing or writing outside Threads.
+
 ## Objects
-- **Format**: channel, name, type, layout with slots, why it works, source
+- **Format**: channel, name, type, ordered parts, why it works, source
 - **Product memory**, one per product: facts, things never to say, and voice (habits with their evidence, example posts I wrote). True on every channel
-- **Hook** and **Rule**, many per product and channel: one line, with where it came from. Reddit also has **places**, the subreddits to post in
+- **Hook** and **Rule**, many per product and channel: one line, scope and evidence. Reddit also has **places**, the subreddits to post in
 - **Asset**, many per product: file or saved text, name, kind (logo, character art, screenshot, photo, recording), where it came from. Releases and quotes use the same table and show in Knowledge. A queued post keeps its own copy of the media
 - **Remix session**: format, rounds, the three variants shown in each, which was picked, any steering text, the story I told, and my answer to each blank
 - **Thread**: a post with more than one part. The first part is the caption; the others are kept in `more`

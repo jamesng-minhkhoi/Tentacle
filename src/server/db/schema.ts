@@ -51,4 +51,9 @@ export const migrations: string[][] = [
     `UPDATE memory_item SET part = 'hook', channel = 'threads' WHERE part = 'pick'`,
     `UPDATE memory_item SET part = 'never' WHERE part = 'context' AND (text LIKE 'Not released%' OR text LIKE '%. Never say %')`,
   ],
+  [
+    `ALTER TABLE memory_item ADD COLUMN scope TEXT`,
+    `ALTER TABLE format ADD COLUMN parts TEXT`,
+    `ALTER TABLE format ADD COLUMN edited INTEGER NOT NULL DEFAULT 0`,
+  ],
 ];

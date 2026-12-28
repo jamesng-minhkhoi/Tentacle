@@ -15,6 +15,8 @@ export const placeStatsFor = (name: string): PlaceStats | null =>
 
 /** Fixed, uneditable platform rule shown at the end of a channel's Rules card. */
 export const channelFixedRules: Partial<Record<ChannelName, { text: string; caption: string }>> = {
+  youtube: { text: "Title up to 100 characters", caption: "YouTube limit" },
+  x: { text: "280 characters", caption: "X limit" },
   threads: { text: "500 characters and 5 links at most", caption: "Threads limit" },
 };
 
@@ -24,17 +26,24 @@ export function normalizeSubreddit(input: string): string | null {
   return /^[A-Za-z0-9_]{2,21}$/.test(clean) ? `r/${clean}` : null;
 }
 
-type StarterSpec = { slug: string; channel: ChannelName; part: MemoryPart; text: string; evidence: string };
+type StarterSpec = { scope?: string[]; slug: string; channel: ChannelName; part: MemoryPart; text: string; evidence: string };
 
 const starterId = (productId: string, channel: ChannelName, slug: string) =>
   `starter:${productId}:${channel}:${slug}`;
 
 export function starterWritingFor(productId: string, productName: string): MemoryItem[] {
   const specs: StarterSpec[] = [
-    { slug: "wrong-plainly", channel: "threads", part: "hook", text: "Something you got wrong, said plainly", evidence: "Starter" },
-    { slug: "real-number", channel: "threads", part: "hook", text: "A real number, then what happened behind it", evidence: "Starter" },
-    { slug: "narrow-question", channel: "threads", part: "hook", text: "A narrow question people can answer in a line", evidence: "Starter" },
-    { slug: "short-list", channel: "threads", part: "hook", text: "A plain line that opens a short list", evidence: "Starter" },
+    { slug: "wrong-plainly", channel: "threads", part: "hook", text: "Something you got wrong, said plainly", evidence: "No result yet" },
+    { slug: "real-number", channel: "threads", part: "hook", text: "A real number, then what happened behind it", evidence: "2.5× a normal post, on 4 of 5 accounts" },
+    { slug: "narrow-question", channel: "threads", part: "hook", text: "A narrow question people can answer in a line", evidence: "No result yet" },
+    { slug: "short-list", channel: "threads", part: "hook", text: "A plain line that opens a short list", scope: ["starter-thread"], evidence: "6.5× a normal post, but only 21 posts" },
+    { slug: "open-next", channel: "threads", part: "hook", text: "A first part that makes people open part 2", scope: ["starter-thread"], evidence: "3× a normal post, on 31 of 41 accounts" },
+    { slug: "store-link", channel: "threads", part: "rule", text: "Put the store link in part 2", scope: ["starter-thread", "starter-confession", "starter-screenshot"], evidence: "Keeps part 1 about the story" },
+    { slug: "quote-cards", channel: "threads", part: "rule", text: "No quote cards", evidence: "0.75× a normal post, better on only 2 of 11 accounts" },
+    { slug: "evening", channel: "threads", part: "rule", text: "Post between 6 and 9 pm", evidence: "1.3× a normal post" },
+    { slug: "plain-words", channel: "youtube", part: "hook", text: "What it does, in plain words", evidence: "Not studied" },
+    { slug: "needs-video", channel: "youtube", part: "rule", text: "Every post needs a video", evidence: "Not studied" },
+    { slug: "one-action", channel: "youtube", part: "rule", text: "One action per video", scope: ["starter-youtube-screenshot"], evidence: "Not studied" },
     { slug: "real-question", channel: "reddit", part: "hook", text: `A real question about the problem ${productName} solves`, evidence: "Likely helps, 94 posts" },
     { slug: "one-plain-thing", channel: "reddit", part: "hook", text: "One plain, odd or useful thing, said in a sentence", evidence: "From titles that won, not tested" },
     { slug: "real-number-one-thing", channel: "reddit", part: "hook", text: "A real number, and the one thing that got you there", evidence: "Not tested" },
@@ -51,7 +60,7 @@ export function starterWritingFor(productId: string, productName: string): Memor
     part: s.part,
     channel: s.channel,
     text: s.text,
-    evidence: s.evidence,
+    evidence: s.evidence, scope: s.scope ?? null,
     createdAt: i + 1,
   }));
 }

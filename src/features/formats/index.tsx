@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { CopyChannelMenu, FormatsWriting } from "@/features/memory";
 import { parseChannel } from "@/lib/channels";
 import { listMemory } from "@/server/db/create";
 import { getProductBySlug, listProducts } from "@/server/db/products";
@@ -17,20 +16,19 @@ export async function FormatsScreen({ params, searchParams }: { params: Promise<
   if (!product) notFound();
   const channel = parseChannel(search.channel);
   const [formats] = await Promise.all([loadFormats(), ensureStarterWriting(product.id, product.name)]);
+  const library = search.view === "library";
+  const live = formats.filter(f => f.channel === channel);
+  const selected = live.find(f => f.id === search.format)?.id ?? live[0]?.id ?? "";
+  if (search.channel !== channel || search.format === undefined || search.view !== (library ? "library" : "formats")) {
+    const query = new URLSearchParams({ channel, format: selected, view: library ? "library" : "formats" });
+    redirect(`/p/${product.slug}/socials/formats?${query}`);
+  }
   const [items, allProducts] = await Promise.all([listMemory(product.id), listProducts()]);
   const others = allProducts.filter((p) => p.id !== product.id).map(({ id, name }) => ({ id, name }));
-  const hasFormats = formats.some((f) => f.channel === channel);
-  const hasChannelMemory = items.some((m) => m.channel === channel && (m.part === "hook" || m.part === "rule"));
-
+  const writing = items.filter(m => m.channel === channel && ["hook", "rule", "place"].includes(m.part));
   return (
-    <FormatsView
-      slug={product.slug}
-      productName={product.name}
-      channel={channel}
-      formats={formats}
-      hasChannelMemory={hasChannelMemory}
-      moreMenu={<CopyChannelMenu productId={product.id} channel={channel} items={items} others={others} />}
-      writing={<FormatsWriting product={{ id: product.id, name: product.name }} channel={channel} hasFormats={hasFormats} items={items} />}
-    />
+    <FormatsView key={channel} slug={product.slug} product={{ id: product.id, name: product.name, icon: product.icon }}
+      channel={channel} formats={formats} selected={selected}
+      library={library} items={writing} others={others} />
   );
 }

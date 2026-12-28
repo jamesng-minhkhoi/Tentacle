@@ -122,7 +122,7 @@ export function Checkbox({
   disabled,
   variant = "row",
   ...props
-}: BaseProps & { hint?: string; indeterminate?: boolean; variant?: "row" | "pill" }) {
+}: BaseProps & { hint?: string; indeterminate?: boolean; variant?: "row" | "pill" | "compact" }) {
   const fallbackId = useId();
   const field = useFieldProps();
   const id = field.id ?? fallbackId;
@@ -148,6 +148,14 @@ export function Checkbox({
     onCheckedChange: (v: C.CheckedState) => onCheckedChange?.(v === true),
   };
 
+  if (variant === "compact") return (
+    <div className="flex min-h-7 items-center gap-2.5">
+      <C.Root {...rootProps} className="t-check focus-ring flex size-4 shrink-0 items-center justify-center rounded-xs border border-secondary text-canvas data-[state=checked]:border-primary data-[state=checked]:bg-primary">
+        <CheckboxContent loading={busy} pathRef={pathRef} indeterminate={mixed} />
+      </C.Root>
+      <label htmlFor={id} className="flex min-h-7 flex-1 items-center type-small wrap-anywhere">{label}</label>
+    </div>
+  );
   if (variant === "pill") {
     return (
       <C.Root {...rootProps} className="t-check group focus-ring inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-canvas px-3.5 type-label text-primary shadow-[var(--shadow-hairline)] data-[state=checked]:shadow-[inset_0_0_0_1.5px_var(--text-primary)] disabled:opacity-40">

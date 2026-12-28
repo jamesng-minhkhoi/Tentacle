@@ -15,16 +15,15 @@ I can build products but I'm not good at marketing. I recognise a good post when
 
 ## Requirements
 
-### R0: A format bank I can browse by looking
-When I want to post, I want to scroll a wall of formats that work, so I can point at one and say "that".
+### R0: Build and preview a format
+I want to open one format, change how it reads and see an example as I work.
 
-- [ ] Formats show as visual previews. There are seven Threads formats: thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Reddit has three: real question, show it in a video, show a result.
-- [ ] A switch at the top picks the channel: Threads, Reddit, LinkedIn or X. Each has its own formats, hooks and rules, all on this one page (2026-12-27)
-- [ ] A channel with nothing yet offers one button that copies the formats, hooks and rules from Threads (2026-12-27)
-- [x] Each card says what the format is and how sure we are that it works, in plain words. The numbers behind that open on a click, and say they count likes and replies, not installs (2026-12-23)
-- [x] Words in a card are labelled Example, because nobody posted them (2026-12-23)
-- [ ] The bank ships with one example of each type. The [20 visual starter formats](starter-formats.md) come later
-- [ ] Each format can be removed, with Undo. A removed starter stays removed. Editing comes later
+- [x] Switch between Formats and Hooks & rules, then choose Threads, Reddit, X, YouTube or LinkedIn. Reload and Back keep the channel, format and view.
+- [x] The list, editor and example sit side by side and stack below 1100px. Formats are shared across products.
+- [x] Create, rename and remove formats. Add, edit, drag, move by keyboard or menu and remove ordered parts. Add a part starts a post. A part can join the post above or start a new one. Blur or Enter saves. Undo brings a removed part or format back. Starter updates respect edits and removals.
+- [x] Seven Threads starters, three Reddit starters and three each for X and YouTube. The latter two say “Not studied”. Show the available evidence and keep likes and replies distinct from installs.
+- [x] An empty channel can copy from Threads. Writing is available for Threads only.
+- [ ] The [20 visual starter formats](starter-formats.md) come later.
 
 ### R1: Add posts I love (removed 2026-12-28)
 Not needed. Do not add it back without a new decision. Formats I saved earlier stay in the bank.
@@ -67,7 +66,7 @@ When I choose one variant over two others, I want Tentacle to learn from it, so 
 When I come back to make another post, I don't want to explain my product or how I post again.
 
 - [ ] Each product has a Knowledge page inside Socials: what's true, what never to say, how it sounds, what's new, and what people said. It has no channel switch, because it applies everywhere (2026-12-27)
-- [ ] Every remix for that product, in any format, starts from its Knowledge plus the hooks and rules of the channel it is for, and of no other channel. Growth › Search reads Knowledge too
+- [ ] Every remix for that product, in any format, starts from its Knowledge plus the hooks and rules for that format and channel, and of no other channel. Growth › Search reads Knowledge too
 - [ ] Each item shows where it came from (my words, a source, or how often I picked it) and is editable
 - [ ] I can add items by hand, and copy a product's hooks and rules for a channel to another product as a starting point
 
@@ -111,19 +110,19 @@ When a post does much better than usual, I want to notice it where I already loo
 
 Placement is being picked from three options on the [proposal page](https://claude.ai/artifact/DGhwKVkTiZn4etMW3JjAYg): indicator on Sent, banner on Queue, or card on the Socials overview. Buffer's docs say post metrics are readable with a personal key (`attributed`, read 2026-12-17); which ones Threads returns is checked in phase 0 of the build plan.
 
-### R9: Hooks and rules per channel (built 2026-12-27)
-When I write for a channel, I want its own first lines and rules, because what works on Threads gets removed on Reddit.
+### R9: Hooks and rules by channel and format
+I want to reuse a first line or rule wherever it fits this product.
 
-- [x] Hooks and Rules are two cards on the Formats page, for the channel I'm on. There is no page for either
-- [x] Each product has its own. I can add, fix and remove them, with Undo
-- [x] A new rule or hook can go on several channels at once. The channel I came from is already ticked
-- [x] Threads and Reddit start with a few, each saying where it comes from. One I removed stays removed
-- [x] Reddit also has "Where to post": subreddits with a good score and how many posts get removed. A subreddit nobody studied says so
+- [x] Add a hook or rule on the current channel for only this format, some formats or any format. The composer shows applicable hooks at the first line or title and rules below the parts.
+- [x] Hooks & rules has two tables with inline editing, scope controls, evidence and removal. Undo covers removals and scope changes. Platform limits are read-only.
+- [x] YouTube starts with a general hook and video rule, plus a rule specific to Show one thing. Only live formats count. A scoped item with none left says “No format” and stays out of writing.
+- [x] Copy between products on the same channel with scope intact. Copy from Threads maps by format and skips items with no match.
+- [x] Reddit also lists subreddits, good scores and removal rates under Where to post.
 
-### R10: Write for Reddit, LinkedIn and X (next, after R9)
+### R10: Write for Reddit, X, YouTube and LinkedIn (next, after R9)
 - [ ] Remix writes for the format's channel, with that channel's limits
 - [ ] Reddit gives a title and a post to copy. Tentacle can't post there, and says so
-- [x] Until then, formats outside Threads can be read but not opened, and the page says why
+- [x] Until then, formats outside Threads can be edited and previewed, and the page says why
 
 ## Under consideration
 - None. A post with a reply is now a thread (built 2026-12-23).

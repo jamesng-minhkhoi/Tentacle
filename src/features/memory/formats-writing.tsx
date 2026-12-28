@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { EmptyState, MemoryCard, MemoryColumns, MemoryEntry, PlaceRow, PlaceTable } from "@/components/shared";
-import { Button, Inline, Menu, Stack, Text, TextButton } from "@/components/ui";
-import { channelLabels, type ChannelName } from "@/lib/channels";
+import { MemoryCard, ScopeChip, WritingGroup, WritingRow, PlaceRow, PlaceTable } from "@/components/shared";
+import { Button, Menu, Text, TextButton } from "@/components/ui";
+import type { ChannelName } from "@/lib/channels";
 import { channelFixedRules, placeStatsFor } from "@/lib/starter-writing";
-import type { MemoryItem } from "@/lib/types";
-import { AddPlaceDialog, AddWritingDialog } from "./dialogs";
+import { appliesTo } from "@/lib/composer";
+import type { Format, MemoryItem } from "@/lib/types";
+import { AddPlaceDialog } from "./dialogs";
 import { parts } from "./parts";
 import { useMemory } from "./use-memory";
 
@@ -38,65 +39,34 @@ function PlacesCard({ places, onAdd, onRemove }: { places: MemoryItem[]; onAdd: 
   );
 }
 
-function CopyFromThreadsAction({ show, copying, onCopy }: { show: boolean; copying: boolean; onCopy: () => void }) {
-  if (!show) return null;
-  return <Inline><Button loading={copying} onClick={onCopy}>Copy from Threads</Button></Inline>;
+export function RedditPlaces({ memory }: { memory: ReturnType<typeof useMemory> }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <PlacesCard places={memory.of("place", "reddit")} onAdd={() => setOpen(true)} onRemove={memory.remove} />
+    {open && <AddPlaceDialog onAdd={text => memory.add("place", text, "reddit")} onClose={() => setOpen(false)} />}
+  </>;
 }
 
-function WritingDialogs({ adding, channel, onAddWriting, onAddPlace, onClose }: {
-  adding: "hook" | "rule" | "place" | null; channel: ChannelName;
-  onAddWriting: (part: "hook" | "rule", text: string, channels: ChannelName[]) => Promise<boolean>;
-  onAddPlace: (text: string) => Promise<boolean>; onClose: () => void;
+export function FormatsWriting({ memory, channel, formats, part, current, onAdd }: {
+  memory: ReturnType<typeof useMemory>; channel: ChannelName; formats: Format[];
+  part: "hook" | "rule"; current?: string; onAdd: () => void;
 }) {
-  if (adding === "place") return <AddPlaceDialog onAdd={onAddPlace} onClose={onClose} />;
-  if (adding === "hook" || adding === "rule") {
-    return <AddWritingDialog part={adding} channel={channel} onAdd={onAddWriting} onClose={onClose} />;
-  }
-  return null;
-}
-
-export function FormatsWriting({ product, channel, hasFormats, items }: {
-  product: Named; channel: ChannelName; hasFormats: boolean; items: MemoryItem[];
-}) {
-  const memory = useMemory(product.id, items);
-  const [adding, setAdding] = useState<"hook" | "rule" | "place" | null>(null);
-  const label = channelLabels[channel];
-  const isReddit = channel === "reddit";
-  const hooks = memory.of("hook", channel);
-  const rules = memory.of("rule", channel);
-  const fixedRule = channelFixedRules[channel];
-  const noneYet = hooks.length === 0 && rules.length === 0;
-  const copy = () => void memory.copyThreads(channel);
-
-  if (!hasFormats && noneYet && channel !== "threads") {
-    return (
-      <EmptyState title={`Nothing for ${label} yet`} description="Copy the formats, hooks and rules from Threads, then change what doesn’t fit."
-        action={<Button loading={memory.copying} onClick={copy}>Copy from Threads</Button>} />
-    );
-  }
-
-  const entry = (item: MemoryItem) => (
-    <MemoryEntry key={item.id} text={item.text} evidence={item.evidence} maxLength={parts[item.part].max}
-      onSave={(text) => memory.edit(item, text)} onRemove={() => memory.remove(item)} />
-  );
-
+  const library = current === undefined;
+  const items = memory.of(part, channel).filter(m => library || appliesTo(m, current))
+    .sort((a, b) => Number(a.evidence === "Starter") - Number(b.evidence === "Starter") || Number(!a.scope) - Number(!b.scope));
+  const fixed = part === "rule" && library && channelFixedRules[channel];
   return (
-    <Stack gap={4}>
-      <MemoryColumns cols={isReddit ? 3 : 2}>
-        <MemoryCard title="Hooks" description={isReddit ? "Titles that fit Reddit" : `First lines that fit ${label}`} action={addLink(() => setAdding("hook"))}>
-          {hooks.map(entry)}
-          {hooks.length === 0 && <Text variant="small" tone="secondary">Nothing yet.</Text>}
-        </MemoryCard>
-        <MemoryCard title="Rules" description={`How ${product.name} posts on ${label}`} action={addLink(() => setAdding("rule"))}>
-          {rules.map(entry)}
-          {fixedRule && <MemoryEntry readOnly text={fixedRule.text} evidence={fixedRule.caption} />}
-          {rules.length === 0 && !fixedRule && <Text variant="small" tone="secondary">Nothing yet.</Text>}
-        </MemoryCard>
-        {isReddit && <PlacesCard places={memory.of("place", channel)} onAdd={() => setAdding("place")} onRemove={memory.remove} />}
-      </MemoryColumns>
-      <CopyFromThreadsAction show={hasFormats && noneYet && channel !== "threads"} copying={memory.copying} onCopy={copy} />
-      <WritingDialogs adding={adding} channel={channel} onAddWriting={memory.addToChannels}
-        onAddPlace={(text) => memory.add("place", text, "reddit")} onClose={() => setAdding(null)} />
-    </Stack>
+    <WritingGroup part={part} library={library} onAdd={onAdd}>
+      {items.map(item => (
+        <WritingRow key={item.id} text={item.text} evidence={library ? item.evidence : undefined}
+          hook={part === "hook"} max={parts[part].max} onEdit={text => memory.edit(item, text)} onRemove={() => memory.remove(item)}>
+          <ScopeChip formats={formats} scope={item.scope ?? null} library={library} onChange={scope => memory.scope(item, scope)} />
+        </WritingRow>
+      ))}
+      {fixed && <WritingRow text={fixed.text} evidence={fixed.caption + ", can’t be changed"}>
+        <ScopeChip library formats={formats} scope={null} />
+      </WritingRow>}
+      {!fixed && !items.length && library && <Text variant="small" tone="secondary">Nothing yet.</Text>}
+    </WritingGroup>
   );
 }

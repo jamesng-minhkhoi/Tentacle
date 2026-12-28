@@ -1,6 +1,10 @@
 "use client";
-import { AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
+import { useState } from "react";
+import { AddLine, EditablePart, ExamplePreview, FormatList, PartComposer, ScopeChip, Workbench, WritingDialog, WritingGroup, WritingRow, AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
 import { Button, Checkbox, Inline, Stack, TextButton, toast } from "@/components/ui";
+
+import { partsFor } from "@/lib/composer";
+import { starterFormats } from "@/lib/starter-formats";
 
 const card = { href: "/design-system", file: null, mime: null, menu: [{ label: "Remove", onSelect: () => toast.show("Removed") }] };
 const say = (what: string) => () => toast.show(what);
@@ -9,6 +13,7 @@ const say = (what: string) => () => toast.show(what);
 export function MemoryTab() {
   return (
     <Stack gap={12}>
+      <Section title="Format composer"><ComposerSample /></Section>
       <Section title="Asset cards" description="The card is the link. Its menu shows on hover or focus.">
         <AssetGrid>
           <AssetCard {...card} name="My desk at 1am" detail="Your photo" kind="photo" text={null} />
@@ -47,4 +52,34 @@ export function MemoryTab() {
       </Section>
     </Stack>
   );
+}
+
+function ComposerSample() {
+  const [open, setOpen] = useState(false);
+  const [scope, setScope] = useState<string[] | null>(null);
+  const format = starterFormats[0];
+  const [name, setName] = useState(format.name);
+  const [part, setPart] = useState(partsFor(format)[0]);
+  const formats = starterFormats.filter(f => f.channel === "threads");
+  const href = () => "/design-system";
+  const add = () => setOpen(true);
+  return <>
+    <Workbench product="Demo" href={href} channel="threads" library={false}>
+      <FormatList rows={[{ format, href: href(), reason: "Example" }]} current={format.id} onCreate={say("New format")} creating={false} />
+      <PartComposer name={name} reason="Example" status="Saved" onName={setName} onSave={say("Saved")} onRemove={say("Removed")}>
+        <EditablePart part={part} count={1} index={0} places={null} onChange={patch => setPart({ ...part, ...patch })}
+          onSave={say("Saved")} onMove={say("Moved")} onRemove={say("Removed")}>
+          <AddLine label="Hook" onClick={add} />
+        </EditablePart>
+      </PartComposer>
+      <ExamplePreview parts={[part]} product="demo" channel="threads" />
+    </Workbench>
+    <WritingGroup library part="hook" onAdd={add}>
+      <WritingRow text="Ask a question" evidence="Example">
+        <ScopeChip library formats={formats} scope={scope} onChange={setScope} />
+      </WritingRow>
+    </WritingGroup>
+    {open && <WritingDialog part="hook" channel="Threads" formats={formats} current={format} max={300}
+      onClose={() => setOpen(false)} onSave={async () => true} />}
+  </>;
 }

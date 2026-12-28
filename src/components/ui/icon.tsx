@@ -10,7 +10,7 @@ import {
 } from "@radix-ui/react-icons";
 import {
   AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, BookOpenIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
-  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon,
+  KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon, YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
 
@@ -32,12 +32,12 @@ const icons = {
   formats: LayersIcon, draft: FileTextIcon, book: BookOpenIcon, image: ImageIcon, queue: ListBulletIcon,
   // Other companies, in one neutral tint like every other icon.
   "app-store": AppStoreLogoIcon, buffer: StackIcon, cloudflare: CloudIcon, github: GitHubLogoIcon, google: GoogleLogoIcon, "google-play": GooglePlayLogoIcon,
-  linkedin: LinkedinLogoIcon, polar: StorefrontIcon, reddit: RedditLogoIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
+  youtube: YoutubeLogoIcon, linkedin: LinkedinLogoIcon, polar: StorefrontIcon, reddit: RedditLogoIcon, threads: ThreadsLogoIcon, x: XLogoIcon,
 };
 
 export type IconName = keyof typeof icons;
 export const iconNames = Object.keys(icons) as IconName[];
-const sizes = { sm: 14, md: 16, notice: 18, lg: 20 };
+const sizes = { sm: 14, md: 16, notice: 18, video: 44, lg: 20 };
 
 /** Decorative by default. Add a new icon to the map above; screens never import an icon package. */
 export function Icon({ name, size = "md" }: { name: IconName; size?: keyof typeof sizes }) {

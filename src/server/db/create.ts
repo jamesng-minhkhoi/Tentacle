@@ -29,6 +29,7 @@ export const countAssetUse = (id: string) => run("UPDATE asset SET used_count = 
 const toChannel = (value: unknown): ChannelName | null => (isChannelName(value) ? value : null);
 
 const toMemory = (r: Row): MemoryItem => ({
+  scope: r.scope ? json<string[]>(r.scope) : null,
   id: String(r.id), productId: String(r.product_id), part: String(r.part) as MemoryPart, channel: toChannel(r.channel), text: String(r.text), evidence: String(r.evidence), createdAt: Number(r.created_at),
 });
 
@@ -37,22 +38,26 @@ export const listMemory = async (productId: string) =>
 
 export const saveMemory = (m: MemoryItem) =>
   run(
-    `INSERT INTO memory_item (id, product_id, part, channel, text, evidence, created_at) VALUES (?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET text=excluded.text, evidence=excluded.evidence`,
-    [m.id, m.productId, m.part, m.channel, m.text, m.evidence, m.createdAt],
+    `INSERT INTO memory_item (id, product_id, part, channel, text, evidence, created_at, scope) VALUES (?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET text=excluded.text, evidence=excluded.evidence, scope=CASE WHEN ? THEN excluded.scope ELSE memory_item.scope END`,
+    [m.id, m.productId, m.part, m.channel, m.text, m.evidence, m.createdAt, m.scope ? JSON.stringify(m.scope) : null, Number(m.scope !== undefined)],
   );
 
-/** Inserts a starter once. Existing ids are ignored so an edited or removed starter stays that way. */
+/** Upgrade only the original unedited starter text, preserving removals. */
 export const insertMemoryIfMissing = (m: MemoryItem) =>
   run(
-    `INSERT OR IGNORE INTO memory_item (id, product_id, part, channel, text, evidence, created_at) VALUES (?,?,?,?,?,?,?)`,
-    [m.id, m.productId, m.part, m.channel, m.text, m.evidence, m.createdAt],
+    `INSERT INTO memory_item (id, product_id, part, channel, text, evidence, created_at, scope) VALUES (?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET evidence=excluded.evidence, scope=COALESCE(memory_item.scope, excluded.scope)
+     WHERE memory_item.evidence='Starter' AND excluded.evidence!='Starter' AND memory_item.text=excluded.text
+       AND memory_item.removed_at IS NULL AND excluded.channel='threads'`,
+    [m.id, m.productId, m.part, m.channel, m.text, m.evidence, m.createdAt, m.scope ? JSON.stringify(m.scope) : null],
   );
 
 export const setMemoryRemoved = (id: string, removed: boolean) => run("UPDATE memory_item SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);
 
 const toFormat = (r: Row): Format => ({
   id: String(r.id), name: String(r.name), type: String(r.type) as FormatType, channel: toChannel(r.channel) ?? "threads", example: String(r.example), why: String(r.why),
+  parts: r.parts ? json<NonNullable<Format["parts"]>>(r.parts) : null, edited: Boolean(num(r.edited)),
   hasImage: Boolean(num(r.has_image)), source: String(r.source), createdAt: Number(r.created_at),
 });
 
@@ -65,9 +70,10 @@ export async function getFormat(id: string) {
 
 export const saveFormat = (f: Format) =>
   run(
-    `INSERT INTO format (id, name, type, channel, example, why, has_image, source, created_at) VALUES (?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET name=excluded.name, type=excluded.type, channel=excluded.channel, example=excluded.example, why=excluded.why, has_image=excluded.has_image, created_at=excluded.created_at`,
-    [f.id, f.name, f.type, f.channel, f.example, f.why, Number(f.hasImage), f.source, f.createdAt],
+    `INSERT INTO format (id, name, type, channel, example, why, has_image, source, created_at, parts, edited) VALUES (?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET name=excluded.name, type=excluded.type, channel=excluded.channel, example=excluded.example, why=excluded.why, has_image=excluded.has_image,
+       created_at=excluded.created_at, parts=excluded.parts, edited=excluded.edited WHERE format.edited=0 OR excluded.edited=1`,
+    [f.id, f.name, f.type, f.channel, f.example, f.why, Number(f.hasImage), f.source, f.createdAt, f.parts ? JSON.stringify(f.parts) : null, Number(Boolean(f.edited))],
   );
 
 export const setFormatRemoved = (id: string, removed: boolean) => run("UPDATE format SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);

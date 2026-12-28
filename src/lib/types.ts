@@ -31,11 +31,14 @@ export type MediaItem = { file: string; mime: string; width: number; height: num
 export type PostPart = { text: string; media: MediaItem[]; source?: string };
 
 export type MemoryPart = "context" | "never" | "voice" | "voice-example" | "hook" | "rule" | "place";
-export type MemoryItem = { id: string; productId: string; part: MemoryPart; channel: ChannelName | null; text: string; evidence: string; createdAt: number };
+export type MemoryItem = { scope?: string[] | null; id: string; productId: string; part: MemoryPart; channel: ChannelName | null; text: string; evidence: string; createdAt: number };
 
 export type FormatType = "thread" | "apps" | "question" | "confession" | "build-in-public" | "screenshot" | "opinion";
 
+export type FormatPart = { id: string; place: string; label: string; hint: string; example: string };
+
 export type Format = {
+  parts?: FormatPart[] | null; edited?: boolean;
   id: string; name: string; type: FormatType; channel: ChannelName; example: string; why: string; hasImage: boolean;
   source: string; createdAt: number;
 };

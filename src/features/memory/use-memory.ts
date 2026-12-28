@@ -3,10 +3,10 @@ import { startTransition, useOptimistic, useState } from "react";
 import { toast } from "@/components/ui";
 import { channelLabels, type ChannelName } from "@/lib/channels";
 import type { MemoryItem, MemoryPart, Result } from "@/lib/types";
-import { addMemory, addMemoryToChannels, copyChannelMemory, copyFromThreads, editMemory, learnMyVoice, setMemoriesAndFormatsRemoved, setMemoriesRemoved } from "./actions";
+import { addMemory, changeScope, undoScope, copyChannelMemory, copyFromThreads, editMemory, learnMyVoice, setMemoriesAndFormatsRemoved, setMemoriesRemoved } from "./actions";
 
-type Change = { id: string; text: string | null };
-const apply = (list: MemoryItem[], { id, text }: Change) => (text === null ? list.filter((m) => m.id !== id) : list.map((m) => (m.id === id ? { ...m, text } : m)));
+type Change = { id: string; text: string | null; scope?: string[] | null };
+const apply = (list: MemoryItem[], { id, text, scope }: Change) => (text === null ? list.filter((m) => m.id !== id) : list.map((m) => (m.id === id ? { ...m, text, scope: scope === undefined ? m.scope : scope } : m)));
 
 /** The network itself can fail too, not only the action. */
 async function settle<T>(work: Promise<Result<T>>): Promise<Result<T>> {
@@ -25,21 +25,22 @@ export function useMemory(productId: string, saved: MemoryItem[]) {
     if (!result.ok) toast.error("Couldn't undo that", result.error);
   });
 
-  const add = async (part: MemoryPart, text: string, channel: ChannelName | null = null) => {
-    const result = await settle(addMemory(productId, part, text, channel));
+  const add = async (part: MemoryPart, text: string, channel: ChannelName | null = null, scope: string[] | null = null) => {
+    const result = await settle(addMemory(productId, part, text, channel, scope));
     if (result.ok) toast.undo({ title: "Added", onUndo: () => restore([result.data], true) });
     else toast.error("Couldn't add that", result.error);
     return result.ok;
   };
 
-  const addToChannels = async (part: "hook" | "rule", text: string, channels: ChannelName[]) => {
-    const result = await settle(addMemoryToChannels(productId, part, text, channels));
-    if (result.ok) {
-      const title = channels.length === 1 ? `Added to ${channelLabels[channels[0]]}` : `Added to ${channels.length} channels`;
-      toast.undo({ title, onUndo: () => restore(result.data, true) });
-    } else toast.error("Couldn't add that", result.error);
-    return result.ok;
-  };
+  const scope = (item: MemoryItem, next: string[] | null) => startTransition(async () => {
+    change({ id: item.id, text: item.text, scope: next });
+    const result = await settle(changeScope(productId, item.id, next));
+    if (!result.ok) return toast.error("Couldn't change where it's used", result.error);
+    toast.undo({ title: "Changed where it’s used", onUndo: async () => {
+      const undo = await settle(undoScope(productId, item.id, result.data));
+      if (!undo.ok) toast.error("Couldn't undo that", undo.error);
+    } });
+  });
 
   const undoEdit = (item: MemoryItem) => startTransition(async () => {
     const result = await settle(editMemory(productId, item.id, item.text, item.evidence));
@@ -90,5 +91,5 @@ export function useMemory(productId: string, saved: MemoryItem[]) {
     else toast.undo({ title: `Learned ${result.data.length} thing${result.data.length === 1 ? "" : "s"} about how you sound`, onUndo: () => restore(result.data, true) });
   };
 
-  return { of, add, addToChannels, edit, remove, copyFrom, copyThreads, copying, learn, learning };
+  return { of, add, scope, edit, remove, copyFrom, copyThreads, copying, learn, learning };
 }

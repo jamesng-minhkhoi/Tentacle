@@ -18,6 +18,12 @@ export const evidence: Record<string, Evidence> = {
   "starter-reddit-question": { what: "", reason: "Likely helps" },
   "starter-reddit-video": { what: "", reason: "Likely helps" },
   "starter-reddit-result": { what: "", reason: "Weak evidence" },
+  "starter-x-question": { what: "", reason: "Not studied" },
+  "starter-x-build-in-public": { what: "", reason: "Not studied" },
+  "starter-x-opinion": { what: "", reason: "Not studied" },
+  "starter-youtube-screenshot": { what: "", reason: "Not studied" },
+  "starter-youtube-build-in-public": { what: "", reason: "Not studied" },
+  "starter-youtube-question": { what: "", reason: "Not studied" },
 };
 
 /** Saved posts have no study behind them, only the reason written when they were saved. */

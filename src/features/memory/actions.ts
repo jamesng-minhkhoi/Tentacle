@@ -1,5 +1,6 @@
 "use server";
 import { channelLabels, checkChannelForPart, isChannelName, type ChannelName } from "@/lib/channels";
+import { copyParts } from "@/lib/composer";
 import { normalizeSubreddit } from "@/lib/starter-writing";
 import type { MemoryItem, MemoryPart, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
@@ -7,7 +8,7 @@ import { newId } from "@/server/db";
 import { listFormats, listMemory, saveAsset, saveFormat, saveMemory, setAssetRemoved, setFormatRemoved, setMemoryRemoved } from "@/server/db/create";
 import { getProduct, getSetting, setSetting } from "@/server/db/products";
 import { ensureStarterFormats } from "@/server/formats";
-import { ensureStarterWriting, learnVoice } from "@/server/memory";
+import { ensureStarterWriting, learnVoice, rememberScope, restoreScope } from "@/server/memory";
 import { scanFolder } from "@/server/scan";
 import { isPart, parts } from "./parts";
 
@@ -24,12 +25,13 @@ function checkText(text: unknown, part: MemoryPart): string {
   return clean;
 }
 
-export async function addMemory(productId: string, part: MemoryPart, text: string, channel: ChannelName | null = null): Promise<Result<string>> {
+export async function addMemory(productId: string, part: MemoryPart, text: string, channel: ChannelName | null = null, scope: string[] | null = null): Promise<Result<string>> {
   return act(async () => {
     const product = await productOf(productId);
     if (!isPart(part)) throw new UserError("Choose where this belongs.");
     const scoped = checkChannelForPart(part, channel);
     if (!scoped.ok) throw new UserError(scoped.error);
+    await validateScope(part, scoped.channel, scope);
     let clean = checkText(text, part);
     if (part === "place") {
       const sub = normalizeSubreddit(clean);
@@ -39,29 +41,38 @@ export async function addMemory(productId: string, part: MemoryPart, text: strin
       clean = sub;
     }
     const id = newId();
-    await saveMemory({ id, productId: product.id, part, channel: scoped.channel, text: clean, evidence: parts[part].evidence, createdAt: Date.now() });
+    await saveMemory({ id, productId: product.id, part, scope, channel: scoped.channel, text: clean, evidence: parts[part].evidence, createdAt: Date.now() });
     return id;
   });
 }
 
-/** Saves one hook or rule per ticked channel. Returns all ids so one Undo removes them together. */
-export async function addMemoryToChannels(productId: string, part: "hook" | "rule", text: string, channels: ChannelName[]): Promise<Result<string[]>> {
+async function validateScope(part: MemoryPart, channel: ChannelName | null, scope: string[] | null) {
+  if (scope === null) return;
+  if (!channel || (part !== "hook" && part !== "rule")) throw new UserError("Only hooks and rules use formats.");
+  const live = new Set((await listFormats()).filter(f => f.channel === channel).map(f => f.id));
+  if (!Array.isArray(scope) || !scope.length || scope.length > 50 || new Set(scope).size !== scope.length || !scope.every(id => live.has(id))) {
+    throw new UserError("Choose 1 to 50 formats on this channel.");
+  }
+}
+
+export async function changeScope(productId: string, id: string, scope: string[] | null): Promise<Result<string>> {
   return act(async () => {
     const product = await productOf(productId);
-    if (part !== "hook" && part !== "rule") throw new UserError("Choose a hook or a rule.");
-    if (!Array.isArray(channels) || channels.length === 0 || !channels.every(isChannelName)) {
-      throw new UserError("Tick at least one channel.");
-    }
-    const unique = [...new Set(channels)];
-    const clean = checkText(text, part);
-    const now = Date.now();
-    const ids: string[] = [];
-    for (const [i, channel] of unique.entries()) {
-      const id = newId();
-      ids.push(id);
-      await saveMemory({ id, productId: product.id, part, channel, text: clean, evidence: parts[part].evidence, createdAt: now + i });
-    }
-    return ids;
+    const item = (await listMemory(product.id)).find(m => m.id === id);
+    if (!item || (item.part !== "hook" && item.part !== "rule")) throw new UserError("Choose a hook or rule.");
+    await validateScope(item.part, item.channel, scope);
+    await saveMemory({ ...item, scope });
+    return rememberScope(item);
+  });
+}
+
+export async function undoScope(productId: string, id: string, key: string): Promise<Result> {
+  return act(async () => {
+    const product = await productOf(productId);
+    const item = (await listMemory(product.id)).find(m => m.id === id);
+    if (!item) throw new UserError("That item was removed.");
+    await restoreScope(item, key);
+    return undefined;
   });
 }
 
@@ -96,15 +107,16 @@ export async function setMemoriesAndFormatsRemoved(memoryIds: string[], formatId
   });
 }
 
+const writingKey = (m: MemoryItem) => JSON.stringify([m.part, m.text.trim().toLowerCase(), m.scope?.slice().sort() ?? null]);
+
 /** Copies another product's hooks and rules for `channel`, skipping duplicates. */
 export async function copyChannelMemory(productId: string, fromId: string, channel: ChannelName): Promise<Result<string[]>> {
   return act(async () => {
     if (!isChannelName(channel)) throw new UserError("Choose a channel first.");
     const [product, from] = await Promise.all([productOf(productId), productOf(fromId)]);
     await ensureStarterWriting(from.id, from.name);
-    const key = (m: MemoryItem) => `${m.part}:${m.text.trim().toLowerCase()}`;
-    const here = new Set((await listMemory(product.id)).filter((m) => m.channel === channel && (m.part === "hook" || m.part === "rule")).map(key));
-    const items = (await listMemory(from.id)).filter((m) => m.channel === channel && (m.part === "hook" || m.part === "rule") && !here.has(key(m)));
+    const here = new Set((await listMemory(product.id)).filter((m) => m.channel === channel && (m.part === "hook" || m.part === "rule")).map(writingKey));
+    const items = (await listMemory(from.id)).filter((m) => m.channel === channel && (m.part === "hook" || m.part === "rule") && !here.has(writingKey(m)));
     if (items.length === 0) throw new UserError(`${from.name} has no hooks or rules for ${channelLabels[channel]} that aren't already here.`);
     const now = Date.now();
     const copies = items.map((m, i) => ({ ...m, id: newId(), productId: product.id, evidence: `Copied from ${from.name}`, createdAt: now + i }));
@@ -122,26 +134,36 @@ export async function copyFromThreads(productId: string, toChannel: ChannelName)
     const label = channelLabels[toChannel];
     const reason = `From Threads, not tested on ${label}`;
     const allFormats = await listFormats();
-    const existingFormats = new Set(allFormats.filter((f) => f.channel === toChannel).map((f) => f.name.trim().toLowerCase()));
+    const targets = new Map(allFormats.filter(f => f.channel === toChannel).map(f => [f.name.trim().toLowerCase(), f.id]));
+    const mapping = new Map<string, string>();
     const now = Date.now();
     const formatIds: string[] = [];
-    for (const [i, f] of allFormats.filter((x) => x.channel === "threads" && !existingFormats.has(x.name.trim().toLowerCase())).entries()) {
-      const id = newId();
+    for (const [i, f] of allFormats.filter((x) => x.channel === "threads").entries()) {
+      const name = f.name.trim().toLowerCase();
+      const existing = targets.get(name);
+      const id = existing ?? newId();
+      mapping.set(f.id, id);
+      if (existing) continue;
+      targets.set(name, id);
       formatIds.push(id);
       if (f.hasImage) {
         const img = await getSetting(`format-image:${f.id}`);
         if (img) await setSetting(`format-image:${id}`, img);
       }
-      await saveFormat({ ...f, id, channel: toChannel, source: "copied:threads", why: reason, createdAt: now + i });
+      await saveFormat({ ...f, id, parts: copyParts(f, toChannel), channel: toChannel, source: "copied:threads", why: reason, createdAt: now + i });
     }
     const allMemory = await listMemory(product.id);
-    const key = (m: MemoryItem) => `${m.part}:${m.text.trim().toLowerCase()}`;
-    const existingMemory = new Set(allMemory.filter((m) => m.channel === toChannel && (m.part === "hook" || m.part === "rule")).map(key));
+    const existingMemory = new Set(allMemory.filter((m) => m.channel === toChannel && (m.part === "hook" || m.part === "rule")).map(writingKey));
     const memoryIds: string[] = [];
-    for (const [i, m] of allMemory.filter((x) => x.channel === "threads" && (x.part === "hook" || x.part === "rule") && !existingMemory.has(key(x))).entries()) {
+    for (const [i, m] of allMemory.filter((x) => x.channel === "threads" && (x.part === "hook" || x.part === "rule")).entries()) {
+      const scope = m.scope ? [...new Set(m.scope.flatMap(old => mapping.get(old) ?? []))] : null;
+      if (scope?.length === 0) continue;
+      const key = writingKey({ ...m, scope });
+      if (existingMemory.has(key)) continue;
+      existingMemory.add(key);
       const id = newId();
       memoryIds.push(id);
-      await saveMemory({ ...m, id, channel: toChannel, evidence: reason, createdAt: now + i });
+      await saveMemory({ ...m, id, scope, channel: toChannel, evidence: reason, createdAt: now + i });
     }
     if (!formatIds.length && !memoryIds.length) throw new UserError("Everything from Threads is already here.");
     return { formatIds, memoryIds };

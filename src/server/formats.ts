@@ -11,6 +11,7 @@ const imageKey = (id: string) => `format-image:${id}`;
 export async function ensureStarterFormats() {
   for (const format of starterFormats) {
     const saved = await getFormat(format.id);
+    if (saved?.edited) continue;
     if (!saved || (["name", "type", "channel", "example", "why", "hasImage", "createdAt"] as const).some((k) => saved[k] !== format[k])) await saveFormat(format);
   }
 }

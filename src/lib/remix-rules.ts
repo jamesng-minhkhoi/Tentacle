@@ -11,8 +11,6 @@ export const formatTypes: Record<FormatType, string> = {
 };
 export const isFormatType = (value: unknown): value is FormatType => typeof value === "string" && Object.hasOwn(formatTypes, value);
 
-/** Parts a finished post of this format has. */
-export const partsNeeded = (type: FormatType) => (type === "thread" ? 3 : 1);
 /** A maker story starts from something that really happened, so the owner is asked first. */
 export const asksStory = (type: FormatType) => type === "build-in-public";
 
@@ -70,11 +68,11 @@ export function inventedNumber(text: string, known: string): string | null {
   return null;
 }
 
-/** The line people see first, and everything after it. In a thread, that is the whole first part. */
+/** The line people see first, and everything after it. Preserve any list below the opener. */
 export function firstLineOf(text: string, isThread: boolean): { line: string; rest: string } {
-  if (isThread) return { line: text, rest: "" };
   const at = text.indexOf("\n");
   if (at > 0) return { line: text.slice(0, at).trim(), rest: text.slice(at) };
+  if (isThread) return { line: text, rest: "" };
   const sentence = /^.*?[.!?](?=\s+\S)/.exec(text);
   return sentence ? { line: sentence[0], rest: text.slice(sentence[0].length) } : { line: text, rest: "" };
 }

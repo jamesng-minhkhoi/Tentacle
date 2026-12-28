@@ -10,7 +10,10 @@ import type { Product } from "@/lib/types";
 import { migrations } from "@/server/db/schema";
 
 mock.module("server-only", () => ({}));
-mock.module("next/headers", () => ({ headers: async () => new Headers({ host: "127.0.0.1:3000", origin: "http://127.0.0.1:3000" }) }));
+mock.module("next/headers", () => ({
+  headers: async () => new Headers({ host: "127.0.0.1:3000", origin: "http://127.0.0.1:3000" }),
+  cookies: async () => ({ get: () => undefined }),
+}));
 mock.module("next/cache", () => ({ revalidatePath: () => undefined }));
 
 const dataDir = mkdtempSync(join(tmpdir(), "tentacle-channels-"));
@@ -58,7 +61,7 @@ const { all } = await import("@/server/db");
 const { getFormat, getRemix, listMemory } = await import("@/server/db/create");
 const { saveProduct } = await import("@/server/db/products");
 const { ensureStarterWriting } = await import("@/server/memory");
-const { addMemory, addMemoryToChannels, copyFromThreads, setMemoriesAndFormatsRemoved } = await import("@/features/memory/actions");
+const { addMemory, copyFromThreads, setMemoriesAndFormatsRemoved } = await import("@/features/memory/actions");
 
 afterAll(() => {
   rmSync(dataDir, { recursive: true, force: true });
@@ -91,7 +94,7 @@ test("starters are added once, and edited or removed starters stay that way", as
   await saveProduct(product);
   await ensureStarterWriting("p2", "Demo");
   const first = await listMemory("p2");
-  expect(first.filter((m) => m.part === "hook" && m.channel === "threads")).toHaveLength(4);
+  expect(first.filter((m) => m.part === "hook" && m.channel === "threads")).toHaveLength(5);
   expect(first.filter((m) => m.part === "hook" && m.channel === "reddit")).toHaveLength(3);
   expect(first.filter((m) => m.part === "hook" && m.channel === "reddit")[0].text).toBe("A real question about the problem Demo solves");
   expect(first.filter((m) => m.part === "rule" && m.channel === "reddit")).toHaveLength(3);
@@ -114,7 +117,7 @@ test("starters are added once, and edited or removed starters stay that way", as
   expect(second.some((m) => m.id === removed.id)).toBe(false);
 });
 
-test("actions enforce channel rules, support multi-channel adds and copy from Threads with Undo", async () => {
+test("actions enforce channel rules, support scoped adds and copy from Threads with Undo", async () => {
   expect(parseChannel("reddit")).toBe("reddit");
   expect(parseChannel("unknown")).toBe("threads");
   expect(parseChannel(undefined)).toBe("threads");
@@ -130,9 +133,6 @@ test("actions enforce channel rules, support multi-channel adds and copy from Th
   expect((await addMemory("p1", "context", "Local app", "threads")).ok).toBe(false);
   expect((await addMemory("p1", "never", "No hype", "reddit")).ok).toBe(false);
   expect((await addMemory("p1", "voice", "Short lines", "x")).ok).toBe(false);
-
-  const multi = await addMemoryToChannels("p1", "rule", "No links in the first post", ["threads", "linkedin"]);
-  expect(multi.ok && multi.data).toHaveLength(2);
 
   const place = await addMemory("p1", "place", "cats", "reddit");
   expect(place.ok).toBe(true);
