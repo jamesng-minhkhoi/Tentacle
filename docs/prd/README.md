@@ -24,7 +24,7 @@ By product, not by domain.
 - **Inside Growth:** Search. Later, Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
 
 ## Key feature
-- [Content generation](socials/content-generation/requirements.md): visual-first: format bank (20 starters + posts I love), remix, hooks and rules per channel, knowledge, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
+- [Content generation](socials/content-generation/requirements.md): visual-first: format bank (20 starters), remix, hooks and rules per channel, knowledge, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
 
 ## How we work
 1. Discuss and design first. The design canvas and these docs are updated in the same pass as any decision.

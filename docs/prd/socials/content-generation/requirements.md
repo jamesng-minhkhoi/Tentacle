@@ -1,6 +1,6 @@
 # Socials → Content generation: requirements
 
-Phase: **Now**, key feature of Socials. Direction approved 2026-12-17, including how the bank is filled: a starter set plus formats from accounts I admire
+Phase: **Now**, key feature of Socials. Direction approved 2026-12-17, with the bank filled by a starter set
 
 [Spec](spec.md) · [Socials](../requirements.md) · [Research](../../../research/fastlane.md)
 
@@ -18,7 +18,7 @@ I can build products but I'm not good at marketing. I recognise a good post when
 ### R0: A format bank I can browse by looking
 When I want to post, I want to scroll a wall of formats that work, so I can point at one and say "that".
 
-- [ ] Formats show as visual previews. There are seven Threads formats: thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Reddit has three: real question, show it in a video, show a result. The ones I added show with the channel I added them to
+- [ ] Formats show as visual previews. There are seven Threads formats: thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Reddit has three: real question, show it in a video, show a result.
 - [ ] A switch at the top picks the channel: Threads, Reddit, LinkedIn or X. Each has its own formats, hooks and rules, all on this one page (2026-12-27)
 - [ ] A channel with nothing yet offers one button that copies the formats, hooks and rules from Threads (2026-12-27)
 - [x] Each card says what the format is and how sure we are that it works, in plain words. The numbers behind that open on a click, and say they count likes and replies, not installs (2026-12-23)
@@ -26,11 +26,8 @@ When I want to post, I want to scroll a wall of formats that work, so I can poin
 - [ ] The bank ships with one example of each type. The [20 visual starter formats](starter-formats.md) come later
 - [ ] Each format can be removed, with Undo. A removed starter stays removed. Editing comes later
 
-### R1: Add posts I love
-When I see a post I wish I'd made, I want to drop it in, so its format joins my bank.
-
-- [ ] I paste the words of one post, and can add its link and one picture. The link is kept as a note and never opened. Recordings come later
-- [ ] Claude names the format and says in one line why it works, then it is added, with Undo. If Claude can't answer, I pick the type and it is saved anyway
+### R1: Add posts I love (removed 2026-12-28)
+Not needed. Do not add it back without a new decision. Formats I saved earlier stay in the bank.
 
 ### R2: Remix it for my product, 1 of 3 at a time
 When I pick a format, I want to choose between three variants and narrow down in rounds, so I never create from scratch and every choice teaches Tentacle about me. The word is **Remix** everywhere (as in Fastlane), never "remake". Swiping and multi-select grids were both replaced by this (2026-12-17).

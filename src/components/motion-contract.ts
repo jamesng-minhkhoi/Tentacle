@@ -99,7 +99,6 @@ export const motionContract = {
   FormatPreview: { motion: "none", why: "Static picture of a post." },
   LearnedItem: { motion: "none", why: "Text turns into its own editor in place; moving it would lose the caret spot." },
   LearnedPanel: { motion: "none", why: "Static surface container (deliberately no motion)." },
-  LovedPostBox: { motion: "none", why: "Form box; typing must not move it." },
   RemixLayout: { motion: "none", why: "Layout frame (deliberately no motion)." },
   SteerField: { motion: "none", why: "Text field; its button must be there the instant there are words." },
   StepTrail: { motion: "none", why: "Color token transition only." },

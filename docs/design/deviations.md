@@ -18,7 +18,6 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Formats, outside Threads | Cards don't open yet, and a line says so | Writing for those channels is the next step |
 | Assets | Add files opens a small menu, which also holds the product's own images | Not drawn on the canvas |
 | A sent post | In its first 3 days it opens as before, with views, likes and replies. After that the result opens, with those numbers in one small line and a link to the post | The board starts at day 3 |
-| Formats | "Add posts you love" takes one post at a time | Threads formats are text |
 | Formats, Remix | Seven text formats for Threads. No slideshow or video | Owner's decision, 2026-12-23 |
 | Development | "New versions" instead of "Releases" when a repo has no GitHub releases, and a "Not labelled" row when PR titles don't say what they are | Real repos differ from the sample; nothing is guessed |
 | Revenue | Churn names the month it covers. Extra rows (Came back, Downgrades, Other changes) appear only when they aren't zero. App store best sellers use RevenueCat's product names | A running month looks better than it is; the steps must add up |

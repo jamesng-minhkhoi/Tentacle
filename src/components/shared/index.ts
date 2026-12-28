@@ -31,7 +31,6 @@ export { NumberRow, StoryBox } from "./story-parts";
 export { PartList, WordsCard } from "./words-card";
 export { PostVerdict, type PostVerdictProps } from "./post-verdict";
 export { LearnedItem, LearnedPanel } from "./learned-panel";
-export { LovedPostBox } from "./loved-post-box";
 export { RemixLayout, SteerField, StepTrail, VariantCard, VariantRow, VariantsLoading, type TrailStep } from "./remix-parts";
 export { PartText } from "./part-text";
 export { ThreadEditor, ThreadMark, ThreadPart, type PartTool } from "./thread-editor";

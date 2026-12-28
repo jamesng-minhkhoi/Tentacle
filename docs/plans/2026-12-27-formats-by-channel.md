@@ -43,9 +43,9 @@ Their card label is "Yours to fill in", not "Example".
 **Menu** (`features/shell`): Formats, Drafts, Knowledge (book icon), Assets, Queue. `/socials/taste` and `/socials/taste/voice` redirect to `/socials/knowledge` in `next.config.ts`, and so do their old `/growth/...` addresses. Delete the Taste and Voice pages and views.
 
 **Formats** (`/socials/formats?channel=reddit`, Threads when missing or unknown):
-- Title, `<product> · Socials`, primary button "+  Add posts you love", which saves to the channel on screen.
+- Title, `<product> · Socials`. No primary button ("Add posts you love" was removed on 2026-12-28).
 - A row of four channel pills with their icons. They replace All, Text, Slideshows, Video, Memes and Saved, and the "Not in this version" screens. The channel is in the URL, so reload and back keep it.
-- That channel's format cards, in the existing grid. Saved posts are in the same grid.
+- That channel's format cards, in the existing grid. Formats saved earlier are in the same grid.
 - Below: a Hooks card ("First lines that fit Threads", on Reddit "Titles that fit Reddit") and a Rules card ("How <product> posts on Threads"), side by side. Each has "+ Add" at the top right. Entries are the existing `MemoryEntry`: click to fix, hover to remove, Undo.
 - Reddit has a third card, "Where to post" ("Only Reddit needs this"): a table of Subreddit, A good score, Posts removed. "+ Add" takes a name like r/cats, which shows "Not studied" in place of numbers. A removal rate of 50% or more is in the danger color. Rows can be removed, with Undo.
 - "+ Add" opens "Add a hook" or "Add a rule": one text box and "Use it on", four checkboxes, with the channel on screen ticked. One item is saved per ticked channel. One Undo removes them all.

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
-  AppGroup, AppList, AppPlace, AppsCard, AppSearch, AppsLayout, FormatCard, FormatExample, FormatGrid, FormatPreview, LearnedItem, LearnedPanel, LineChoice, LovedPostBox, NumberRow, RemixLayout, Section, SteerField, StepTrail,
+  AppGroup, AppList, AppPlace, AppsCard, AppSearch, AppsLayout, FormatCard, FormatExample, FormatGrid, FormatPreview, LearnedItem, LearnedPanel, LineChoice, NumberRow, RemixLayout, Section, SteerField, StepTrail,
   StoryBox, StoryPanel, VariantCard, VariantRow, VariantsLoading, WordsCard,
 } from "@/components/shared";
 import { Pill, Stack, toast } from "@/components/ui";
@@ -11,7 +11,6 @@ import { starterFormats } from "@/lib/starter-formats";
 
 export function RemixTab() {
   const [picked, setPicked] = useState(0);
-  const [text, setText] = useState("");
   const [line, setLine] = useState("1");
   const [number, setNumber] = useState(true);
   const [fact, setFact] = useState("It’s for people who run several small products alone");
@@ -26,7 +25,6 @@ export function RemixTab() {
           ))}
         </FormatGrid>
       </Section>
-      <Section title="Add posts you love"><LovedPostBox text={text} maxLength={2000} picture={null} onText={setText} onPicture={() => toast.show("Picture chosen")} /></Section>
       <Section title="Remix round">
         <Stack gap={6}>
           <StepTrail steps={[{ label: "Direction", state: "done", onOpen: () => toast.show("Back to Direction") }, { label: "First line", state: "current" }, { label: "Add a picture (optional)", state: "todo" }]} />

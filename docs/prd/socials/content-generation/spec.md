@@ -16,7 +16,6 @@ The [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) 
 | Formats, Reddit | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-FormatsReddit) |
 | Formats, a channel with nothing yet | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-FormatsEmpty) |
 | Add a rule (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-AddRule) |
-| Add posts I love (dialog) | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Accounts) |
 | Remix, round 1: direction | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make) |
 | Remix, round 2: hook | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make2) |
 | Remix, round 3: look | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make3) |
@@ -49,4 +48,3 @@ Decisions are in the [build plan](../../../plans/2026-12-17-v1-architecture.md).
 - Voice: whether my past Threads posts can be imported automatically is unverified. Pasting them always works.
 - Assets: files live in `~/Library/Application Support/Tentacle/`, outside the public repo.
 - Photo source in v1: my uploads only. A licensed library or image generation is later.
-- Reading a pasted TikTok / Reels / X link may not be possible without paid or unofficial access. Screenshots always work.

@@ -1,14 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useOptimistic, useState, useTransition, type ReactNode } from "react";
+import { useOptimistic, useTransition, type ReactNode } from "react";
 import { FormatCard, FormatExample, FormatGrid, Page, PageHeader } from "@/components/shared";
-import { Button, Inline, Pill, Stack, Text, toast, type IconName } from "@/components/ui";
+import { Inline, Pill, Stack, Text, toast, type IconName } from "@/components/ui";
 import { channelLabels, channelNames, type ChannelName } from "@/lib/channels";
 import { evidenceFor } from "@/lib/format-evidence";
 import { formatTypes } from "@/lib/remix-rules";
 import type { Format, MediaItem } from "@/lib/types";
 import { removeFormat } from "./actions";
-import { AddPostDialog } from "./add-post-dialog";
 
 type Item = Format & { image: MediaItem | null };
 const channelIcons: Record<ChannelName, IconName> = { threads: "threads", reddit: "reddit", linkedin: "linkedin", x: "x" };
@@ -19,7 +18,6 @@ export function FormatsView({ slug, productName, channel, formats, hasChannelMem
   slug: string; productName: string; channel: ChannelName; formats: Item[]; hasChannelMemory: boolean; moreMenu: ReactNode; writing: ReactNode;
 }) {
   const router = useRouter();
-  const [adding, setAdding] = useState(false);
   const [, startTransition] = useTransition();
   const [shown, hide] = useOptimistic(formats, (list, id: string) => list.filter((f) => f.id !== id));
   const list = shown.filter((f) => f.channel === channel);
@@ -38,10 +36,7 @@ export function FormatsView({ slug, productName, channel, formats, hasChannelMem
 
   return (
     <Page>
-      <PageHeader title="Formats" description={`${productName} · Socials`} actions={<>
-        {moreMenu}
-        <Button variant="primary" onClick={() => setAdding(true)}>+  Add posts you love</Button>
-      </>} />
+      <PageHeader title="Formats" description={`${productName} · Socials`} actions={moreMenu} />
       <Inline gap={2}>
         {channelNames.map((ch) => (
           <Pill key={ch} icon={channelIcons[ch]} pressed={ch === channel}
@@ -70,10 +65,6 @@ export function FormatsView({ slug, productName, channel, formats, hasChannelMem
           {writing}
         </Stack>
       )}
-      <AddPostDialog open={adding} channel={channel} onOpenChange={setAdding} onUndo={(id) => startTransition(async () => {
-        const result = await removeFormat(id, true).catch(() => null);
-        if (!result?.ok) toast.error("Couldn't undo", result?.error);
-      })} />
     </Page>
   );
 }

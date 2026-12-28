@@ -96,7 +96,7 @@ Each phase ends with something I can use, `bun run check` green, and me trying i
 | 1 | **Products + Buffer** | I add Meowchi, paste my Buffer key, and assign its Threads channel to it |
 | 2 | **Write and queue** | I write a post with an image, add it to the queue, see it in Queue and Calendar, and can edit or undo it. **This alone replaces opening Buffer** |
 | 3 | **Assets + Voice** | I drop in Meowchi's art, paste 10 of my own posts, and see proposed voice rules I can fix |
-| 4 | **Remix** | I pick a format, pick 1 of 3 three times, and queue a post made from my assets, in my voice. Includes the format bank and Add posts I love (screenshots) |
+| 4 | **Remix** | I pick a format, pick 1 of 3 three times, and queue a post made from my assets, in my voice. Includes the format bank (Add posts I love was removed on 2026-12-28) (screenshots) |
 | 5 | **What worked** | Growth and product overviews on real numbers, plus the "4× your usual" signal. Charts with no data source (MRR, signups, followers) are left out until one exists |
 
 Order is deliberate: queueing comes before Remix because Remix needs somewhere to send its result, and phase 2 is useful on its own if Remix takes longer.
