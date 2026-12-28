@@ -1,3 +1,4 @@
+import { builtIns } from "@/lib/topics";
 import { partsFor, postGroups } from "./composer";
 import { currentPost } from "./remix-post";
 import { directionKinds, directions, pickedOf, roundNames } from "./remix-rules";
@@ -80,6 +81,7 @@ export function buildPrompt(input: PromptInput): string {
   return [
     `You write Threads posts for the solo founder of ${product.name.replace(/[<>\n]/g, " ")}.`,
     rules,
+    ...builtIns,
     memory || "Nothing is saved about this product yet. Stay general and claim nothing specific about it.",
     "Use the ordered labels and hints as the structure. Examples illustrate the shape only.",
     asData("format", format.name),

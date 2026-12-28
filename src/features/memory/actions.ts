@@ -4,8 +4,8 @@ import { copyParts } from "@/lib/composer";
 import { normalizeSubreddit } from "@/lib/starter-writing";
 import type { MemoryItem, MemoryPart, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
-import { newId } from "@/server/db";
-import { listFormats, listMemory, saveAsset, saveFormat, saveMemory, setAssetRemoved, setFormatRemoved, setMemoryRemoved } from "@/server/db/create";
+import { newId, run } from "@/server/db";
+import { listFormats, listMemory, saveFormat, saveMemory, setFormatRemoved, setMemoryRemoved } from "@/server/db/create";
 import { getProduct, getSetting, setSetting } from "@/server/db/products";
 import { ensureStarterFormats } from "@/server/formats";
 import { ensureStarterWriting, learnVoice, rememberScope, restoreScope } from "@/server/memory";
@@ -170,33 +170,24 @@ export async function copyFromThreads(productId: string, toChannel: ChannelName)
   });
 }
 
-export async function learnMyVoice(productId: string): Promise<Result<string[]>> {
-  return act(async () => learnVoice((await productOf(productId)).id));
+export async function learnMyVoice(productId: string, channel: ChannelName | null = null): Promise<Result<string[]>> {
+  return act(async () => {
+    if (channel !== null && !isChannelName(channel)) throw new UserError("Choose a channel.");
+    return learnVoice((await productOf(productId)).id, channel);
+  });
+}
+
+export async function toneChannel(productId: string, id: string, channel: ChannelName | null) {
+  return act(async () => {
+    const product = await productOf(productId);
+    if (channel !== null && !isChannelName(channel)) throw new UserError("Choose a channel.");
+    const changed = await run("UPDATE memory_item SET channel=? WHERE product_id=? AND id=? AND part IN ('voice','voice-example') AND removed_at IS NULL", [channel, product.id, id]);
+    if (!changed) throw new UserError("That line is no longer here.");
+    return id;
+  });
 }
 
 /** Runs after Knowledge is on screen. Refreshes only when new releases come in. */
 export async function lookInFolder(productId: string): Promise<Result<{ added: number; images: string[] }>> {
   return act(async () => scanFolder(await productOf(productId)), { refresh: false });
-}
-
-export async function addQuote(productId: string, text: string): Promise<Result<string>> {
-  return act(async () => {
-    const product = await productOf(productId);
-    const clean = typeof text === "string" ? text.trim() : "";
-    if (!clean || clean.length > 1000) throw new UserError("Write the quote first, up to 1,000 characters.");
-    const id = newId();
-    await saveAsset({
-      id, productId: product.id, kind: "quote", name: "A saved quote", file: null, mime: null, width: null, height: null,
-      text: clean, source: "You saved this", usedCount: 0, createdAt: Date.now(),
-    });
-    return id;
-  });
-}
-
-export async function setKnowledgeAssetsRemoved(ids: string[], removed: boolean): Promise<Result> {
-  return act(async () => {
-    if (!Array.isArray(ids) || ids.length > 200 || !ids.every((id) => typeof id === "string")) throw new UserError("Couldn't find those items.");
-    for (const id of ids) await setAssetRemoved(id, removed === true);
-    return undefined;
-  });
 }

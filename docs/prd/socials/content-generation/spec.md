@@ -12,12 +12,12 @@ The [Threads formats canvas](https://claude.ai/artifact/CWYSeWt6fzbcSHunHawYn8) 
 | Screen | Design |
 |---|---|
 | The idea | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Generate) |
-| Formats and Hooks & rules | Main, Scope, YouTube and Library HTML boards in the [approved composer plan](../../../plans/2026-12-28-format-composer.md) |
+| Formats and Writing rules | Main, Scope, YouTube and Library HTML boards in the [approved composer plan](../../../plans/2026-12-28-format-composer.md) |
 | Remix, round 1: direction | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make) |
 | Remix, round 2: hook | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make2) |
 | Remix, round 3: look | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Make3) |
 | Edit a slideshow | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Edit) |
-| Knowledge | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Knowledge) |
+| Knowledge | [KB1–KB5 and KnowTone](https://claude.ai/artifact/8fWCU8EsbuZtuviCtMfwDb) |
 | Assets | [artboard](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-Assets) |
 
 Photos in the mockups are placeholders, not the real photo source.
@@ -30,9 +30,19 @@ The shared format has a 1–60 character name and one to eight parts. A null `fo
 
 Only hooks and rules use `memory_item.scope`. Null applies across the channel. Selected scopes contain 1–50 distinct live format IDs on that channel. Filter before applying the writing prompt budget. Removed formats stop counting without widening the scope. Undo can restore a previous selection. Copy from Threads translates IDs to existing names or new copies, skipping unmapped selections. Copy across products retains IDs. Starter evidence upgrades only untouched rows. Fixed platform rules are read-only. No video upload, publishing or writing outside Threads.
 
+## R4, R6 and R7 · Knowledge and Writing rules
+
+The [topic plan](../../../plans/2026-12-28-knowledge-topics.md) supersedes the earlier Knowledge and Library boards. Knowledge uses `?topic=` for selection. The base address shows the list on narrow screens and About on desktop. Each product stores a kind (default app) and custom topics. Untagged facts and lines with unavailable topics resolve to About. Hiding a custom topic retains its ID so Undo restores membership. Existing never lines resolve to Don’t claim. Quotes retain asset IDs. A paste saves up to 200 lines atomically. Write a post opens the Queue composer by line or asset ID.
+
+Release decisions are separate from assets. Add and Undo change the decision and fact together. Folder suggestions require a click. The server collects the root README and visible Markdown under docs, skipping symlinks, up to 16,000 bytes per file, 64,000 total and 50 files. The subscription CLI receives text without tools. Suggestions stay local to the open topic until Add.
+
+Writing rules keeps `view=library`. Tone uses the existing voice and voice-example records. Null channel applies everywhere. A Never use list stays together with one channel choice. Learning uses at least five applicable posts. If any input is scoped, the resulting habits stay on that channel.
+
+Remix and Growth writing prompts always include both locked rules outside saved data. After filtering for channel and format, select newest whole lines that fit each budget and group facts by topic. Facts and example posts each get 12,000 characters. Limits, tone habits, hooks and rules each get 6,000. Knowledge previews its portion and reports how many lines fit. Writing rules reports overflow for the current selection.
+
 ## Objects
 - **Format**: channel, name, type, ordered parts, why it works, source
-- **Product memory**, one per product: facts, things never to say, and voice (habits with their evidence, example posts I wrote). True on every channel
+- **Product memory**, one per product: facts and limits grouped by topic, plus tone habits and example posts with optional channel scope
 - **Hook** and **Rule**, many per product and channel: one line, scope and evidence. Reddit also has **places**, the subreddits to post in
 - **Asset**, many per product: file or saved text, name, kind (logo, character art, screenshot, photo, recording), where it came from. Releases and quotes use the same table and show in Knowledge. A queued post keeps its own copy of the media
 - **Remix session**: format, rounds, the three variants shown in each, which was picked, any steering text, the story I told, and my answer to each blank

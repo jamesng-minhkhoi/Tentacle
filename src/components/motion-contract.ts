@@ -21,6 +21,9 @@ export type MotionContractEntry =
 
 /** Every PascalCase export from ui and shared barrels must declare its transition or why it is static. */
 export const motionContract = {
+  ToneTable: { motion: "none", why: "Menu, Dialog and Button own transitions." },
+  TopicBoard: { motion: "none", why: "Static grid. Menu and Dialog own their transitions." },
+  TopicLines: { motion: "none", why: "Inline edits preserve position. Button owns loading." },
   Workbench: { motion: "none", why: "Static layout and native controls." },
   FormatList: { motion: "none", why: "Static layout and native controls." },
   ExamplePreview: { motion: "none", why: "Static layout and native controls." },

@@ -25,7 +25,8 @@ export async function FormatsScreen({ params, searchParams }: { params: Promise<
   }
   const [items, allProducts] = await Promise.all([listMemory(product.id), listProducts()]);
   const others = allProducts.filter((p) => p.id !== product.id).map(({ id, name }) => ({ id, name }));
-  const writing = items.filter(m => m.channel === channel && ["hook", "rule", "place"].includes(m.part));
+  const writing = items.filter(m => (m.channel === channel && ["hook", "rule", "place"].includes(m.part)) ||
+    (library && (!m.channel || m.channel === channel) && ["voice", "voice-example"].includes(m.part)));
   return (
     <FormatsView key={channel} slug={product.slug} product={{ id: product.id, name: product.name, icon: product.icon }}
       channel={channel} formats={formats} selected={selected}

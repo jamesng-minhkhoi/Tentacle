@@ -7,7 +7,7 @@ import { Icon, type IconName } from "./icon";
 import { IconSwap } from "./motion-primitives";
 import { fieldSurface, readOnlySurface } from "./surfaces";
 
-type Shared = "name" | "value" | "defaultValue" | "onChange" | "onBlur" | "placeholder" | "disabled" | "required" | "readOnly" | "maxLength" | "autoFocus" | "autoComplete" | "aria-label";
+type Shared = "onKeyDown" | "name" | "value" | "defaultValue" | "onChange" | "onBlur" | "placeholder" | "disabled" | "required" | "readOnly" | "maxLength" | "autoFocus" | "autoComplete" | "aria-label";
 
 export function Input({
   icon,

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { AddLine, EditablePart, ExamplePreview, FormatList, PartComposer, ScopeChip, Workbench, WritingDialog, WritingGroup, WritingRow, AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
+import { topicsFor } from "@/lib/topics";
+import { TopicBoard, TopicLines, ToneTable, AddLine, EditablePart, ExamplePreview, FormatList, PartComposer, ScopeChip, Workbench, WritingDialog, WritingGroup, WritingRow, AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
 import { Button, Checkbox, Inline, Stack, TextButton, toast } from "@/components/ui";
 
 import { partsFor } from "@/lib/composer";
@@ -13,6 +14,7 @@ const say = (what: string) => () => toast.show(what);
 export function MemoryTab() {
   return (
     <Stack gap={12}>
+      <Section title="Knowledge and tone"><TopicSample /></Section>
       <Section title="Format composer"><ComposerSample /></Section>
       <Section title="Asset cards" description="The card is the link. Its menu shows on hover or focus.">
         <AssetGrid>
@@ -52,6 +54,24 @@ export function MemoryTab() {
       </Section>
     </Stack>
   );
+}
+
+function TopicSample() {
+  const topics = topicsFor("app", "Demo");
+  const [key, select] = useState("");
+  const [search, setSearch] = useState("");
+  const current = topics.find(t => t.id === key) ?? topics[0];
+  const saved = async () => { toast.show("Saved"); return true; };
+  return <>
+    <TopicBoard product="Demo" topics={topics} current={current} lines={[]} kind="app" detail={Boolean(key)}
+      onOpen={t => select(t?.id ?? "")} onKind={say("Changed")} onNew={saved} search={search} onSearch={setSearch}>
+      <TopicLines current={current} lines={[]} search={search} focus={0} topics={topics} onBack={() => select("")}
+        onDelete={say("Removed")} onAdd={saved} onFind={say("Looking")} finding={false} releases={[]} suggestions={[]}
+        onDecide={saved} onEdit={saved} onRemove={say("Removed")} onWrite={say("Write")} href={() => "/design-system"} />
+    </TopicBoard>
+    <ToneTable channel="threads" items={[]} learning={false} onLearn={say("Learn")} onLimit={say("Changed")}
+      onRemove={say("Removed")} onEdit={say("Changed")} onAdd={saved} />
+  </>;
 }
 
 function ComposerSample() {

@@ -29,7 +29,7 @@ export function Menu({
     <M.Root>
       <M.Trigger asChild>{trigger}</M.Trigger>
       <M.Portal>
-        <M.Content align="end" sideOffset={6} className={cn(popoverSurface, "min-w-44")}>
+        <M.Content align="end" sideOffset={6} className={cn(popoverSurface, "min-w-44 max-w-(--radix-dropdown-menu-content-available-width) max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto")}>
           {items.length === 0 ? (
             <div className="px-3 py-2.5 text-center type-small text-secondary">{emptyText}</div>
           ) : (
@@ -39,7 +39,7 @@ export function Menu({
                 disabled={item.disabled || item.loading}
                 aria-busy={item.loading || undefined}
                 onSelect={item.onSelect}
-                className={cn(optionRow, "gap-2.5", item.danger && "text-danger")}
+                className={cn(optionRow, "h-auto min-h-10 gap-2.5 py-2 wrap-anywhere", item.danger && "text-danger")}
               >
                 <IconSwap
                   active={Boolean(item.loading)}

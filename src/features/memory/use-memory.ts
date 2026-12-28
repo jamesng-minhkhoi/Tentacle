@@ -3,7 +3,7 @@ import { startTransition, useOptimistic, useState } from "react";
 import { toast } from "@/components/ui";
 import { channelLabels, type ChannelName } from "@/lib/channels";
 import type { MemoryItem, MemoryPart, Result } from "@/lib/types";
-import { addMemory, changeScope, undoScope, copyChannelMemory, copyFromThreads, editMemory, learnMyVoice, setMemoriesAndFormatsRemoved, setMemoriesRemoved } from "./actions";
+import { toneChannel, addMemory, changeScope, undoScope, copyChannelMemory, copyFromThreads, editMemory, learnMyVoice, setMemoriesAndFormatsRemoved, setMemoriesRemoved } from "./actions";
 
 type Change = { id: string; text: string | null; scope?: string[] | null };
 const apply = (list: MemoryItem[], { id, text, scope }: Change) => (text === null ? list.filter((m) => m.id !== id) : list.map((m) => (m.id === id ? { ...m, text, scope: scope === undefined ? m.scope : scope } : m)));
@@ -82,14 +82,22 @@ export function useMemory(productId: string, saved: MemoryItem[]) {
     });
   };
 
-  const learn = async () => {
+  const limit = async (item: MemoryItem, channel: ChannelName | null) => {
+    const result = await settle(toneChannel(productId, item.id, channel));
+    if (!result.ok) return toast.error("Couldn’t change the channel", result.error);
+    toast.undo({ title: "Changed channel", onUndo: async () => {
+      const undo = await settle(toneChannel(productId, item.id, item.channel));
+      if (!undo.ok) toast.error("Couldn’t undo that", undo.error);
+    } });
+  };
+  const learn = async (channel: ChannelName | null = null) => {
     setLearning(true);
-    const result = await settle(learnMyVoice(productId));
+    const result = await settle(learnMyVoice(productId, channel));
     setLearning(false);
     if (!result.ok) toast.error("Couldn't learn your voice", result.error);
     else if (result.data.length === 0) toast.show("Nothing new to learn yet", "Paste a few more posts, then try again.");
     else toast.undo({ title: `Learned ${result.data.length} thing${result.data.length === 1 ? "" : "s"} about how you sound`, onUndo: () => restore(result.data, true) });
   };
 
-  return { of, add, scope, edit, remove, copyFrom, copyThreads, copying, learn, learning };
+  return { of, limit, add, scope, edit, remove, copyFrom, copyThreads, copying, learn, learning };
 }

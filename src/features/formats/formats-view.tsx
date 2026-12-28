@@ -1,10 +1,11 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
-import { EmptyState, FormatList, Workbench, WritingDialog } from "@/components/shared";
+import { EmptyState, ToneTable, FormatList, Workbench, WritingDialog } from "@/components/shared";
 import { Button, Text, toast } from "@/components/ui";
 import { CopyChannelMenu, FormatsWriting, RedditPlaces, parts, useMemory } from "@/features/memory";
 import { channelLabels, type ChannelName } from "@/lib/channels";
+import { writerSelection, writerCount } from "@/lib/memory-prompt";
 import { evidenceFor } from "@/lib/format-evidence";
 import type { Format, MediaItem, MemoryItem } from "@/lib/types";
 import { createFormat, removeFormat } from "./actions";
@@ -55,8 +56,9 @@ export function FormatsView(props: Props) {
   const writing = (part: "hook" | "rule") => (
     <FormatsWriting memory={memory} channel={channel} formats={list} part={part} current={library ? undefined : current?.id} onAdd={() => setAdding(part)} />
   );
-  const copy = !list.length && channel !== "threads" && !items.some(m => m.part !== "place") &&
+  const copy = !list.length && channel !== "threads" && !items.some(m => m.part === "hook" || m.part === "rule") &&
     <Button loading={memory.copying} onClick={() => void memory.copyThreads(channel)}>Copy from Threads</Button>;
+  const budget = writerSelection(items, [], channel, current?.id);
   const rows = list.map(format => ({ format, reason: evidenceFor(format, "").reason, href: href(channel, false, format.id) }));
   const action = library ? <CopyChannelMenu productId={product.id} channel={channel} items={items} others={others} />
     : channel !== "threads" ? <Text variant="small" tone="secondary">Tentacle writes for Threads today. Writing for {label} comes next.</Text>
@@ -64,8 +66,11 @@ export function FormatsView(props: Props) {
   return (
     <Workbench product={product.name} channel={channel} library={library} href={href} action={action}>
       {library ? <>
-        {writing("hook")}
+        {budget.count < budget.total && <Text variant="small" tone="secondary">{writerCount(budget)}</Text>}
+        <ToneTable channel={channel} items={[...memory.of("voice"), ...memory.of("voice-example")]} onAdd={memory.add} onEdit={memory.edit}
+          onRemove={memory.remove} onLimit={memory.limit} learning={memory.learning} onLearn={() => void memory.learn(channel)} />
         {writing("rule")}
+        {writing("hook")}
         {channel === "reddit" && <RedditPlaces memory={memory} />}
         {copy}
       </> : <>

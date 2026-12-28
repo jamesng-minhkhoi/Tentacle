@@ -24,17 +24,18 @@ function chipLabel(scope: Scope, used: Named[], library?: boolean) {
   return library ? used[0].name : "This format";
 }
 
-export function ScopeChip({ scope, formats, library, onChange }: {
-  scope: Scope; formats: Named[]; library?: boolean; onChange?: (next: Scope) => void;
+export function ScopeChip({ scope, formats, library, onChange, locked }: {
+  scope: Scope; formats: Named[]; library?: boolean; locked?: boolean; onChange?: (next: Scope) => void;
 }) {
   const [open, setOpen] = useState(false);
   const used = formats.filter(f => scope?.includes(f.id));
   const tone = used.length === 1 ? "bg-info-bg text-info" : used.length > 1 ? "bg-waiting-bg text-waiting" : "bg-neutral-bg text-neutral";
-  const label = chipLabel(scope, used, library);
+  const label = locked ? "Always" : chipLabel(scope, used, library);
   const chip = (
     <span className={`inline-flex min-h-6 max-w-full items-center gap-1.25 rounded-full px-2.5 type-caption !leading-4 !font-medium ${tone}`}>
+      {locked && <Icon name="lock" size="sm" />}
       <span className="min-w-0 wrap-anywhere">{label}</span>
-      {library && <Icon name={onChange ? "chevron-down" : "lock"} size="sm" />}
+      {library && !locked && <Icon name={onChange ? "chevron-down" : "lock"} size="sm" />}
     </span>
   );
   if (!onChange) return chip;
@@ -90,7 +91,7 @@ export function WritingDialog({ part, channel, current, formats, max, onSave, on
   );
 }
 
-const columns = "grid items-center gap-1 sm:grid-cols-[minmax(0,1fr)_min(16vw,190px)_min(26vw,330px)] sm:gap-4";
+const columns = "grid items-center gap-1 sm:grid-cols-[minmax(0,1fr)_min(16vw,190px)] sm:gap-4";
 
 export function WritingGroup({ part, library, onAdd, children }: {
   part: "hook" | "rule"; library?: boolean; onAdd: () => void; children: ReactNode;
@@ -103,7 +104,7 @@ export function WritingGroup({ part, library, onAdd, children }: {
         <h2 className={library ? "type-subheading !leading-6" : "type-body !font-medium"}>{label}s</h2>
         <AddLine label={label} onClick={onAdd} />
       </div>
-      {library && <div role="row" className={`${columns} pb-1.5 type-caption !leading-4 text-secondary max-sm:sr-only`}>
+      {library && <div role="row" className="sr-only">
         <span role="columnheader">What it says</span><span role="columnheader">Used by</span><span role="columnheader">Why</span>
       </div>}
       {children}
@@ -121,7 +122,7 @@ export function WritingRow({ text, evidence, hook, children, onEdit, onRemove, m
     </div>
   );
   return (
-    <div role="row" className={`group relative ${columns} min-h-13 border-t border-border py-2 type-compact !leading-[19px] wrap-anywhere`}>
+    <div role="row" className={`group relative ${columns} min-h-11 border-t border-border py-2 type-compact !leading-[19px] wrap-anywhere`}>
       <div role="cell" className="grid min-w-0">{onEdit ? <textarea rows={1} className="focus-ring w-full resize-none field-sizing-content" aria-label={text}
         value={draft ?? text} maxLength={max} onChange={e => setDraft(e.target.value)}
         onBlur={() => {
@@ -130,7 +131,7 @@ export function WritingRow({ text, evidence, hook, children, onEdit, onRemove, m
         }}
         onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); } }} /> : <span>{text}</span>}</div>
       <div role="cell"><span className="type-caption text-secondary sm:hidden">Used by </span>{children}</div>
-      <span role="cell" className="pr-6 type-small !leading-4.5 text-secondary"><span className="sm:hidden">Why · </span>{evidence}</span>
+      <span role="cell" className="pr-6 type-small !leading-4.5 text-secondary sm:col-span-2 sm:pointer-fine:sr-only sm:pointer-fine:group-focus-within:not-sr-only sm:pointer-fine:group-hover:not-sr-only"><span className="sm:hidden">Why · </span>{evidence}</span>
       {onRemove && <button aria-label={`Remove ${text}`} onClick={onRemove}
         className="focus-ring absolute right-0 grid size-6 place-items-center rounded-full text-secondary pointer-fine:opacity-0 group-hover:opacity-100 focus:opacity-100">
         <Icon name="close" size="sm" />

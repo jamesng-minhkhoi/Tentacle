@@ -4,6 +4,7 @@ import { MemoryCard, ScopeChip, WritingGroup, WritingRow, PlaceRow, PlaceTable }
 import { Button, Menu, Text, TextButton } from "@/components/ui";
 import type { ChannelName } from "@/lib/channels";
 import { channelFixedRules, placeStatsFor } from "@/lib/starter-writing";
+import { builtIns } from "@/lib/topics";
 import { appliesTo } from "@/lib/composer";
 import type { Format, MemoryItem } from "@/lib/types";
 import { AddPlaceDialog } from "./dialogs";
@@ -66,7 +67,10 @@ export function FormatsWriting({ memory, channel, formats, part, current, onAdd 
       {fixed && <WritingRow text={fixed.text} evidence={fixed.caption + ", can’t be changed"}>
         <ScopeChip library formats={formats} scope={null} />
       </WritingRow>}
-      {!fixed && !items.length && library && <Text variant="small" tone="secondary">Nothing yet.</Text>}
+      {library && part === "rule" && builtIns.map(text => <WritingRow key={text} text={text} evidence="Built in">
+        <ScopeChip library locked formats={[]} scope={null} />
+      </WritingRow>)}
+      {!fixed && part === "hook" && !items.length && library && <Text variant="small" tone="secondary">Nothing yet.</Text>}
     </WritingGroup>
   );
 }

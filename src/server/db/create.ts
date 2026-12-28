@@ -4,6 +4,7 @@ import type { Asset, AssetKind, Format, FormatType, Learned, MemoryItem, MemoryP
 import { all, json, num, one, run, text, type Row } from ".";
 
 const toAsset = (r: Row): Asset => ({
+  topic: text(r.topic),
   id: String(r.id), productId: String(r.product_id), kind: String(r.kind) as AssetKind, name: String(r.name), file: text(r.file), mime: text(r.mime),
   width: num(r.width), height: num(r.height), text: text(r.text), source: String(r.source), usedCount: Number(r.used_count), createdAt: Number(r.created_at),
 });
@@ -29,7 +30,7 @@ export const countAssetUse = (id: string) => run("UPDATE asset SET used_count = 
 const toChannel = (value: unknown): ChannelName | null => (isChannelName(value) ? value : null);
 
 const toMemory = (r: Row): MemoryItem => ({
-  scope: r.scope ? json<string[]>(r.scope) : null,
+  topic: text(r.topic), scope: r.scope ? json<string[]>(r.scope) : null,
   id: String(r.id), productId: String(r.product_id), part: String(r.part) as MemoryPart, channel: toChannel(r.channel), text: String(r.text), evidence: String(r.evidence), createdAt: Number(r.created_at),
 });
 

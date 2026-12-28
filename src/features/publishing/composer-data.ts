@@ -3,7 +3,7 @@ import type { PostMedia } from "@/lib/threads-limits";
 import { asksOf } from "@/lib/remix-post";
 import { partsOf } from "@/lib/thread";
 import type { Channel, MediaItem, PostPart, PostState, Product } from "@/lib/types";
-import { getAsset, getRemix } from "@/server/db/create";
+import { getAsset, getRemix, listMemory } from "@/server/db/create";
 import { listDrafts, listGroup } from "@/server/db/posts";
 import { channelLabel, failureText, groupPosts } from "./groups";
 import { withSizes } from "./input";
@@ -69,6 +69,11 @@ export async function loadComposer(params: Params, product: Product, channels: C
   if (post) return fromPost(post, product, channels);
   if (draft) return fromDraft(draft, product, channels);
   if (asset) return fromAsset(asset, product, channels);
+  const line = get("line");
+  if (line) {
+    const item = (await listMemory(product.id)).find(m => m.id === line && (m.part === "context" || m.part === "never"));
+    return item ? { ...blank(defaultChannels(channels)), parts: [{ text: item.text, media: [] }] } : null;
+  }
   if (get("compose") !== "new") return null;
   return { ...blank(defaultChannels(channels)), when: at > Date.now() ? { mode: "schedule", dueAt: at } : { mode: "queue" } };
 }

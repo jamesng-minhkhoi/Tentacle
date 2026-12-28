@@ -19,7 +19,7 @@ export type Channel = {
 
 export type AssetKind = "logo" | "art" | "screenshot" | "photo" | "recording" | "quote" | "moment";
 
-export type Asset = {
+export type Asset = { topic?: string | null;
   id: string; productId: string; kind: AssetKind; name: string; file: string | null; mime: string | null;
   width: number | null; height: number | null; text: string | null; source: string; usedCount: number; createdAt: number;
 };
@@ -31,7 +31,7 @@ export type MediaItem = { file: string; mime: string; width: number; height: num
 export type PostPart = { text: string; media: MediaItem[]; source?: string };
 
 export type MemoryPart = "context" | "never" | "voice" | "voice-example" | "hook" | "rule" | "place";
-export type MemoryItem = { scope?: string[] | null; id: string; productId: string; part: MemoryPart; channel: ChannelName | null; text: string; evidence: string; createdAt: number };
+export type MemoryItem = { topic?: string | null; scope?: string[] | null; id: string; productId: string; part: MemoryPart; channel: ChannelName | null; text: string; evidence: string; createdAt: number };
 
 export type FormatType = "thread" | "apps" | "question" | "confession" | "build-in-public" | "screenshot" | "opinion";
 

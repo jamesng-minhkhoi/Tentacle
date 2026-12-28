@@ -1,3 +1,6 @@
+export { ToneTable } from "./tone-table";
+export { TopicBoard } from "./topic-board";
+export { TopicLines } from "./topic-lines";
 export { AssetCard, AssetGrid } from "./asset-card";
 export { AppShell, AppShellLoading, NavSkeleton, type NavProduct } from "./app-shell";
 export type { NavNode } from "./nav-tree";

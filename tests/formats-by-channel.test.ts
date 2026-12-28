@@ -132,7 +132,7 @@ test("actions enforce channel rules, support scoped adds and copy from Threads w
   expect((await addMemory("p1", "place", "r/cats", null)).ok).toBe(false);
   expect((await addMemory("p1", "context", "Local app", "threads")).ok).toBe(false);
   expect((await addMemory("p1", "never", "No hype", "reddit")).ok).toBe(false);
-  expect((await addMemory("p1", "voice", "Short lines", "x")).ok).toBe(false);
+  expect((await addMemory("p1", "voice", "Short lines", "x")).ok).toBe(true);
 
   const place = await addMemory("p1", "place", "cats", "reddit");
   expect(place.ok).toBe(true);

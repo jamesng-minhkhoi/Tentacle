@@ -18,7 +18,7 @@ I can build products but I'm not good at marketing. I recognise a good post when
 ### R0: Build and preview a format
 I want to open one format, change how it reads and see an example as I work.
 
-- [x] Switch between Formats and Hooks & rules, then choose Threads, Reddit, X, YouTube or LinkedIn. Reload and Back keep the channel, format and view.
+- [x] Switch between Formats and Writing rules, then choose Threads, Reddit, X, YouTube or LinkedIn. Reload and Back keep the channel, format and view.
 - [x] The list, editor and example sit side by side and stack below 1100px. Formats are shared across products.
 - [x] Create, rename and remove formats. Add, edit, drag, move by keyboard or menu and remove ordered parts. Add a part starts a post. A part can join the post above or start a new one. Blur or Enter saves. Undo brings a removed part or format back. Starter updates respect edits and removals.
 - [x] Seven Threads starters, three Reddit starters and three each for X and YouTube. The latter two say “Not studied”. Show the available evidence and keep likes and replies distinct from installs.
@@ -65,7 +65,11 @@ When I choose one variant over two others, I want Tentacle to learn from it, so 
 ### R4: Memory is per product and reusable
 When I come back to make another post, I don't want to explain my product or how I post again.
 
-- [ ] Each product has a Knowledge page inside Socials: what's true, what never to say, how it sounds, what's new, and what people said. It has no channel switch, because it applies everywhere (2026-12-27)
+- [x] Knowledge groups facts, limits and saved quotes by topic for an app, business product or game. I can add my own topics, change kind and remove topics without losing lines.
+- [x] Search covers every topic. The URL keeps the open topic. Narrow screens have Back. Answer opens and focuses a missing topic.
+- [x] Enter adds a line. Pasting adds a batch with one Undo. I can edit, move, remove or start writing from a line.
+- [x] I can ask for suggestions from the product README and docs. Only Add saves one.
+- [x] I can see which lines the writer reads and how many fit. Every writing prompt forbids inventing a person, story, quote or number and claiming to be the only, first or best.
 - [ ] Every remix for that product, in any format, starts from its Knowledge plus the hooks and rules for that format and channel, and of no other channel. Growth › Search reads Knowledge too
 - [ ] Each item shows where it came from (my words, a source, or how often I picked it) and is editable
 - [ ] I can add items by hand, and copy a product's hooks and rules for a channel to another product as a starting point
@@ -85,14 +89,14 @@ When I make a post, I want it built from my product's own icon, screenshots, art
 - [ ] Removing an asset does not change posts already queued or sent
 - [ ] With no assets yet, the page says what to add first and Remix still works
 - [ ] Clicking an asset opens a new post with that asset in it (v1)
-- [ ] There is no separate Moments page: a release or a saved review is in Knowledge, under "What's new" and "What people said". Clicking one starts a post from it. Small fixes are left out and counted (2026-12-27)
-- [ ] "What's new" reads the product's own folder when I open Knowledge: new features, fixes and releases from the last 14 days of git history, up to 8. It is read-only, local, and one I removed never comes back. Sales come with Revenue (Later)
+- [x] What people said holds saved quotes. What it does offers releases with Add, Skip and Undo. A release becomes a fact only after Add.
+- [x] Opening Knowledge checks up to eight recent changes from 14 days of local git history. Small fixes and releases already handled stay out of suggestions.
 - [ ] Logos and icons found in the folder are offered under Add files. They are copied only when I add them
 
 ### R7: Posts sound like me (Now, approved 2026-12-17)
 When Tentacle writes for me, I want it in my language and my way of talking, so I don't rewrite every line.
 
-- [ ] Voice is a card on the Knowledge page, "How it sounds" (2026-12-27)
+- [x] Formats › Writing rules shows Tone, Rules, Hooks in order. Sounds like, Words to avoid and Posts you wrote apply everywhere by default. I can limit each entry to this channel.
 - [ ] I set the language per product: Vietnamese, English, or both mixed. v1 is English only
 - [ ] I can paste posts I wrote myself as examples of how I sound
 - [ ] After 5 examples, Learn my voice proposes up to 6 voice rules (casing, pronouns, sentence length, recurring jokes), each showing its evidence: my posts or my edits. I can fix or remove any of them, with Undo
@@ -114,7 +118,7 @@ Placement is being picked from three options on the [proposal page](https://clau
 I want to reuse a first line or rule wherever it fits this product.
 
 - [x] Add a hook or rule on the current channel for only this format, some formats or any format. The composer shows applicable hooks at the first line or title and rules below the parts.
-- [x] Hooks & rules has two tables with inline editing, scope controls, evidence and removal. Undo covers removals and scope changes. Platform limits are read-only.
+- [x] Writing rules keeps inline editing, scope, evidence and removal for hooks and rules. Undo covers removals and scope changes. The platform limit and two built-in rules are locked.
 - [x] YouTube starts with a general hook and video rule, plus a rule specific to Show one thing. Only live formats count. A scoped item with none left says “No format” and stays out of writing.
 - [x] Copy between products on the same channel with scope intact. Copy from Threads maps by format and skips items with no match.
 - [x] Reddit also lists subreddits, good scores and removal rates under Where to post.

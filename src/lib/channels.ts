@@ -17,10 +17,11 @@ export const parseChannel = (value: string | string[] | undefined): ChannelName 
   return isChannelName(first) ? first : "threads";
 };
 
-/** Parts that belong to one channel. Every other part applies to all channels and has channel null. */
+/** Parts that belong to one channel. Tone can optionally be limited to one channel. */
 export const isChannelPart = (part: string): boolean => part === "hook" || part === "rule" || part === "place";
 
 export function checkChannelForPart(part: string, channel: unknown): { ok: true; channel: ChannelName | null } | { ok: false; error: string } {
+  if ((part === "voice" || part === "voice-example") && isChannelName(channel)) return { ok: true, channel };
   if (isChannelPart(part)) {
     return isChannelName(channel) ? { ok: true, channel } : { ok: false, error: "Choose a channel for this." };
   }

@@ -21,7 +21,7 @@ export function Workbench({ channel, library, product, href, action, children }:
         </div>
         <ViewSwitch compact label="Formats view" views={[
           { label: "Formats", href: href(channel, false), current: !library },
-          { label: "Hooks & rules", href: href(channel, true), current: library },
+          { label: "Writing rules", href: href(channel, true), current: library },
         ]} />
         <nav aria-label="Channel" className="flex flex-wrap gap-1">
           {channelNames.map(ch => (

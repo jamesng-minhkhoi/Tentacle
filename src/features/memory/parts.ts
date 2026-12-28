@@ -6,7 +6,7 @@ type PartSpec = { add: string; hint: string; placeholder: string; evidence: stri
 export const parts: Record<MemoryPart, PartSpec> = {
   context: { add: "Something true", hint: "A fact about the product. Posts can rely on it.", placeholder: "Runs locally, on your Mac", evidence: "You added this", max: 300 },
   never: { add: "Never say", hint: "Something posts should never claim or say on any channel.", placeholder: "Never invent a user number", evidence: "You added this", max: 300 },
-  voice: { add: "How it sounds", hint: "One habit in your writing.", placeholder: "Short sentences, never hype", evidence: "You added this", max: 300 },
+  voice: { add: "Sounds like", hint: "One habit in your writing.", placeholder: "Short sentences, never hype", evidence: "You added this", max: 300 },
   "voice-example": { add: "A post you wrote", hint: "Paste it exactly as you posted it.", placeholder: "Paste a post you wrote", evidence: "You wrote this", max: 2000 },
   hook: { add: "Add a hook", hint: "A first line or title shape that fits.", placeholder: "Like “A real number, then what happened”", evidence: "You added this", max: 300 },
   rule: { add: "Add a rule", hint: "A rule for how this product posts.", placeholder: "Like “No links in the first post”", evidence: "You added this", max: 300 },

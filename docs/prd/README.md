@@ -66,13 +66,13 @@ Rules for every feature that reads another service: [performance requirements](p
 - Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
 - Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
 - The sidebar is a folder tree: lines and folder icons show what belongs where, everything is open until I close a folder, and Socials itself opens its overview, so there is no separate Overview row (2026-12-23)
-- Navigation: an area's views are sub pages in the sidebar, never tabs. Two views can share a row and a top switch in two cases. Queue has List and Calendar. Formats has Formats and Hooks & rules. Each view keeps its own address. Socials = Formats, Drafts, Knowledge, Assets, Queue, in one flat list with no folders inside. Growth = Search (2026-12-17, changed 2026-12-23)
+- Navigation: an area's views are sub pages in the sidebar, never tabs. Two views can share a row and a top switch in two cases. Queue has List and Calendar. Formats has Formats and Writing rules. Each view keeps its own address. Socials = Formats, Drafts, Knowledge, Assets, Queue, in one flat list with no folders inside. Growth = Search (2026-12-17, changed 2026-12-23)
 - No Sent page. The calendar is a month: sent posts show their views, and open to their numbers, words and link (2026-12-23)
-- Each product has Assets (the real media posts are made from) and a Voice (how it writes, part of Knowledge since 2026-12-27) (2026-12-17)
-- What is true about a product is separate from how to write for a channel. Knowledge is a page in Socials. Formats has a channel switch, and hooks and rules live inside it. Taste is gone (2026-12-27)
+- Each product has Assets (the real media posts are made from) and a Voice (how it writes, in Formats › Writing rules since 2026-12-28) (2026-12-17)
+- What is true about a product is separate from how to write for a channel. Knowledge groups facts by topic. Formats has a channel switch and holds tone, rules and hooks. Taste is gone (2026-12-27)
 - What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
 - No Moments page. Things worth posting about (a sale, a release, a review) show in Knowledge and start a post from there (2026-12-17, moved from Assets 2026-12-27)
 
-Current plans: [format composer](../plans/2026-12-28-format-composer.md) (approved 2026-12-28), [formats by channel, and Knowledge](../plans/2026-12-27-formats-by-channel.md) (approved 2026-12-27) and [v1 architecture and implementation](../plans/2026-12-17-v1-architecture.md) (draft, awaiting approval)
+Current plans: [Knowledge by topic](../plans/2026-12-28-knowledge-topics.md) (approved 2026-12-28), [format composer](../plans/2026-12-28-format-composer.md) (approved 2026-12-28), [formats by channel, and Knowledge](../plans/2026-12-27-formats-by-channel.md) (approved 2026-12-27) and [v1 architecture and implementation](../plans/2026-12-17-v1-architecture.md) (draft, awaiting approval)
 
 Design canvas: https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp

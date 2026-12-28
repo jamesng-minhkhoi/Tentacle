@@ -9,6 +9,7 @@ import {
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
+  InfoIcon, ListChecksIcon, TagIcon, UsersThreeIcon, ProhibitIcon, QuotesIcon, TargetIcon, SealCheckIcon, GameControllerIcon, EyeIcon, ArrowsLeftRightIcon, ArrowElbowDownLeftIcon,
   AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, BookOpenIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
   KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon, YoutubeLogoIcon,
 } from "@phosphor-icons/react/dist/ssr";
@@ -20,6 +21,8 @@ const Tick = (props: ComponentProps<typeof CheckBoldIcon>) => <CheckBoldIcon wei
 const Exclamation = (props: ComponentProps<typeof ExclamationMarkIcon>) => <ExclamationMarkIcon weight="bold" {...props} />;
 
 const icons = {
+  info: InfoIcon, checks: ListChecksIcon, tag: TagIcon, people: UsersThreeIcon, prohibit: ProhibitIcon, quotes: QuotesIcon,
+  target: TargetIcon, proof: SealCheckIcon, game: GameControllerIcon, eye: EyeIcon, move: ArrowsLeftRightIcon, enter: ArrowElbowDownLeftIcon,
   alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,
   "arrow-up": ArrowUpIcon, "arrow-down": ArrowDownIcon, drag: DotsSixVerticalIcon, lock: LockSimpleIcon, music: MusicNotesIcon, split: ScissorsIcon, tip: LightbulbIcon, warning: WarningCircleIcon,
   calendar: CalendarIcon, check: CheckIcon, "chevron-down": ChevronDownIcon, "chevron-right": ChevronRightIcon, circle: CircleIcon,

@@ -38,7 +38,7 @@ erDiagram
 | Asset | Something real that posts are made from: logo, art, screenshot, photo or recording | Socials | Asset |
 | Format | A reusable shape for a post: layout, slots, why it works, and the channel it is for | Socials | Format |
 | Remix | One session of turning a format into a post by picking 1 of 3, in rounds | Socials | Remix |
-| Product memory | What Tentacle knows for writing this product's posts: facts, things never to say, voice, releases and what people said. True on every channel | Socials | Knowledge |
+| Product memory | What Tentacle knows for writing this product's posts: facts by topic, limits and saved quotes across channels. Tone can apply to all channels or just one | Socials | Knowledge and Formats › Writing rules |
 | Hook | A first line that fits one channel | Socials | Hook |
 | Rule | How this product posts on one channel | Socials | Rule |
 | Topic | A search subject worth writing about | Growth | Topic |

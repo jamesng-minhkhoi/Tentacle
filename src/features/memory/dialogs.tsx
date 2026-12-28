@@ -39,19 +39,3 @@ export function AddPlaceDialog({ onAdd, onClose }: { onAdd: (text: string) => Pr
     </Dialog>
   );
 }
-
-export function QuoteDialog({ onSave, onClose }: { onSave: (text: string) => Promise<boolean>; onClose: () => void }) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const save = async () => {
-    setSaving(true);
-    if (await onSave(text)) onClose();
-    else setSaving(false);
-  };
-  return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }} title="Save a quote" description="A review, a message, or something a user said."
-      footer={<Button variant="primary" loading={saving} disabled={!text.trim()} onClick={save}>Save</Button>}>
-      <Field label="Quote"><Textarea autoFocus rows={4} maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} /></Field>
-    </Dialog>
-  );
-}

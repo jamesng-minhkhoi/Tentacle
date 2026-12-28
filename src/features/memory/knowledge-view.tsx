@@ -1,135 +1,112 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { startTransition, useEffect, useOptimistic, useState, type ReactNode } from "react";
-import { AddPill, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, Page, PageHeader } from "@/components/shared";
-import { Menu, Stack, Text, TextButton, toast } from "@/components/ui";
-import { isFixMoment, releaseName } from "@/lib/moments";
-import type { Asset, MemoryItem, MemoryPart } from "@/lib/types";
-import { addQuote, lookInFolder, setKnowledgeAssetsRemoved } from "./actions";
-import { AddDialog, QuoteDialog } from "./dialogs";
-import { parts } from "./parts";
-import { useMemory } from "./use-memory";
+import { useRouter, useSearchParams } from "next/navigation";
+import { startTransition, useEffect, useOptimistic, useState } from "react";
+import { TopicBoard, TopicLines } from "@/components/shared";
+import { toast } from "@/components/ui";
+import type { Kind, Line, Topic } from "@/lib/topics";
+import type { Result } from "@/lib/types";
+import { addLines, changeKind, decideRelease, hideLines, hideTopic, newTopic, suggestLines, undoRelease, updateLine } from "../knowledge/actions";
+import { lookInFolder } from "./actions";
 
-type Props = { product: { id: string; name: string }; slug: string; items: MemoryItem[]; assets: Asset[]; needed: number };
-const addLink = (onClick: () => void) => <TextButton underline={false} onClick={onClick}>+ Add</TextButton>;
+type Props = {
+  product: { id: string; name: string }; slug: string; kind: Kind; topics: Topic[]; lines: Line[];
+  releases: { id: string; name: string }[];
+};
 
-function fixSummary(count: number): string {
-  if (count === 0) return "";
-  return `${count} small ${count === 1 ? "fix" : "fixes"} left out`;
+async function commit<T>(work: Promise<Result<T>>, title?: string, undo?: (data: T) => Promise<Result<unknown>>) {
+  const result = await work.catch(() => null);
+  if (!result?.ok) {
+    toast.error("Couldn’t do that", result?.error ?? "Check that Tentacle is still running and try again.");
+    return null;
+  }
+  if (title && undo) toast.undo({ title, onUndo: () => startTransition(async () => { await commit(undo(result.data)); }) });
+  return result;
 }
 
-function MomentsCard({ moments, fixCount, assetHref }: { moments: Asset[]; fixCount: number; assetHref: (id: string) => string }) {
-  const fixLine = fixSummary(fixCount);
-  return (
-    <MemoryCard title="What’s new" description="Releases people would notice">
-      {moments.map((m, i) => (
-        <MemoryLinkEntry key={m.id} href={assetHref(m.id)} text={releaseName(m.name)}
-          evidence={i === moments.length - 1 && fixLine ? `From Development. ${fixLine}` : "From Development"} />
-      ))}
-      {moments.length === 0 && <Text variant="small" tone="secondary">{fixLine || "Nothing new yet. Releases from Development appear here."}</Text>}
-    </MemoryCard>
-  );
-}
-
-function QuotesCard({ quotes, assetHref, onAdd, onRemove }: { quotes: Asset[]; assetHref: (id: string) => string; onAdd: () => void; onRemove: (a: Asset) => void }) {
-  return (
-    <MemoryCard title="What people said" description="Reviews and messages you saved" action={addLink(onAdd)}>
-      {quotes.map((q) => (
-        <MemoryLinkEntry key={q.id} href={assetHref(q.id)} text={q.text ?? q.name} evidence={q.source} onRemove={() => onRemove(q)} />
-      ))}
-      {quotes.length === 0 && <Text variant="small" tone="secondary">Nothing yet. Save a review or message someone sent you.</Text>}
-    </MemoryCard>
-  );
-}
-
-function VoiceCard({ productName, voice, voiceExamples, needed, learning, onLearn, onAdd, renderEntry }: {
-  productName: string; voice: MemoryItem[]; voiceExamples: MemoryItem[]; needed: number; learning: boolean;
-  onLearn: () => void; onAdd: (part: "voice" | "voice-example") => void; renderEntry: (item: MemoryItem) => ReactNode;
-}) {
-  const empty = voice.length === 0 && voiceExamples.length === 0;
-  return (
-    <MemoryCard title={`How ${productName} sounds`} description="On every channel" action={(
-      <Menu trigger={<TextButton underline={false}>+ Add</TextButton>} items={[
-        { label: "How it sounds", onSelect: () => onAdd("voice") },
-        { label: "A post you wrote", onSelect: () => onAdd("voice-example") },
-      ]} />
-    )}>
-      {voice.map(renderEntry)}
-      {voiceExamples.map(renderEntry)}
-      {empty && <Text variant="small" tone="secondary">Nothing yet. Add a habit or paste posts you wrote.</Text>}
-      {voiceExamples.length >= needed && (
-        <AddPill loading={learning} onClick={onLearn}>{learning ? "Reading your posts, up to 3 minutes" : "Learn my voice"}</AddPill>
-      )}
-    </MemoryCard>
-  );
-}
-
-export function KnowledgeView({ product, slug, items, assets: savedAssets, needed }: Props) {
+function useReleases(id: string) {
   const router = useRouter();
-  const memory = useMemory(product.id, items);
-  const [assets, hideAsset] = useOptimistic(savedAssets, (list, id: string) => list.filter((a) => a.id !== id));
-  const [adding, setAdding] = useState<MemoryPart | "quote" | null>(null);
-
   useEffect(() => {
     let current = true;
-    void lookInFolder(product.id).then((result) => {
-      if (current && result.ok && result.data.added > 0) router.refresh();
+    void lookInFolder(id).then(result => {
+      if (current && result.ok && result.data.added) router.refresh();
     }).catch(() => undefined);
     return () => { current = false; };
-  }, [product.id, router]);
+  }, [id, router]);
+}
 
-  const context = memory.of("context");
-  const never = memory.of("never");
-  const moments = assets.filter((a) => a.kind === "moment" && !isFixMoment(a.name));
-  const fixCount = assets.filter((a) => a.kind === "moment" && isFixMoment(a.name)).length;
-  const quotes = assets.filter((a) => a.kind === "quote");
-
-  const restoreAssets = (ids: string[], removed: boolean) => startTransition(async () => {
-    const result = await setKnowledgeAssetsRemoved(ids, removed).catch(() => null);
-    if (!result?.ok) toast.error("Couldn't undo that", result?.error);
-  });
-  const saveQuote = async (text: string) => {
-    const result = await addQuote(product.id, text).catch(() => null);
-    if (result?.ok) { toast.undo({ title: "Quote saved", onUndo: () => restoreAssets([result.data], true) }); return true; }
-    toast.error("Couldn't save the quote", result?.error);
-    return false;
+function useOffers(id: string, topic: string, add: (value: string) => Promise<boolean>) {
+  const [pending, setPending] = useState<string[]>([]);
+  const [finding, setFinding] = useState(false);
+  const find = async () => {
+    setFinding(true);
+    const result = await commit(suggestLines(id, topic));
+    setFinding(false);
+    if (!result) return;
+    setPending(result.data);
+    if (!result.data.length) toast.show("No suggestions for this topic yet.");
   };
-  const removeAsset = (asset: Asset) => startTransition(async () => {
-    hideAsset(asset.id);
-    const result = await setKnowledgeAssetsRemoved([asset.id], true).catch(() => null);
-    if (result?.ok) toast.undo({ title: "Removed", description: (asset.text ?? asset.name).slice(0, 80), onUndo: () => restoreAssets([asset.id], false) });
-    else toast.error("Couldn't remove that", result?.error);
+  const decide = async (key: string, accept: boolean, release: boolean) => {
+    if (release) return Boolean(await commit(decideRelease(id, key, accept), accept ? "Added release" : "Skipped release", line => undoRelease(id, key, line)));
+    if (accept && !await add(key)) return false;
+    setPending(list => list.filter(s => s !== key));
+    return true;
+  };
+  return { suggestions: pending, onFind: find, finding, onDecide: decide };
+}
+
+function Detail({ product, slug, current, topics, lines, releases, focus, search, back }: Props & {
+  current: Topic; search: string; focus: number; back: () => void;
+}) {
+  const { id } = product;
+  const router = useRouter();
+  const [visible, hide] = useOptimistic(lines, (all, key: string) => all.filter(l => l.id !== key));
+  const shown = visible.filter(l => search ? l.text.toLowerCase().includes(search.toLowerCase()) : l.topic === current.id);
+  const add = async (text: string) => Boolean(await commit(addLines(id, current.id, text), "Added to " + current.name,
+    ids => hideLines(id, ids, current.id === "quotes", true)));
+  const offers = useOffers(id, current.id, add);
+  const remove = (line: Line) => startTransition(async () => {
+    hide(line.id);
+    const toggle = (value: boolean) => hideLines(id, [line.id], Boolean(line.quote), value);
+    await commit(toggle(true), "Removed 1 line", () => toggle(false));
   });
+  const edit = async (line: Line, topic: string, text: string) => {
+    const update = (dest: string, value: string) => updateLine(id, line.id, Boolean(line.quote), dest, value);
+    return Boolean(await commit(update(topic, text), "Changed 1 line", () => update(line.topic, line.text)));
+  };
+  const removeTopic = async () => {
+    if (await commit(hideTopic(id, current.id, true), "Moved lines to About", () => hideTopic(id, current.id, false))) back();
+  };
+  const href = (line: Line) => "/p/" + slug + "/socials/queue?" + (line.quote ? "asset=" : "line=") + encodeURIComponent(line.id);
+  return <TopicLines {...offers} current={current} topics={topics} lines={shown} search={search} focus={focus}
+    releases={current.id === "features" ? releases : []} onBack={back} onDelete={removeTopic} onAdd={add}
+    onEdit={edit} onRemove={remove} href={href} onWrite={line => router.push(href(line))} />;
+}
 
-  const entry = (item: MemoryItem) => (
-    <MemoryEntry key={item.id} text={item.text} evidence={item.evidence} maxLength={parts[item.part].max}
-      onSave={(text) => memory.edit(item, text)} onRemove={() => memory.remove(item)} />
-  );
-  const assetHref = (id: string) => `/p/${slug}/socials/queue?asset=${encodeURIComponent(id)}`;
-
-  return (
-    <Page>
-      <PageHeader title="Knowledge" description={`${product.name} · Socials`} />
-      <MemoryColumns align="start">
-        <Stack gap={4}>
-          <MemoryCard title="What’s true" description="Facts posts can use" action={addLink(() => setAdding("context"))}>
-            {context.map(entry)}
-            {context.length === 0 && <Text variant="small" tone="secondary">Nothing yet. Add what is always true, like who it’s for.</Text>}
-          </MemoryCard>
-          <MomentsCard moments={moments} fixCount={fixCount} assetHref={assetHref} />
-        </Stack>
-        <Stack gap={4}>
-          <MemoryCard title="Never say" description="On any channel" action={addLink(() => setAdding("never"))}>
-            {never.map(entry)}
-            {never.length === 0 && <Text variant="small" tone="secondary">Nothing yet. Add what posts should never claim.</Text>}
-          </MemoryCard>
-          <VoiceCard productName={product.name} voice={memory.of("voice")} voiceExamples={memory.of("voice-example")}
-            needed={needed} learning={memory.learning} onLearn={memory.learn} onAdd={setAdding} renderEntry={entry} />
-          <QuotesCard quotes={quotes} assetHref={assetHref} onAdd={() => setAdding("quote")} onRemove={removeAsset} />
-        </Stack>
-      </MemoryColumns>
-      {adding && adding !== "quote" && <AddDialog part={adding} onAdd={memory.add} onClose={() => setAdding(null)} />}
-      {adding === "quote" && <QuoteDialog onSave={saveQuote} onClose={() => setAdding(null)} />}
-    </Page>
-  );
+export function KnowledgeView(props: Props) {
+  const { product, topics, kind, lines, slug } = props;
+  const router = useRouter();
+  useReleases(product.id);
+  const requested = useSearchParams().get("topic");
+  const selected = topics.find(t => t.id === requested);
+  const current = selected ?? topics[0];
+  const [search, setSearch] = useState("");
+  const [focus, setFocus] = useState({ topic: "", request: 0 });
+  const base = "/p/" + slug + "/socials/knowledge";
+  const open = (topic?: { id: string }, answer = false) => {
+    setSearch("");
+    setFocus(prev => ({ topic: answer && topic ? topic.id : "", request: prev.request + 1 }));
+    router.push(topic ? base + "?topic=" + encodeURIComponent(topic.id) : base);
+  };
+  const create = async (name: string) => {
+    const result = await commit(newTopic(product.id, name));
+    if (result) open({ id: result.data }, true);
+    return Boolean(result);
+  };
+  const change = async (next: Kind) => {
+    if (await commit(changeKind(product.id, next), "Changed product kind", () => changeKind(product.id, kind))) open();
+  };
+  return <TopicBoard product={product.name} kind={kind} topics={topics} lines={lines} current={current} detail={Boolean(selected)}
+    search={search} onSearch={setSearch} onOpen={open} onNew={create} onKind={change}>
+    <Detail key={current.id} {...props} current={current} search={search} focus={focus.topic === current.id && selected ? focus.request : 0} back={() => open()} />
+  </TopicBoard>;
 }

@@ -22,8 +22,8 @@ describe("formatMemory", () => {
       item("hook", "A narrow question", "threads"),
       item("rule", "Short lines only", "threads"),
     ], "threads");
-    expect(out).toContain("Facts about the product:\n- Runs on a Mac");
-    expect(out).toContain("Never say:\n- Never invent numbers");
+    expect(out).toContain("About:\n- Runs on a Mac");
+    expect(out).toContain("Don’t claim:\n- Never invent numbers");
     expect(out).toContain("Hooks for Threads:\n- A narrow question");
     expect(out).toContain("Rules for Threads:\n- Short lines only");
     expect(out).not.toContain("How the owner sounds");
@@ -74,13 +74,13 @@ describe("formatMemory", () => {
     expect(formatMemory(items, null)).not.toContain("r/iosapps");
   });
 
-  test("stays under 6,000 characters and keeps every part and the newest items", () => {
+  test("stays under 49,000 characters and keeps every part and the newest items", () => {
     const items = [
       ...globalParts.flatMap((part) => Array.from({ length: 80 }, (_, i) => item(part, `${i} ${"long text ".repeat(200)}`, null, i))),
       ...channelParts.flatMap((part) => Array.from({ length: 80 }, (_, i) => item(part, `${i} ${"long text ".repeat(200)}`, "linkedin", i))),
     ];
     const out = formatMemory(items, "linkedin");
-    expect(out.length).toBeLessThan(6000);
+    expect(out.length).toBeLessThan(49000);
     expect(out.match(/:\n- 79 /g)).toHaveLength(globalParts.length + channelParts.length);
     expect(out).not.toContain("- 0 ");
   });

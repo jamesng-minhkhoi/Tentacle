@@ -103,6 +103,8 @@ test("prompt honors edited starter parts, applicable hooks and rules across rese
     session: { id: "r", productId: "one", formatId: id, assetId: null, rounds: [], learned: [], draftId: null, createdAt: 1, updatedAt: 1,
       brief: { story: null, answers: {}, kept: null, facts: [] } } });
   for (const word of ["exactly 2", "Opening", "Start gently", "quiet words", "short list", "store link", "No quote cards"]) expect(prompt).toContain(word);
+  expect(prompt).toContain("Never invent a person, story, quote or number");
+  expect(prompt).toContain("Never claim to be the only, first or best");
   expect(prompt).toContain("one per post");
   expect(prompt).toContain("Short list");
   expect(prompt).not.toContain("Excluded opener");

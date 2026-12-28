@@ -13,7 +13,6 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Settings | A `⋯` menu on Buffer for refreshing accounts and disconnecting, and on Polar for disconnecting. Disconnect asks first, because the key can't be brought back with Undo | Not drawn on the canvas |
 | Home | A product's trend line shows posts per week until its revenue is connected. With only one-time sales, it shows revenue per month and "$414 this month" | Each product connects its own stores; one-time sales have no MRR |
 | Overview | A product with only one-time sales shows Revenue this month and Sales this month instead of MRR and Paying users | MRR and paying users would be zero |
-| Knowledge | "What people said" card, the posts I wrote and "Learn my voice" inside "How it sounds". English only | Moved from Assets and Taste; not drawn on the canvas |
 | Formats | A `⋯` menu that copies another product's hooks and rules | Replaces "Copy taste from"; not drawn on the canvas |
 | Formats, outside Threads | Cards don't open yet, and a line says so | Writing for those channels is the next step |
 | Assets | Add files opens a small menu, which also holds the product's own images | Not drawn on the canvas |
@@ -28,3 +27,6 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Formats · YouTube | The header explains that writing comes next. The part list also has Add a part. | The approved plan limits writing to Threads and allows editing every channel. |
 | Formats · Scope | The dialog is centered in the viewport and lists every available format under Some formats. | The static board positions it with fixed coordinates and shows a sample selection. |
 | Formats · Library | Remove appears on hover and focus or stays visible on touch screens. A product copy menu appears when another product exists. On small screens the columns stack with labels. | The plan requires removal and copying. Stacking keeps long entries readable. |
+| Knowledge · KB1–KB3 | Use the plan’s generic kind labels, eight business and game topics including quotes, and both complete locked rules. Questions use the product name without assuming an industry. Undo uses the shared toast. | The samples use specific businesses, omit quotes on two boards and shorten one rule. |
+| Knowledge · KB4–KB5 | Keep the app shell. Below the list, show Add a topic, the kind picker and missing-topic panel. Use the overflow menu on touch and below 1280px. | Keep editing, writer preview and navigation reachable on small screens. |
+| Formats · KnowTone | Keep five examples for Learn my voice, the locked channel limit and product copy menu. Each saved tone entry has its own scope. Evidence appears on hover or focus, and remains visible on touch. | The plan retains learning and existing channel controls. The example says three and shows a single entry per group. |

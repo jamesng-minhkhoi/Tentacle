@@ -56,4 +56,12 @@ export const migrations: string[][] = [
     `ALTER TABLE format ADD COLUMN parts TEXT`,
     `ALTER TABLE format ADD COLUMN edited INTEGER NOT NULL DEFAULT 0`,
   ],
+  [
+    `ALTER TABLE product ADD COLUMN knowledge_kind TEXT NOT NULL DEFAULT 'app'`,
+    `ALTER TABLE memory_item ADD COLUMN topic TEXT`,
+    `ALTER TABLE asset ADD COLUMN topic TEXT`,
+    `CREATE TABLE knowledge_topic (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, name TEXT NOT NULL, removed_at INTEGER)`,
+    `CREATE UNIQUE INDEX topic_name ON knowledge_topic(product_id, name COLLATE NOCASE) WHERE removed_at IS NULL`,
+    `CREATE TABLE release_decision (asset_id TEXT PRIMARY KEY, line_id TEXT)`,
+  ],
 ];
