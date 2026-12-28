@@ -50,10 +50,22 @@ function graphError(code: string | undefined): PublishError {
   return new PublishError("unknown", "Buffer had a problem.");
 }
 
-export async function graphql<T>(query: string, variables: object, key?: string): Promise<T> {
+/** Null when the answer isn't JSON, like a gateway's error page. The log says what came instead, never its words. */
+async function readReply(query: string, variables: object, key?: string) {
   const response = await call(apiUrl(), { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }), key });
-  let reply: GraphReply;
-  try { reply = await response.json() as GraphReply; } catch { throw new PublishError("unknown", "Buffer sent an answer Tentacle can't read."); }
+  const body = await response.text().catch(() => "");
+  try { return { response, reply: JSON.parse(body) as GraphReply }; } catch {
+    console.error("Buffer sent no JSON", response.status, response.headers.get("content-type") ?? "no type", `${body.length} characters`);
+    return null;
+  }
+}
+
+export async function graphql<T>(query: string, variables: object, key?: string): Promise<T> {
+  // Asking again is safe for a read. A change may have gone through, so it is never repeated here.
+  const isRead = !/^\s*mutation\b/.test(query);
+  const answer = await readReply(query, variables, key) ?? (isRead ? await readReply(query, variables, key) : null);
+  if (!answer) throw new PublishError("unknown", "Buffer had a problem on its side. Try again in a few minutes.");
+  const { response, reply } = answer;
   if (reply.errors?.length) {
     // Buffer's own words help when something is off; they never contain the key.
     console.error("Buffer error", reply.errors.map((e) => `${e.extensions?.code}: ${e.message}`).join("; "));

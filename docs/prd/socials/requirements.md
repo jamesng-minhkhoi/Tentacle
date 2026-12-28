@@ -62,6 +62,18 @@ When I work on posts, I want them in one place named after what they are, so I d
 - [x] Pages are at `/p/<product>/socials/...`. Old `/growth/...` addresses for these pages still open the right page
 - [x] Posts, drafts, assets, taste and connected accounts are unchanged by the move
 
+### R5: Let Claude do it, with one yes (Now, built 2026-12-29)
+When I don't want to open Tentacle, I want Claude to do the work and show me one list, so a week of posts takes one yes.
+
+- [x] A `tentacle` command shows a product's status, results, drafts, queue, knowledge, formats, places and free times
+- [x] It can add, change and remove drafts and facts. Removing can be undone
+- [x] A list shows the exact words, pictures, channel and time of every post before anything is sent
+- [x] Claude Code asks me before a list is sent, in auto mode too
+- [x] A list goes out once. If anything on it changed, or it is more than 7 days old, none of it goes out
+- [x] A sent list can be taken back until each post goes out
+- [x] The app and the command can't send the same post twice, even at the same moment
+- [x] The command can't touch keys, passwords or deploys, remove a product, or post right now
+
 ## Non-goals
 - Autopilots / workflows, for now
 - Comments and DMs

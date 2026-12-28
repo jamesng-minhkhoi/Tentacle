@@ -15,6 +15,7 @@ browser ── https ──> Worker (workers.dev) ── Workers VPC, private tu
 
 ```sh
 bun run deploy      # puts the latest commit live on this Mac
+tentacle help       # what Claude, or you, can do from Terminal. deploy installs it
 bun run password    # sets a new password and signs out every device
 ```
 

@@ -13,6 +13,7 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 - **Content generation** inside Socials, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep what I learn as hooks and rules for each channel. Knowledge groups product facts, limits and quotes by topic. Formats holds my tone, rules and hooks. I can keep a habit across channels or limit it to one. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
 - **Places:** one list of where each product can be promoted, with what to post there and what I already did. I post myself (2026-12-28).
 - **A content scheduler** inside Socials: queue the post and Buffer publishes it.
+- **A `tentacle` command** so Claude can do the everyday work for me: look at numbers, save drafts and facts, and line up a week of posts. Nothing goes out until I say yes to that exact list (2026-12-29).
 - **Formats** are shared across products. I can build and preview a format for Threads, Reddit, X, YouTube or LinkedIn. Each product keeps its own hooks and rules for all or some formats on one channel. Remix writes only for Threads, grouping ordered parts into posts and the hooks and rules that fit (2026-12-28).
 - **In v1, seven Threads formats:** thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Tentacle never makes up a fact, a number or a story: it leaves a blank for me to fill. Posts are in English. Slideshows and video come later (decided 2026-12-23).
 - **An overview per product** that shows what's going on with it.
@@ -41,7 +42,7 @@ Each product turns its modules on or off: Socials, Website, Mobile app, Developm
 
 ## Principles
 1. **Inbox first.** Opening Tentacle answers "what needs me?" before anything else.
-2. **It asks before it acts.** Anything that leaves my machine (a post, reply, deploy, email) waits for approval unless I turned that off for that workflow.
+2. **It asks before it acts.** Anything that leaves my machine (a post, reply, deploy, email) waits for approval unless I turned that off for that workflow. One yes can cover a list of posts, if I saw every word and time on it (2026-12-29).
 3. **Plain language, power underneath.** "Every Friday at 9:00", not cron. Technical controls live under Advanced.
 4. **Local first.** Runs on my Mac, at `127.0.0.1`, for me only. I can also open it from anywhere at a private `workers.dev` address: Cloudflare passes it through to the Mac, and I sign in with one password (decided 2026-12-27). The app, its data and its keys never move to the cloud, so that address works only while the Mac is on and online. Writing uses the Claude Code I'm already signed in to, on my own subscription, never a paid API key. Keys and numbers stay on it and never enter git. Numbers from other services are saved here and read again only when they can have changed ([rules](prd/performance.md)). Posts I schedule are handed to Buffer, so they go out even when the Mac is off.
 5. **Models are swappable.** I can move a workflow to a cheaper model, and Tentacle shows me whether quality held before I do.

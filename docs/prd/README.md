@@ -50,6 +50,7 @@ By product, not by domain.
 Rules for every feature that reads another service: [performance requirements](performance.md).
 
 ## Decided
+- Claude works in Tentacle through a `tentacle` command. I approve one exact list of posts in the chat, and it goes out once, within 7 days. No new screen (2026-12-29). [How it works](../plans/2026-12-29-command-line.md)
 - Places is one list for every product, a column each, not a list per product. I post myself; the list stays in the local database, never in git (2026-12-28)
 - Making and publishing posts is its own module, Socials, next to Growth. Growth keeps Search (2026-12-23)
 - Settings are split: each product has its own, with a switch per module, and the shared Settings holds only Buffer, Polar, the Google client and Writing (2026-12-23)

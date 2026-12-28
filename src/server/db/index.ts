@@ -10,11 +10,14 @@ type Holder = { tentacleDb?: { dir: string; ready: Promise<Client> } };
 const holder = globalThis as Holder;
 
 async function open(dir: string): Promise<Client> {
-  const client = createClient({ url: pathToFileURL(join(dir, "tentacle.db")).href });
+  const client = createClient({ url: pathToFileURL(join(dir, "tentacle.db")).href, timeout: 5_000 });
   await client.execute("PRAGMA journal_mode = WAL");
-  const version = Number((await client.execute("PRAGMA user_version")).rows[0]?.[0] ?? 0);
-  for (let i = version; i < migrations.length; i++) {
-    await client.batch([...migrations[i], `PRAGMA user_version = ${i + 1}`], "write");
+  const version = async () => Number((await client.execute("PRAGMA user_version")).rows[0]?.[0] ?? 0);
+  for (let i = await version(); i < migrations.length; i++) {
+    try { await client.batch([...migrations[i], `PRAGMA user_version = ${i + 1}`], "write"); } catch (error) {
+      // The app and the command can start together. Whoever comes second finds this step already done.
+      if (await version() <= i) throw error;
+    }
   }
   return client;
 }

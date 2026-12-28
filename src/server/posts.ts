@@ -7,6 +7,7 @@ import type { Channel, Draft, Post, PostPart } from "@/lib/types";
 import { UserError } from "./action";
 import { noteBuffer } from "./connections";
 import { newId, run } from "./db";
+import { withLock } from "./lock";
 import { getDraft, getPost, insertPost, listAllPosts, listGroup, patchPost, saveDraft, setDraftRemoved } from "./db/posts";
 import { listChannels } from "./db/products";
 import { PublishError, publisher, type NewPart } from "./publisher";
@@ -20,13 +21,10 @@ export const queueLimit = 10;
 const unconfirmed = "Buffer didn't confirm this one. Checking before trying again.";
 const madeInBuffer = (groupId: string) => groupId.startsWith("buffer-");
 
-const busy = new Set<string>();
-/** One change at a time per post, so a double click can't send twice. */
-async function exclusive<T>(key: string, work: () => Promise<T>): Promise<T> {
-  if (busy.has(key)) throw new UserError("Still working on this post. Give it a moment.");
-  busy.add(key);
-  try { return await work(); } finally { busy.delete(key); }
-}
+/** One change at a time per post, so a double click can't send twice. Different posts take turns, so two can't get the same time. */
+const exclusive = <T>(key: string, work: () => Promise<T>): Promise<T> =>
+  withLock(`post:${key}`, () => withLock("queue", work, { wait: 90_000, busy: "Another post is still being sent. Try again in a minute." }),
+    { busy: "Still working on this post. Give it a moment." });
 
 async function withBuffer<T>(work: () => Promise<T>): Promise<T> {
   try { return await work(); } catch (error) {
@@ -64,6 +62,13 @@ async function checkRoom(channel: Channel, when: When, posts: Post[]) {
   if (when.mode !== "now" && waiting >= queueLimit) throw new UserError(`The queue for ${channel.displayName} is full. Buffer's Free plan holds ${queueLimit} posts per channel.`);
 }
 
+/** Everything that stops a post from taking this time on these channels, given the posts already waiting. */
+export async function checkSlot(channels: Channel[], dueAt: number, posts: Post[]) {
+  if (!(dueAt > Date.now())) throw new UserError("Pick a time that hasn't passed yet.");
+  checkFree(channels.map((c) => c.id), dueAt, posts);
+  for (const channel of channels) await checkRoom(channel, { mode: "schedule", dueAt }, posts);
+}
+
 /** Every part with its pictures already at Buffer, for each Buffer organization. */
 async function uploadAll(channels: Channel[], parts: PostPart[]) {
   const uploads = new Map<string, NewPart[]>();
@@ -98,11 +103,13 @@ async function deliver(post: Post, channel: Channel, uploaded: NewPart[], when: 
   return await getPost(post.id) ?? post;
 }
 
-/** The only path to Buffer's createPost. Validates every channel first, so it sends to all of them or none. */
-export async function sendDraft(draft: Draft, when: When): Promise<Post[]> {
+/** The only path to Buffer's createPost. Validates every channel first, so it sends to all of them or none.
+ *  `approve` sees the draft exactly as it would go out, and throws to stop it. */
+export async function sendDraft(draft: Draft, when: When, approve?: (saved: Draft) => Promise<void>): Promise<Post[]> {
   return exclusive(draft.id, async () => {
     const saved = await getDraft(draft.id);
     if (!saved) throw new UserError("Save this post first.");
+    await approve?.(saved);
     const channels = await targets(saved);
     if (when.mode === "schedule" && !(when.dueAt > Date.now())) throw new UserError("Pick a time that hasn't passed yet.");
     const existing = await listAllPosts();
@@ -110,8 +117,10 @@ export async function sendDraft(draft: Draft, when: When): Promise<Post[]> {
     if (when.mode === "schedule") checkFree(channels.map((c) => c.id), when.dueAt, existing);
     for (const channel of channels) { checkWords(channel, parts, saved.joined.includes(channel.id)); await checkRoom(channel, when, existing); }
     const uploads = await withBuffer(() => uploadAll(channels, parts));
-    // Taking the draft off the list is the claim: only one request can win it.
-    if ((await run("UPDATE draft SET removed_at = ? WHERE id = ? AND removed_at IS NULL", [Date.now(), saved.id])) !== 1) throw new UserError("This post was already sent.");
+    // Taking the draft off the list is the claim: only one request can win it, and only with the words checked above.
+    if ((await run("UPDATE draft SET removed_at = ? WHERE id = ? AND updated_at = ? AND removed_at IS NULL", [Date.now(), saved.id, saved.updatedAt])) !== 1) {
+      throw new UserError("This post was already sent, or changed just now. Open it again to check.");
+    }
     const rows = channels.map((channel): Post => ({
       id: newId(), groupId: saved.id, productId: saved.productId, channelId: channel.id, title: saved.title, caption: parts[0].text, media: parts[0].media,
       more: parts.slice(1), joined: saved.joined.includes(channel.id), formatName: saved.formatName, state: "sending", bufferPostId: null, dueAt: when.mode === "schedule" ? when.dueAt : null, sentAt: null, error: null,

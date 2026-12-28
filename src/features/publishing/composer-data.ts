@@ -6,7 +6,7 @@ import type { Channel, MediaItem, PostPart, PostState, Product } from "@/lib/typ
 import { getAsset, getRemix, listMemory } from "@/server/db/create";
 import { listDrafts, listGroup } from "@/server/db/posts";
 import { channelLabel, failureText, groupPosts } from "./groups";
-import { withSizes } from "./input";
+import { withSizes } from "@/server/draft-input";
 
 export type EditorPart = Omit<PostPart, "media"> & { media: PostMedia[] };
 /** A time the user chose, or none yet. */

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
+import { installCommand } from "./deploy/command";
 import { isServiceLoaded, resolveBinary, restartService, writePlistIfChanged } from "./deploy/launchd";
 import { buildPath, buildPlist } from "./deploy/plist";
 import { makeReleaseId, pruneReleases, readCurrentTarget, swapSymlinkAtomic, waitForHealth } from "./deploy/releases";
@@ -125,7 +126,8 @@ async function main() {
   }
 
   pruneReleases(releasesDir, 3, releaseDir);
-  process.stdout.write(`Deployed ${releaseId}\n`);
+  const commandPath = installCommand(join(home, ".local", "bin"), bunPath, currentLink);
+  process.stdout.write(`Deployed ${releaseId}\nCommand: ${commandPath}\n`);
 }
 
 main().catch((error: unknown) => {

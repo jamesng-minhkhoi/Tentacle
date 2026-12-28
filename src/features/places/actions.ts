@@ -2,65 +2,21 @@
 import { costLabels, fitIds, isWebAddress, kindLabels, regionLabels, type Fit, type PlaceUse, type UseState } from "@/lib/places";
 import { act, UserError } from "@/server/action";
 import { newId, one, run } from "@/server/db";
-import { getPlace, getUse } from "@/server/db/places";
 import { getProduct } from "@/server/db/products";
-import { writePlacePost } from "@/server/place-post";
+import * as use from "@/server/place-use";
+import { placePair, upsertUse } from "@/server/place-use";
 
-async function pair(placeId: string, productId: string) {
-  const [place, product] = await Promise.all([getPlace(String(placeId)), getProduct(String(productId))]);
-  if (!place) throw new UserError("This place is no longer here.");
-  if (!product) throw new UserError("This product is no longer here.");
-  return { place, product };
-}
-
-const upsert = (placeId: string, productId: string, state: UseState, postedAt: number | null) => run(
-  `INSERT INTO place_use(place_id,product_id,state,posted_at,updated_at) VALUES(?,?,?,?,?)
-   ON CONFLICT(place_id,product_id) DO UPDATE SET state=excluded.state, posted_at=excluded.posted_at, updated_at=excluded.updated_at`,
-  [placeId, productId, state, postedAt, Date.now()]);
-
-/** Returns what was there before, so Undo can put it back exactly. */
-export async function setUse(placeId: string, productId: string, state: UseState) {
-  return act(async () => {
-    await pair(placeId, productId);
-    if (!["todo", "later", "posted"].includes(state)) throw new UserError("Choose a status.");
-    const before = await getUse(placeId, productId);
-    await upsert(placeId, productId, state, state === "posted" ? before?.postedAt ?? Date.now() : null);
-    return before;
-  });
-}
+export const setUse = async (placeId: string, productId: string, state: UseState) => act(() => use.setUse(placeId, productId, state));
+export const saveUseField = async (placeId: string, productId: string, field: use.UseField, value: string) => act(() => use.saveUseField(placeId, productId, field, value));
+export const writePost = async (placeId: string, productId: string) => act(() => use.writePost(placeId, productId));
 
 export async function restoreUse(placeId: string, productId: string, before: PlaceUse | null) {
   return act(async () => {
-    await pair(placeId, productId);
+    await placePair(placeId, productId);
     if (!before) return run("DELETE FROM place_use WHERE place_id=? AND product_id=?", [placeId, productId]);
     return run(
       `INSERT OR REPLACE INTO place_use(place_id,product_id,state,posted_at,link,result,text,updated_at) VALUES(?,?,?,?,?,?,?,?)`,
       [placeId, productId, before.state, before.postedAt, before.link, before.result, before.text, Date.now()]);
-  });
-}
-
-const limits = { text: 6000, link: 2000, result: 500 } as const;
-
-export async function saveUseField(placeId: string, productId: string, field: keyof typeof limits, value: string) {
-  return act(async () => {
-    await pair(placeId, productId);
-    if (!Object.hasOwn(limits, field) || typeof value !== "string" || value.length > limits[field]) throw new UserError("That is too long.");
-    const clean = value.trim() || null;
-    if (field === "link" && clean && !isWebAddress(clean)) throw new UserError("Paste a full web address, starting with https://.");
-    await run(`INSERT INTO place_use(place_id,product_id,state,${field},updated_at) VALUES(?,?,'todo',?,?)
-      ON CONFLICT(place_id,product_id) DO UPDATE SET ${field}=excluded.${field}, updated_at=excluded.updated_at`,
-      [placeId, productId, clean, Date.now()]);
-    return undefined;
-  });
-}
-
-export async function writePost(placeId: string, productId: string) {
-  return act(async () => {
-    const { place, product } = await pair(placeId, productId);
-    const post = await writePlacePost(product, place);
-    await run(`INSERT INTO place_use(place_id,product_id,state,text,updated_at) VALUES(?,?,'todo',?,?)
-      ON CONFLICT(place_id,product_id) DO UPDATE SET text=excluded.text, updated_at=excluded.updated_at`, [placeId, productId, post, Date.now()]);
-    return post;
   });
 }
 
@@ -82,7 +38,7 @@ export async function addPlace(input: NewPlace) {
     await run(`INSERT INTO place(id,name,url,region,kind,cost,barrier,fits,priority,verified,added) VALUES(?,?,?,?,?,?,'low',?,2,'unverified',1)`,
       [id, name, url, input.region, input.kind, input.cost, JSON.stringify(fitIds)]);
     for (const productId of input.productIds.slice(0, 50)) {
-      if (await getProduct(String(productId))) await upsert(id, productId, "todo", null);
+      if (await getProduct(String(productId))) await upsertUse(id, productId, "todo", null);
     }
     return id;
   });

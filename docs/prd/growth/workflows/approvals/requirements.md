@@ -2,6 +2,8 @@
 
 Phase: **Later**
 
+Lists of posts made with the `tentacle` command already ask first, in the Claude chat: see [Socials R5](../../../socials/requirements.md). This feature is for workflows.
+
 ## Problem
 Automations that post, reply or deploy on their own can do damage. I want the last word. (`attributed`: founder, Dec 2026)
 

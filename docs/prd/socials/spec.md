@@ -38,6 +38,11 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - `/socials/sent` redirects to `/socials/calendar`. The calendar takes `?month=2026-12`, and `?sent=<group id>` opens a sent post.
 - The switch hides the pages with the existing module gate.
 
+## The `tentacle` command (2026-12-29)
+- Code: `src/cli`, on the same server code as the screens. Lists are in the `batch` table. [Plan](../../plans/2026-12-29-command-line.md)
+- No screen changed. The approval is Claude Code's own question.
+- Tested with a stand-in Buffer. No real list has been sent yet.
+
 ## Open questions
 - Which agent and model generate text while AI agents settings are Later?
 - What puts a post in "awaiting approval" when there are no autopilots? Today I write and queue it myself, so this state may not be needed yet.

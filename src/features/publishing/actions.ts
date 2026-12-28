@@ -1,50 +1,19 @@
 "use server";
-import { retitle } from "@/lib/post-title";
 import type { PostMedia } from "@/lib/threads-limits";
-import { fromParts, partsOf, tidyParts } from "@/lib/thread";
+import { tidyParts } from "@/lib/thread";
 import type { Draft, Post, PostPart, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
-import { newId } from "@/server/db";
-import { getDraft, listDrafts, listGroup, saveDraft, setDraftRemoved } from "@/server/db/posts";
+import { listGroup } from "@/server/db/posts";
 import { listProductChannels } from "@/server/db/products";
+import { assertPostable, readId, readParts, readTime } from "@/server/draft-input";
+import { hideDraft, sendOpenDraft, writeDraft, type DraftInput } from "@/server/drafts";
 import { saveMedia } from "@/server/media";
-import { readTimes, retryPost, sendDraft, syncPosts, undoSend, updateScheduled, type Times, type When } from "@/server/posts";
-import { assertPostable, readChannels, readId, readParts, readProductId, readTime } from "./input";
+import { readTimes, retryPost, syncPosts, undoSend, updateScheduled, type Times, type When } from "@/server/posts";
 
-export type DraftInput = { id: string | null; productId: string; parts: PostPart[]; channelIds: string[]; /** Channels that get every part as one post. */ joined: string[] };
-
-/** Drafts still in the list. A removed or already sent one is not. */
-async function openDraft(id: string): Promise<Draft> {
-  const draft = await getDraft(id);
-  const open = draft && (await listDrafts(draft.productId)).some((d) => d.id === id);
-  if (!open) throw new UserError("This draft was removed or already sent.");
-  return draft;
-}
-
-export async function saveDraftAction(input: DraftInput): Promise<Result<Draft>> {
-  return act(async () => {
-    const before = input.id === null ? null : await openDraft(readId(input.id));
-    const productId = before?.productId ?? await readProductId(input.productId);
-    const words = fromParts(tidyParts(await readParts(input.parts)));
-    const channelIds = await readChannels(input.channelIds, productId);
-    const draft: Draft = {
-      id: before?.id ?? newId(), productId, ...words, title: retitle(before, words.caption),
-      channelIds, joined: (await readChannels(input.joined, productId)).filter((c) => channelIds.includes(c)), formatName: before?.formatName ?? null, remixId: before?.remixId ?? null,
-      createdAt: before?.createdAt ?? Date.now(), updatedAt: Date.now(),
-    };
-    await saveDraft(draft);
-    return draft;
-  });
-}
+export const saveDraftAction = async (input: DraftInput): Promise<Result<Draft>> => act(() => writeDraft(input));
 
 export async function setDraftRemovedAction(id: string, removed: boolean): Promise<Result> {
-  return act(async () => {
-    const draftId = readId(id);
-    // A draft that became a post is hidden too. Bringing it back would let it be sent twice.
-    if (!removed && (await listGroup(draftId)).some((p) => p.state !== "cancelled")) throw new UserError("This draft was already sent.");
-    await setDraftRemoved(draftId, removed === true);
-    return undefined;
-  });
+  return act(async () => { await hideDraft(id, removed === true); return undefined; });
 }
 
 export async function uploadMediaAction(form: FormData): Promise<Result<PostMedia>> {
@@ -61,15 +30,8 @@ function readWhen(when: When): When {
   throw new UserError("Choose when it goes out.");
 }
 
-/** Behind Add to queue, Schedule and Post now. Nothing else in the app sends a post. */
-export async function sendDraftAction(draftId: string, when: When): Promise<Result<Post[]>> {
-  return act(async () => {
-    const time = readWhen(when);
-    const draft = await openDraft(readId(draftId));
-    await assertPostable(tidyParts(partsOf(draft)), (await listProductChannels(draft.productId)).filter((c) => draft.channelIds.includes(c.id)), draft.joined);
-    return sendDraft(draft, time);
-  });
-}
+/** Behind Add to queue, Schedule and Post now. */
+export const sendDraftAction = async (draftId: string, when: When): Promise<Result<Post[]>> => act(async () => sendOpenDraft(draftId, readWhen(when)));
 
 export const undoSendAction = async (groupId: string): Promise<Result<Draft>> => act(() => undoSend(readId(groupId)));
 

@@ -1,6 +1,6 @@
 /** A stand-in for Buffer on this Mac. No test or demo ever talks to the real one. Run directly for a demo server. */
 type FakePost = Record<string, unknown> & { id: string; channelId: string; text: string; status: string; dueAt: string | null };
-export type Trouble = "none" | "reject" | "lose-answer" | "unauthorized" | "rate-limit" | "validation" | "drop-part";
+export type Trouble = "none" | "reject" | "lose-answer" | "unauthorized" | "rate-limit" | "validation" | "drop-part" | "error-page" | "error-page-once";
 
 const slots = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((day) => ({ day, times: ["09:00", "13:00", "18:00"], paused: false }));
 /** The same place Buffer keeps a thread, with the words it reads back. */
@@ -63,6 +63,10 @@ export function startFakeBuffer(port = 0) {
       if (state.trouble === "unauthorized") return failure("UNAUTHORIZED");
       if (state.trouble === "validation") return failure("GRAPHQL_VALIDATION_FAILED");
       if (state.trouble === "rate-limit") return new Response("", { status: 429, headers: { "Retry-After": "60" } });
+      if (state.trouble === "error-page" || state.trouble === "error-page-once") {
+        if (state.trouble === "error-page-once") state.trouble = "none";
+        return new Response("<html>Bad gateway</html>", { status: 502, headers: { "Content-Type": "text/html" } });
+      }
       const data = answer(query, variables);
       // The post was created, but the answer never arrives.
       if (state.trouble === "lose-answer" && query.includes("createPost(")) return new Response("", { status: 502 });

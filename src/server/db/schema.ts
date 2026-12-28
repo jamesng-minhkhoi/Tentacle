@@ -74,4 +74,9 @@ export const migrations: string[][] = [
       text TEXT, updated_at INTEGER NOT NULL, PRIMARY KEY (place_id, product_id))`,
     `ALTER TABLE product ADD COLUMN fits TEXT`,
   ],
+  // The app and the `tentacle` command take turns, and a list of posts is approved once.
+  [
+    `CREATE TABLE lock (key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at INTEGER NOT NULL)`,
+    `CREATE TABLE batch (id TEXT PRIMARY KEY, product_id TEXT NOT NULL, items TEXT NOT NULL, created_at INTEGER NOT NULL, sent_at INTEGER, outcome TEXT, replaced_by TEXT)`,
+  ],
 ];

@@ -6,6 +6,7 @@ import { newId } from "./db";
 import { insertPost, listAllPosts, patchPost, saveMetricDay } from "./db/posts";
 import { getSetting, listChannels, setSetting } from "./db/products";
 import { freshFor } from "./freshness";
+import { withLock } from "./lock";
 import { PublishError, publisher, type RemotePost } from "./publisher";
 
 const live: Post["state"][] = ["sending", "scheduled", "failed", "published"];
@@ -88,13 +89,18 @@ async function syncNow() {
   await noteBuffer(null);
 }
 
+/** The app and the command never check at once. Whoever waited uses what the other one just saved. */
+const takeTurn = (last: number | null) => withLock("sync", async () => {
+  if ((Number(await getSetting("synced-at")) || null) === last) await syncNow();
+}, { wait: 60_000, busy: "Tentacle is already checking Buffer." });
+
 /** Pulls status and metrics. Skips when synced recently unless `force`. Never throws: reports stale instead. */
 export async function syncPosts({ force = false } = {}): Promise<{ syncedAt: number | null; error: string | null }> {
   const last = Number(await getSetting("synced-at")) || null;
   if ((await getConnection()).state === "not-connected") return { syncedAt: last, error: null };
   if (!force && last && Date.now() - last < freshFor.buffer) return { syncedAt: last, error: null };
   try {
-    running ??= syncNow().finally(() => { running = null; });
+    running ??= takeTurn(last).finally(() => { running = null; });
     await running;
     return { syncedAt: Date.now(), error: null };
   } catch (error) {

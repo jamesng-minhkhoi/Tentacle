@@ -5,9 +5,9 @@ import { blanksIn } from "@/lib/blanks";
 import { findIssues } from "@/lib/thread";
 import type { PostMedia } from "@/lib/threads-limits";
 import type { Channel, MediaItem, PostPart } from "@/lib/types";
-import { UserError } from "@/server/action";
-import { mediaDir } from "@/server/paths";
-import { listProductChannels, getProduct } from "@/server/db/products";
+import { UserError } from "./action";
+import { mediaDir } from "./paths";
+import { listProductChannels, getProduct } from "./db/products";
 
 const mimes: Record<string, string> = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", mp4: "video/mp4", mov: "video/quicktime" };
 const bad = () => new UserError("That didn't look right. Reload the page and try again.");
