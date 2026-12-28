@@ -64,4 +64,14 @@ export const migrations: string[][] = [
     `CREATE UNIQUE INDEX topic_name ON knowledge_topic(product_id, name COLLATE NOCASE) WHERE removed_at IS NULL`,
     `CREATE TABLE release_decision (asset_id TEXT PRIMARY KEY, line_id TEXT)`,
   ],
+  // Places to promote products, shared by every product, and where each product stands with each one.
+  [
+    `CREATE TABLE place (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, submit_url TEXT, region TEXT NOT NULL, kind TEXT NOT NULL,
+      cost TEXT NOT NULL, barrier TEXT NOT NULL, fits TEXT NOT NULL, audience TEXT, requirements TEXT, rules TEXT, best_format TEXT,
+      priority INTEGER NOT NULL, verified TEXT NOT NULL, checked TEXT, added INTEGER NOT NULL DEFAULT 0, removed_at INTEGER)`,
+    `CREATE TABLE place_skip (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT, reason TEXT NOT NULL)`,
+    `CREATE TABLE place_use (place_id TEXT NOT NULL, product_id TEXT NOT NULL, state TEXT NOT NULL, posted_at INTEGER, link TEXT, result TEXT,
+      text TEXT, updated_at INTEGER NOT NULL, PRIMARY KEY (place_id, product_id))`,
+    `ALTER TABLE product ADD COLUMN fits TEXT`,
+  ],
 ];

@@ -30,3 +30,7 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Knowledge · KB1–KB3 | Use the plan’s generic kind labels, eight business and game topics including quotes, and both complete locked rules. Questions use the product name without assuming an industry. Undo uses the shared toast. | The samples use specific businesses, omit quotes on two boards and shorten one rule. |
 | Knowledge · KB4–KB5 | Keep the app shell. Below the list, show Add a topic, the kind picker and missing-topic panel. Use the overflow menu on touch and below 1280px. | Keep editing, writer preview and navigation reachable on small screens. |
 | Formats · KnowTone | Keep five examples for Learn my voice, the locked channel limit and product copy menu. Each saved tone entry has its own scope. Evidence appears on hover or focus, and remains visible on touch. | The plan retains learning and existing channel controls. The example says three and shows a single entry per group. |
+| Places · posted | The message offers Undo only. The link and result fields are under the post | The shared message has one button |
+| Places · table | Longer lists load with Show more. A row shows the first fact about the audience; the open place has all of it | 3,000 places do not fit one page or one line |
+| Places · place open | An Audience row, a delete button, and "Take off the list" on the post | Not drawn on the canvas |
+| Places · column heading | Opens "What is this product?", where its fit tags are changed | Not drawn on the canvas |

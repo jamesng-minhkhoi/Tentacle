@@ -9,6 +9,7 @@ import {
   MagnifyingGlassIcon, PauseIcon, Pencil1Icon, PlayIcon, PlusIcon, ReloadIcon, TrashIcon,
 } from "@radix-ui/react-icons";
 import {
+  ArrowSquareOutIcon, ArticleIcon, ChatsCircleIcon, CopyIcon, FacebookLogoIcon, ListMagnifyingGlassIcon, MapPinIcon, RocketLaunchIcon,
   InfoIcon, ListChecksIcon, TagIcon, UsersThreeIcon, ProhibitIcon, QuotesIcon, TargetIcon, SealCheckIcon, GameControllerIcon, EyeIcon, ArrowsLeftRightIcon, ArrowElbowDownLeftIcon,
   AppStoreLogoIcon, ArrowDownIcon, ArrowUpIcon, BookOpenIcon, CheckIcon as CheckBoldIcon, CircleNotchIcon, CloudIcon, CreditCardIcon, CurrencyDollarIcon, DotsSixVerticalIcon, ExclamationMarkIcon, FolderIcon, GoogleLogoIcon, GooglePlayLogoIcon,
   KeyIcon, LightbulbIcon, LinkedinLogoIcon, LockSimpleIcon, MusicNotesIcon, NotePencilIcon, RedditLogoIcon, ScissorsIcon, SparkleIcon, StackIcon, StorefrontIcon, ThreadsLogoIcon, TrayIcon, TrendUpIcon, WarningCircleIcon, XLogoIcon, YoutubeLogoIcon,
@@ -21,6 +22,8 @@ const Tick = (props: ComponentProps<typeof CheckBoldIcon>) => <CheckBoldIcon wei
 const Exclamation = (props: ComponentProps<typeof ExclamationMarkIcon>) => <ExclamationMarkIcon weight="bold" {...props} />;
 
 const icons = {
+  "map-pin": MapPinIcon, facebook: FacebookLogoIcon, directory: ListMagnifyingGlassIcon, forum: ChatsCircleIcon, launch: RocketLaunchIcon,
+  article: ArticleIcon, external: ArrowSquareOutIcon, copy: CopyIcon,
   info: InfoIcon, checks: ListChecksIcon, tag: TagIcon, people: UsersThreeIcon, prohibit: ProhibitIcon, quotes: QuotesIcon,
   target: TargetIcon, proof: SealCheckIcon, game: GameControllerIcon, eye: EyeIcon, move: ArrowsLeftRightIcon, enter: ArrowElbowDownLeftIcon,
   alert: ExclamationTriangleIcon, "arrow-left": ArrowLeftIcon, "arrow-right": ArrowRightIcon,

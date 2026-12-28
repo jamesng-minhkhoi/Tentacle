@@ -4,6 +4,7 @@ import { topicsFor } from "@/lib/topics";
 import { TopicBoard, TopicLines, ToneTable, AddLine, EditablePart, ExamplePreview, FormatList, PartComposer, ScopeChip, Workbench, WritingDialog, WritingGroup, WritingRow, AddPill, AssetCard, AssetGrid, FileDrop, MemoryCard, MemoryColumns, MemoryEntry, MemoryLinkEntry, PlaceRow, PlaceTable, Section } from "@/components/shared";
 import { Button, Checkbox, Inline, Stack, TextButton, toast } from "@/components/ui";
 
+import { PlacesSample } from "./places-sample";
 import { partsFor } from "@/lib/composer";
 import { starterFormats } from "@/lib/starter-formats";
 
@@ -14,6 +15,7 @@ const say = (what: string) => () => toast.show(what);
 export function MemoryTab() {
   return (
     <Stack gap={12}>
+      <Section title="Places"><PlacesSample /></Section>
       <Section title="Knowledge and tone"><TopicSample /></Section>
       <Section title="Format composer"><ComposerSample /></Section>
       <Section title="Asset cards" description="The card is the link. Its menu shows on hover or focus.">

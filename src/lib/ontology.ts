@@ -16,6 +16,7 @@ export const states = {
   autopilot: { on: "success", paused: "neutral" },
   run: { running: "info", "waiting for you": "waiting", succeeded: "success", failed: "danger" },
   approval: { pending: "waiting", approved: "success", rejected: "neutral" },
+  place: { "to do": "waiting", later: "neutral", posted: "success" },
   qualityCheck: { running: "info", passed: "success", "below the bar": "danger" },
 } as const satisfies Record<string, Record<string, Tone>>;
 

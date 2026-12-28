@@ -11,14 +11,14 @@ docs/prd/<feature>/
 ## What gets built
 Nothing gets built until I have a real use for it today.
 
-- **Now:** register a product and see its overview, connect Buffer, Socials (remix posts from formats using the product's assets and my voice, queue them, see what's going out) and Growth (Search). No autopilots/workflows yet.
+- **Now:** register a product and see its overview, connect Buffer, Socials (remix posts from formats using the product's assets and my voice, queue them, see what's going out) Growth (Search) and Places (where to promote each product). No autopilots/workflows yet.
 - **Later:** everything else. These folders are notes, not a backlog, and have no order or date.
 - **Moving something to Now:** I can name the last time I needed it and what I did instead. Even then, build only the requirements that case needs.
 
 ## How it's organised
 By product, not by domain.
 
-- **App level:** Home, Products, Settings.
+- **App level:** Home, Places, Products, Settings.
 - **Inside each product:** Socials, Growth, Development, Revenue and its own Settings. Each product turns on only the modules it uses (Socials, Website, Mobile app, Development, Revenue), and each module's data belongs to that product.
 - **Inside Socials:** Formats, Drafts, Knowledge, Assets, and Queue, in one flat list. Formats has a channel switch and holds that channel's hooks and rules. Queue has two views, List and Calendar. Sent posts are in the calendar.
 - **Inside Growth:** Search. Later, Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
@@ -35,6 +35,7 @@ By product, not by domain.
 | Feature | When | Status | |
 |---|---|---|---|
 | [Products](products/requirements.md) | Now | READY_WITH_CONDITIONS: built, in use for Petio | [spec](products/spec.md) |
+| [Places](places/requirements.md) | Now | READY_WITH_CONDITIONS: built and filled from my list; I post by hand. | [spec](places/spec.md) |
 | [Home](home/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (A1 Inbox-first), depends on approvals + workflows | [spec](home/spec.md) |
 | [Workflows (Autopilots)](growth/workflows/requirements.md) | Later | NOT_READY: builder design (B2 step list is recommended) and run log are unconfirmed | [spec](growth/workflows/spec.md) |
 | [Approvals](growth/workflows/approvals/requirements.md) | Later | READY_WITH_CONDITIONS: screens need design | [spec](growth/workflows/approvals/spec.md) |
@@ -49,6 +50,7 @@ By product, not by domain.
 Rules for every feature that reads another service: [performance requirements](performance.md).
 
 ## Decided
+- Places is one list for every product, a column each, not a list per product. I post myself; the list stays in the local database, never in git (2026-12-28)
 - Making and publishing posts is its own module, Socials, next to Growth. Growth keeps Search (2026-12-23)
 - Settings are split: each product has its own, with a switch per module, and the shared Settings holds only Buffer, Polar, the Google client and Writing (2026-12-23)
 - Revenue is one total from every store, not one column per store. Polar is read-only (2026-12-23)

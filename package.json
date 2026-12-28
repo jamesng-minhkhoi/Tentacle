@@ -11,7 +11,8 @@
     "test": "bun test",
     "check": "bun run typecheck && bun run lint && bun run test && bun run build",
     "password": "bun scripts/password.ts",
-    "deploy": "bun scripts/deploy.ts"
+    "deploy": "bun scripts/deploy.ts",
+    "import-places": "bun --conditions react-server scripts/import-places.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

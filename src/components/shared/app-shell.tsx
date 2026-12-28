@@ -71,6 +71,7 @@ export function AppShell({ products, newProduct, children, loading, emptyLabel =
       <nav aria-label="Main" className={`w-full shrink-0 flex-col gap-0.5 bg-surface px-3 py-4 lg:sticky lg:top-0 lg:flex lg:w-58 lg:overflow-y-auto ${embedded ? "" : "lg:h-dvh"} ${open ? "flex" : "hidden"}`}>
         <div className="hidden px-3 pb-3 type-brand lg:block">tentacle</div>
         <NavRow href="/" label="Home" leading={<NavIcon name="home" />} />
+        <NavRow href="/places" label="Places" leading={<NavIcon name="map-pin" />} />
         <div className="h-1.5 shrink-0" />
         {loading ? <NavSkeleton /> : products.map((p, i) => <ProductNav key={p.href} product={p} first={i === 0} />)}
         {!loading && products.length === 0 && <div className="px-3 py-2"><Text variant="small" tone="secondary">{emptyLabel}</Text></div>}

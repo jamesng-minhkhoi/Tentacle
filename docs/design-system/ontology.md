@@ -1,7 +1,7 @@
 # Ontology
 
 The shared model behind the UI, the docs and (later) the code. One concept gets one name and one visual treatment.
-Workflow, Run, Step and QualityCheck are **Later**. Now: Product, Asset, Format, Remix, Product memory, Draft, Post, plus Channel (a Buffer-connected account assigned to one product).
+Workflow, Run, Step and QualityCheck are **Later**. Now: Product, Asset, Format, Remix, Product memory, Draft, Post, Place, plus Channel (a Buffer-connected account assigned to one product).
 Only covers what is in the PRD today. Add an object when a feature that needs it moves to Now.
 
 ## Objects
@@ -49,6 +49,7 @@ erDiagram
 | Step | One action inside a run | Run | Step |
 | Approval | A pause until I decide on an outward action | Step | Needs you |
 | QualityCheck | A comparison of a candidate model against the live one | Workflow | Quality check |
+| Place | Somewhere a product can be promoted. Its state is per product | App | Place |
 
 Home and Settings are views, not objects. Home is a query: every Approval and failed Run or Post, across products.
 
@@ -85,6 +86,9 @@ Every state maps to one of five status tones. UI never picks a status color dire
 | QualityCheck | running | info |
 | QualityCheck | passed | success |
 | QualityCheck | below the bar | danger |
+| Place | to do | waiting |
+| Place | later | neutral |
+| Place | posted | success |
 
 The tones mean:
 - **neutral**: nothing is happening
