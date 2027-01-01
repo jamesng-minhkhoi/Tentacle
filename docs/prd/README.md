@@ -11,7 +11,7 @@ docs/prd/<feature>/
 ## What gets built
 Nothing gets built until I have a real use for it today.
 
-- **Now:** register a product and see its overview, connect Buffer, Socials (draft posts from formats using the product's assets and my voice, queue them, see what's going out) Growth (Search) and Places (where to promote each product). No autopilots/workflows yet.
+- **Now:** register a product and see its overview, connect Buffer, Socials (draft posts from formats using the product's assets and my voice, queue them, see what's going out) Growth (Search) and Places (where to promote each product). Autopilot phases 0–2 cover local CLI simulation only.
 - **Later:** everything else. These folders are notes, not a backlog, and have no order or date.
 - **Moving something to Now:** I can name the last time I needed it and what I did instead. Even then, build only the requirements that case needs.
 
@@ -21,7 +21,7 @@ By product, not by domain.
 - **App level:** Home, Places, Products, Settings.
 - **Inside each product:** Socials, Growth, Development, Revenue and its own Settings. Each product turns on only the modules it uses (Socials, Website, Mobile app, Development, Revenue), and each module's data belongs to that product.
 - **Inside Socials:** Formats, Drafts, Knowledge, Assets, and Queue, in one flat list. Formats has a channel switch and holds that channel's hooks and rules. Queue has two views, List and Calendar. Sent posts are in the calendar.
-- **Inside Growth:** Search. Later, Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
+- **Inside Growth:** Search and local Autopilot simulation. Workflow screens, Approvals, Quality checks and the Home inbox come later.
 
 ## Key feature
 - [Content generation](socials/content-generation/requirements.md): shared formats, CLI draft imports, hooks and rules per channel, knowledge, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
@@ -37,7 +37,7 @@ By product, not by domain.
 | [Products](products/requirements.md) | Now | READY_WITH_CONDITIONS: built, in use for Petio | [spec](products/spec.md) |
 | [Places](places/requirements.md) | Now | READY_WITH_CONDITIONS: built and filled from my list; I post by hand. | [spec](places/spec.md) |
 | [Home](home/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (A1 Inbox-first), depends on approvals + workflows | [spec](home/spec.md) |
-| [Workflows (Autopilots)](growth/workflows/requirements.md) | Later | NOT_READY: builder design (B2 step list is recommended) and run log are unconfirmed | [spec](growth/workflows/spec.md) |
+| [Workflows (Autopilots)](growth/workflows/requirements.md) | Local CLI now | UI later, canvas unchanged | [spec](growth/workflows/spec.md) |
 | [Approvals](growth/workflows/approvals/requirements.md) | Later | READY_WITH_CONDITIONS: screens need design | [spec](growth/workflows/approvals/spec.md) |
 | [Quality checks (Evals)](growth/workflows/evals/requirements.md) | Later | READY_WITH_CONDITIONS: layout locked (E1), needs workflows first; cost measure is open | [spec](growth/workflows/evals/spec.md) |
 | [Socials](socials/requirements.md) | Now | READY_WITH_CONDITIONS: built, reads the real Buffer account; no real post sent from Tentacle yet. | [spec](socials/spec.md) |

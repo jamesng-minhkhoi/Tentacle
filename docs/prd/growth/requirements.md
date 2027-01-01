@@ -1,6 +1,6 @@
 # Growth: requirements
 
-Phase: **Now** (Search; Workflows are Later)
+Phase: **Now** (Search and [local Autopilot simulation](workflows/requirements.md))
 Scope: **per product.** Lives inside a product; its data and settings belong to that product.
 
 How people find a product. Writing and publishing posts is its own module since 2026-12-23: [Socials](../socials/requirements.md).
@@ -28,7 +28,7 @@ Sources, all read-only: Google Search Console, App Store Connect, Google Play Co
 - [x] It shows when Website or Mobile app is on, whether or not Socials is
 
 ## Non-goals
-- Autopilots / workflows, for now
+- Autopilot UI, real providers and publication
 - A separate analytics product: Search is limited to the sources above
 - Ad buying
 

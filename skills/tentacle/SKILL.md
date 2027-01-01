@@ -145,3 +145,12 @@ NEEDS YOU: <blanks to fill, a list to approve, or nothing>
 
 It changes together with `src/cli` in the Tentacle repo. Start from a case in
 `evals/tentacle-regression.md` that fails, then change the rule.
+
+## Autopilot simulation
+
+Only synthetic previews are available. Use a temporary TENTACLE_DATA_DIR with a fixture product. These commands never contact providers or schedule social posts. Append --json for structured results.
+
+- `tentacle autopilot create PRODUCT RECIPE --zone Asia/Ho_Chi_Minh --at 09:00 [--weekday 1] [--budget 3]` creates a paused job. Choose pr-hygiene, aso, seo or marketing. Omit weekday for daily, use 0 for Sunday. Budget includes the initial attempt.
+- `tentacle autopilot list` and `tentacle autopilot show ID` give job and run IDs. Use `autopilot edit ID` with the full schedule to replace settings and pause. Use `autopilot enable ID` or `autopilot pause ID` for future slots.
+- `tentacle autopilot run ID --try` queues a dry run. Use `tentacle runner preflight --trusted --eligible --account ready` for a fixture check. Replace preflight with start to process all due and queued simulations once. The flags only describe fake inputs. Never infer real account eligibility. Other account fixtures are expired, quota and offline.
+- `tentacle runner status` shows the last check-in. Use `tentacle run show ID`, `run logs ID`, `run retry-step ID` or `run cancel ID` with a run ID. Retry only after resolving the blocked state.

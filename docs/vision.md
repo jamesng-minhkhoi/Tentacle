@@ -20,7 +20,7 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 - **An overview per product** that shows what's going on with it.
 - **Development and Revenue show real numbers** (decided 2026-12-23): Development reads GitHub through the `gh` login on this Mac, Revenue adds up RevenueCat (the app stores, one key per product) and Polar (my own checkout, one token for all). All of them only read.
 - **Search, inside Growth:** how people find a product through Google, the app stores and AI answers. It shows the numbers, says what to fix next, and drafts each fix for me to approve (decided and built 2026-12-23). It also shows which parts of the store page are still in English for each language (2026-12-29).
-- **Later: workflows** (autopilots, like n8n) that automate the repeat work, using the AI CLI agents I already pay for.
+- **Autopilot** tests recurring jobs per product locally via CLI with synthetic inputs only. Real providers, cloud execution and publication require separate approval.
 - **An inbox** that brings everything needing my decision to one place.
 
 ## Structure
@@ -31,7 +31,7 @@ Tentacle
 ├── Product A
 │   ├── Overview        what's going on
 │   ├── Socials         create and publish posts
-│   ├── Growth          Search now; workflows later
+│   ├── Growth          Search and local CLI jobs now, workflow UI later
 │   ├── Development
 │   ├── Revenue
 │   └── Settings        a button on the overview: its icon, accounts and keys, and which modules are on

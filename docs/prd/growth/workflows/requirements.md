@@ -1,6 +1,8 @@
 # Workflows (Autopilots): requirements
 
-Phase: **Later**
+Phase 0–2 approved 2027-01-02. The owner can configure daily or weekly jobs, simulate a run, inspect attempts, retry safely and cancel from the CLI. One worker wins each lease. Stale results cannot change state. Keep approvals specific to artifact bytes and block uncertain outward retries. Only synthetic fixtures may run. No credentials, external tools, cloud, publishing, Socials changes or canvas work.
+
+The following describes the longer-term product.
 Scope: **per product, inside Growth.** its data and settings belong to that product.
 
 ## Problem

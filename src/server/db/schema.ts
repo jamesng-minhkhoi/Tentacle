@@ -1,3 +1,5 @@
+import { autopilotMigration } from "./autopilot";
+
 /** Append-only list: each entry runs once, in order. Never edit an entry that has shipped. */
 export const migrations: string[][] = [
   [
@@ -96,4 +98,5 @@ export const migrations: string[][] = [
     `ALTER TABLE asset ADD COLUMN version_of TEXT`,
     `UPDATE memory_item SET hours = '{"from":"18:00","to":"21:00","zone":null}' WHERE id LIKE 'starter:%:threads:evening' AND hours IS NULL`,
   ],
+  autopilotMigration,
 ];

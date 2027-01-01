@@ -4,6 +4,7 @@ import { join, sep } from "node:path";
 import { isUserError, UserError } from "@/server/action";
 import { InputError } from "@/server/read-input";
 import { assetCommands } from "./assets";
+import { autopilotCommands } from "./autopilot";
 import { batchCommands } from "./batch";
 import { change } from "./change";
 import { readCommand, type Command } from "./command";
@@ -11,7 +12,7 @@ import { imports } from "./import";
 import { look } from "./look";
 import { placeCommands } from "./places";
 
-const commands: Record<string, Command> = { ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
+const commands: Record<string, Command> = { ...autopilotCommands, ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
 
 const help = () => [
   "tentacle: run Tentacle from the command line.", "",
