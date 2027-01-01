@@ -47,7 +47,7 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - **Formats**: searchable language pill beside the channels (`LanguagePicker`), product's languages first, `"Find or add a language"`. Choosing one is remembered for the product and filters formats, rules and preview example words. Limited formats show `"Only Vietnamese"`. Missing non-English examples say `"Preview, in English for now"` with `"Write one in <language>"`. The `⋯` menu holds `"Use this format in: Every language / Only these"` with chips and `"+ Language"`, above `"Remove format"`.
 - **Writing rules**: filter pill defaults to `"Every language"`; rules, hooks and tone rows show a language column (`Vietnamese` or amber `"4 languages"`) that opens the `"Use it in"` popover. The New rule dialog adds `"Use it in"` and optional posting hours (`from`, `to`, whose time). Posting time rules show an editable chip such as `"6 to 9 pm, reader’s time"`.
 - **Assets**: one card per picture with version summary (`"3 of 6 languages"`, `"English only"`, `"No words, fits every language"`). Clicking opens the side panel with a slot per language, multi-file `"Add screenshots"` drop/upload (Claude reads the language and warns when unsure), language correction, remove version, `"Make a post from it"`, and Undo on every change.
-- **Composer & Remix**: new drafts start in the product's active language. Language pill swaps asset pictures to the matching version (hand-added files stay untouched) and shows `"<Language> version picked for you"` or an amber non-blocking notice with `"Add <Language> version"` and `"Use one without words"`. Time picker shows the reader's clock when it differs (`"6:30 for you, 18:30 in New York"`). Drafts and Queue rows name the language when set.
+- **Composer**: new drafts start in the product's active language. Language pill swaps asset pictures to the matching version (hand-added files stay untouched) and shows `"<Language> version picked for you"` or an amber non-blocking notice with `"Add <Language> version"` and `"Use one without words"`. Time picker shows the reader's clock when it differs (`"6:30 for you, 18:30 in New York"`). Drafts and Queue rows name the language when set.
 - **Product settings**: App Store provider number (`pt=`) row under Mobile, saying where to find it in App Store Connect.
 
 ## Open questions
@@ -58,3 +58,13 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - [Socials overview](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp#artboard-GrowthOverview)
 
 Chart data: post metrics come from Buffer (see above). Followers, signups and revenue have no source in v1, so those charts wait.
+
+## Local imports
+
+The [CLI guide](../../../skills/tentacle/SKILL.md) shows commands and a version 1 manifest. JSON replies use `ok` and `data` or `error`, with optional `code` and `issues`. Exit codes are 0 and 1.
+
+Asset inputs are direct regular files or one folder level. Skip hidden entries, links and unsupported files in folders. Refuse direct invalid paths. Check signatures and decode PNG, JPEG and WebP up to 20 MiB and 64 million pixels. Check MP4 and MOV containers up to 60 MiB. Match SHA-256 per product under a lock, including hidden rows. Unknown language stays null. Explicit Undo restores a file. Draft attachments take an optional one-based part number and at least four ID characters.
+
+Use distinct keys, assigned channels and 1–20 parts per post. Each part has text and optionally up to 20 asset IDs with alt text. Missing alt uses the asset name with a warning. Reject extra fields and duplicates. Validate the whole file before inserting any drafts. Compare tagged content by product and key. Return created, unchanged, conflict, removed or already-sent. Review unknown services manually. Dry runs skip writes and sending remains separate.
+
+Old `/p/:product/socials/remix` links redirect to Formats. The format action opens `queue?compose=new&format=<id>`. Stored sessions, media, knowledge, format examples and draft links remain intact.

@@ -11,7 +11,7 @@ I can build products but I'm not good at marketing. I recognise a good post when
 **Visual first.** A post is its media plus a caption. Every surface (bank, review, queue, calendar) shows the actual post, not a description of it.
 
 ## Primary channel
-**Threads** (`attributed`: founder, 2026-12-17). Remix previews default to how the post looks on Threads: a short line of text with an image or a few images. Vertical slideshows and hook + demo video remain for TikTok and Reels.
+Threads is the primary channel. Check local channel rules before preparing any post.
 
 ## Requirements
 
@@ -22,45 +22,20 @@ I want to open one format, change how it reads and see an example as I work.
 - [x] The list, editor and example sit side by side and stack below 1100px. Formats are shared across products.
 - [x] Create, rename and remove formats. Add, edit, drag, move by keyboard or menu and remove ordered parts. Add a part starts a post. A part can join the post above or start a new one. Blur or Enter saves. Undo brings a removed part or format back. Starter updates respect edits and removals.
 - [x] Seven Threads starters, three Reddit starters and three each for X and YouTube. The latter two say “Not studied”. Show the available evidence and keep likes and replies distinct from installs.
-- [x] An empty channel can copy from Threads. Writing is available for Threads only.
+- [x] An empty channel can copy from Threads. The Threads shortcut opens the composer.
 - [ ] The [20 visual starter formats](starter-formats.md) come later.
 
 ### R1: Add posts I love (removed 2026-12-28)
 Not needed. Do not add it back without a new decision. Formats I saved earlier stay in the bank.
 
-### R2: Remix it for my product, 1 of 3 at a time
-When I pick a format, I want to choose between three variants and narrow down in rounds, so I never create from scratch and every choice teaches Tentacle about me. The word is **Remix** everywhere (as in Fastlane), never "remake". Swiping and multi-select grids were both replaced by this (2026-12-17).
+### R2 · Start a post from a format
 
-- [x] Round 1, direction: a moment, a routine and a lesson, each a whole post I can read to the end
-- [x] Round 2, first line: the post's own first line and two others. Then one short question for each blank
-- [x] Round 3, a picture, optional: one from Assets, or a quote card (light or dark). Its words are copied from the post. "Use words only" skips it
-- [ ] Each variant is a finished preview with a short name and why it's different
-- [ ] In any round I can say what I'm going for in my own words and get three new ones; I can go back by clicking a completed step
-- [ ] Clicking a variant picks it: rounds 1 and 2 advance immediately, round 3 selects it and "Open the post" shows it in the composer. Nothing is queued without Add to queue; leaving keeps it as a draft
-- [ ] Media comes from the product's Assets (R6). With no pictures there, Remix offers quote cards. A photo library comes later
-- [ ] A post never reuses the media or sentences of the post it was learned from
-- [x] Nothing is made up. A detail only I know is a blank, like `[what you stopped checking]`, and a post with an open blank can't be queued. A number nobody gave is refused
-- [x] At least two of the three directions don't name the product. One may name it once, at the end, without a link
+- [x] Formats and post results open the queue composer with the format name and one empty part per post. Example text stays in Formats.
+- [x] Agents use the CLI for assets, channel rules and draft imports. I can edit the saved drafts by hand.
 
-### R2a: A story that really happened (built 2026-12-23)
-When I want to write about my own work, I want to start from something true, so the post isn't made up.
+### R3 · Preserve previous writing
 
-- [x] Maker story asks first. It offers real numbers from Revenue, Queue and Development, people before money, and leaves out a zero
-- [x] I can type my own number, or write without one. My words are all it uses
-- [x] It says that only I can see the numbers
-
-### R2b: Four apps I use (built 2026-12-23)
-- [x] I pick three apps by searching the App Store. Tentacle never picks them for me
-- [x] My product takes place 2, 3 or 4, never the first
-- [x] The line is a suggestion I can edit. The picture is drawn on this Mac
-
-### R3: Every pick improves the product's memory
-When I choose one variant over two others, I want Tentacle to learn from it, so the next remix starts closer to right.
-
-- [ ] While remixing, a panel shows what is being learned: a **fact** about the product, or a **rule** for the channel I'm writing for
-- [ ] Clicking a learned item lets me fix or remove it, before or after it is saved; learned items are saved when I finish the remix
-- [ ] Facts are never invented: context comes from me or from a named source such as the landing page
-- [ ] The words I type to steer a round count as signal too
+- [x] Previous drafts remain editable. The old address redirects to Formats. Unfinished sessions remain stored without a screen. Four apps and Maker story remain formats. Their special image maker and story questions are retired.
 
 ### R4: Memory is per product and reusable
 When I come back to make another post, I don't want to explain my product or how I post again.
@@ -70,7 +45,7 @@ When I come back to make another post, I don't want to explain my product or how
 - [x] Enter adds a line. Pasting adds a batch with one Undo. I can edit, move, remove or start writing from a line.
 - [x] I can ask for suggestions from the product README and docs. Only Add saves one.
 - [x] I can see which lines the writer reads and how many fit. Every writing prompt forbids inventing a person, story, quote or number and claiming to be the only, first or best.
-- [ ] Every remix for that product, in any format, starts from its Knowledge plus the hooks and rules for that format and channel, and of no other channel. Growth › Search reads Knowledge too
+- [ ] The agent starts from its Knowledge plus the hooks and rules for that format and channel, and of no other channel. Growth › Search reads Knowledge too
 - [ ] Each item shows where it came from (my words, a source, or how often I picked it) and is editable
 - [ ] I can add items by hand, and copy a product's hooks and rules for a channel to another product as a starting point
 
@@ -85,9 +60,9 @@ When I make a post, I want it built from my product's own icon, screenshots, art
 - [ ] Assets is a sub page of Socials, scoped to the current product
 - [ ] I can add images and screen recordings by dropping them in or with Add files, and nothing else: releases and saved quotes are in Knowledge (2026-12-27)
 - [ ] Each asset shows a preview, a name, its kind (logo, character art, screenshot, photo or recording) and how many posts use it; I can rename it, change its kind or remove it (with Undo)
-- [ ] Remix looks for a fitting asset before using a photo library, and I can swap the asset on any variant or draft
+- [x] I can attach saved product media by ID to a particular draft part.
 - [ ] Removing an asset does not change posts already queued or sent
-- [ ] With no assets yet, the page says what to add first and Remix still works
+- [ ] With no assets yet, the page says what to add first and I can still draft text
 - [ ] Clicking an asset opens a new post with that asset in it (v1)
 - [x] What people said holds saved quotes. What it does offers releases with Add, Skip and Undo. A release becomes a fact only after Add.
 - [x] Opening Knowledge checks up to eight recent changes from 14 days of local git history. Small fixes and releases already handled stay out of suggestions.
@@ -102,14 +77,14 @@ When Tentacle writes for me, I want it in my language and my way of talking, so 
 - [ ] I can paste posts I wrote myself as examples of how I sound
 - [ ] After 5 examples, Learn my voice proposes up to 6 voice rules (casing, pronouns, sentence length, recurring jokes), each showing its evidence: my posts or my edits. I can fix or remove any of them, with Undo
 - [ ] When I rewrite a generated line, the change counts as evidence for Voice
-- [ ] Every hook, caption and steer-and-regenerate for that product uses its Voice
+- [ ] Every agent-written hook and caption for that product uses its Voice
 - [ ] With no examples yet, drafts use the chosen language and no invented style rules
 
 ### R8: Show me what's working (direction decided 2026-12-17, placement open)
 When a post does much better than usual, I want to notice it where I already look, so I can make another one like it.
 
 - [ ] A post performing well above the product's usual is marked on an existing screen, with how much better (for example "4× your usual")
-- [ ] It offers one action, Remix this, which opens the existing Remix starting from that post
+- [x] Write another like this starts an empty post from the same format.
 - [ ] No new page, sidebar item or multi-post generator
 - [ ] With too few posts or no metrics, nothing is shown
 
@@ -125,7 +100,7 @@ I want to reuse a first line or rule wherever it fits this product.
 - [x] Reddit also lists subreddits, good scores and removal rates under Where to post.
 
 ### R10: Write for Reddit, X, YouTube and LinkedIn (next, after R9)
-- [ ] Remix writes for the format's channel, with that channel's limits
+- [x] The CLI shows known channel limits and warns when rules are unknown.
 - [ ] Reddit gives a title and a post to copy. Tentacle can't post there, and says so
 - [x] Until then, formats outside Threads can be edited and previewed, and the page says why
 

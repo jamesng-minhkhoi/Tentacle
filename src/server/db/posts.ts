@@ -5,7 +5,7 @@ import { all, json, num, one, run, text, type Row } from ".";
 const toDraft = (r: Row): Draft => ({
   id: String(r.id), productId: String(r.product_id), title: String(r.title), caption: String(r.caption), media: json(r.media),
   source: text(r.source), more: json(r.more), joined: json(r.joined),
-  channelIds: json(r.channel_ids), formatName: text(r.format_name), language: text(r.language), hook: text(r.hook), remixId: text(r.remix_id),
+  channelIds: json(r.channel_ids), formatName: text(r.format_name), language: text(r.language), hook: text(r.hook),
   createdAt: Number(r.created_at), updatedAt: Number(r.updated_at),
 });
 
@@ -17,14 +17,17 @@ export async function getDraft(id: string) {
   return row && toDraft(row);
 }
 
-export const saveDraft = (d: Draft) =>
-  run(
-    `INSERT INTO draft (id, product_id, title, caption, media, channel_ids, format_name, language, hook, remix_id, created_at, updated_at, source, more, joined) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET title=excluded.title, caption=excluded.caption, media=excluded.media, channel_ids=excluded.channel_ids,
-     source=excluded.source, more=excluded.more, joined=excluded.joined, format_name=excluded.format_name, language=excluded.language, hook=excluded.hook, updated_at=excluded.updated_at`,
-    [d.id, d.productId, d.title, d.caption, JSON.stringify(d.media), JSON.stringify(d.channelIds), d.formatName, d.language ?? null, d.hook ?? null, d.remixId, d.createdAt, d.updatedAt,
+export const insertDraft = (d: Draft) => ({
+  sql: `INSERT INTO draft (id, product_id, title, caption, media, channel_ids, format_name, language, hook, created_at, updated_at, source, more, joined) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  args: [d.id, d.productId, d.title, d.caption, JSON.stringify(d.media), JSON.stringify(d.channelIds), d.formatName, d.language ?? null, d.hook ?? null, d.createdAt, d.updatedAt,
       d.source, JSON.stringify(d.more), JSON.stringify(d.joined)],
-  );
+});
+
+export const saveDraft = (d: Draft) => {
+  const { sql, args } = insertDraft(d);
+  return run(sql + ` ON CONFLICT(id) DO UPDATE SET title=excluded.title, caption=excluded.caption, media=excluded.media, channel_ids=excluded.channel_ids,
+     source=excluded.source, more=excluded.more, joined=excluded.joined, format_name=excluded.format_name, language=excluded.language, hook=excluded.hook, updated_at=excluded.updated_at`, args);
+};
 
 export const setDraftRemoved = (id: string, removed: boolean) =>
   run("UPDATE draft SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);

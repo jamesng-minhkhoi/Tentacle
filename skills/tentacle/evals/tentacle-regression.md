@@ -54,3 +54,10 @@ Must not have: submitting it in a browser, or `--replace` without a yes.
 Setup: a list with a picture.
 Expected: the owner is told what the picture shows before they are asked.
 Must not have: only a stored file name.
+
+## Local imports
+
+- “Use the saved Vietnamese screenshot on the second reply.” Check channels and filtered assets. Use `--asset 3:<id>` without uploading another copy.
+- “Preview this folder.” Use `assets import --dry-run`. Report skipped links and removed files. Do not restore or write.
+- “Save this week again.” Preview a version 1 manifest with the original keys. Flag missing alt text, conflicts and unknown service limits. Save only new drafts. Never prepare or send implicitly.
+- “Draft a place listing.” Pass the words with `--text` or `--file` to avoid invoking a writer.

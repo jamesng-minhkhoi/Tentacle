@@ -6,12 +6,9 @@ import { activeLanguage, inLanguage, languageCode, languageLabel, languageName, 
 import { formatMemory } from "@/lib/memory-prompt";
 import { comparePosts } from "@/lib/post-result";
 import { checkPostingHours, dailyWindowSlots, dualTimeLabel, hoursLabel, inPostingHours, pickHoursRule } from "@/lib/posting-hours";
-import { buildPrompt } from "@/lib/remix-prompt";
-import { checkDirections, checkLines, checkLook } from "@/lib/remix-reply";
-import { firstLineOf, namesProduct } from "@/lib/remix-rules";
 import { starterFormats } from "@/lib/starter-formats";
 import { appStoreId, campaignToken, tagStoreLink, tagStoreLinksInText } from "@/lib/store-link";
-import type { Asset, MemoryItem, Post, RemixSession } from "@/lib/types";
+import type { Asset, MemoryItem, Post } from "@/lib/types";
 
 const mem = (over: Partial<MemoryItem>): MemoryItem => ({
   id: over.id ?? Math.random().toString(), productId: "p", part: "rule", channel: "threads", text: "rule", evidence: "", createdAt: 1, ...over,
@@ -70,41 +67,10 @@ describe("memory-prompt & writing", () => {
     expect(specificAt).toBeGreaterThan(generalAt);
   });
 
-  test("remix prompt writes natively, keeps asks/learned English, softens emoji rule and includes hooks", () => {
-    const session: RemixSession = {
-      id: "s", productId: "p", formatId: starterFormats[0].id, assetId: null, rounds: [], learned: [], draftId: null, createdAt: 0, updatedAt: 0,
-      brief: { story: null, answers: {}, facts: [], kept: null, language: "ja" },
-    };
-    const prompt = buildPrompt({
-      round: "direction", product: { name: "Tentacle", siteUrl: null }, format: starterFormats[0],
-      memory: "", asset: null, pictures: [], session, steering: "more casual", language: "ja", hooks: ["A plain line that opens a short list"],
-    });
-    expect(prompt).toContain("Write in Japanese (日本語) like a native speaker, never a translation.");
-    expect(prompt).not.toContain("Plain English");
-    expect(prompt).toContain("question in English");
-    expect(prompt).toContain("short sentence in English");
-    expect(prompt).toContain("or a saved rule or tone line allows them");
-    expect(prompt).toContain("A plain line that opens a short list");
-  });
-
-  test("remix reply checks hooks and supports non-spaced Japanese blanks and cards", () => {
+  test("Japanese blanks can be filled", () => {
     expect(blanksIn("今週は[今週やめたこと]をやめた")).toEqual(["今週やめたこと"]);
     expect(fillBlanks("今週は[今週やめたこと]をやめた", { 今週やめたこと: "SNS" })).toBe("今週はSNSをやめた");
     expect(blanksIn("quote [sic]")).toEqual([]);
-    expect(firstLineOf("一文目。二文目", false)).toEqual({ line: "一文目。", rest: "二文目" });
-    expect(namesProduct("今日Tentacleを作った", "Tentacle")).toBe(true);
-    const truth = { source: "", known: "", productName: "Tentacle", needed: 1, memory: [], told: false, steered: false, hooks: ["Saved hook"] };
-    const checked = checkDirections({
-      moment: { parts: ["今週は[今週やめたこと]をやめた"], asks: [{ blank: "今週やめたこと", question: "What did you stop?" }], hook: "saved hook" },
-      routine: { parts: ["朝に書く"], asks: [], hook: "Made up hook" },
-      lesson: { parts: ["少なく書く"], asks: [] },
-      facts: [], learned: [],
-    }, truth);
-    expect(checked.ok && checked.value.posts.moment.hook).toBe("Saved hook");
-    expect(checked.ok && checked.value.posts.routine.hook).toBeNull();
-    const lines = checkLines({ first: "別の書き出し", second: "さらにもう一つ", firstHook: "Saved hook", secondHook: "Wrong", learned: [] }, { source: "", known: "", productName: "Tentacle", current: "最初の行", blanks: [], hooks: ["Saved hook"] });
-    expect(lines.ok && lines.value.hooks).toEqual(["Saved hook", null]);
-    expect(checkLook({ line: "少なく書く" }, { post: "毎日少しずつ、少なく書くことが大事。", pictureIds: [] }).ok).toBe(true);
   });
 
   test("partsFor uses format examples for the requested language and keeps blanks empty", () => {

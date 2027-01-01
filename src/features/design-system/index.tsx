@@ -6,7 +6,6 @@ import { states, type StateOf, type StatefulObject } from "@/lib/ontology";
 import { MemoryTab } from "./memory-tab";
 import { OverviewTab } from "./overview-tab";
 import { PublishingTab } from "./publishing-tab";
-import { RemixTab } from "./remix-tab";
 import { StatesTab } from "./states-tab";
 
 const objects = Object.keys(states) as StatefulObject[];
@@ -204,7 +203,6 @@ export function DesignSystemGallery() {
           { value: "overview", label: "Charts", content: <OverviewTab /> },
           { value: "publishing", label: "Publishing", content: <PublishingTab /> },
           { value: "memory", label: "Assets and knowledge", content: <MemoryTab /> },
-          { value: "remix", label: "Remix", content: <RemixTab /> },
         ]} />
       </Stack>
     </Container>

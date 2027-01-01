@@ -2,13 +2,16 @@ import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, sep } from "node:path";
 import { isUserError, UserError } from "@/server/action";
+import { InputError } from "@/server/read-input";
+import { assetCommands } from "./assets";
 import { batchCommands } from "./batch";
 import { change } from "./change";
 import { readCommand, type Command } from "./command";
+import { imports } from "./import";
 import { look } from "./look";
 import { placeCommands } from "./places";
 
-const commands: Record<string, Command> = { ...look, ...change, ...placeCommands, ...batchCommands };
+const commands: Record<string, Command> = { ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
 
 const help = () => [
   "tentacle: run Tentacle from the command line.", "",
@@ -44,6 +47,7 @@ try {
   process.exitCode = 1;
   if (!isUserError(error)) console.error(error);
   const message = isUserError(error) ? error.message : "Something went wrong. Check the queue before trying again.";
-  if (asJson) process.stdout.write(`${JSON.stringify({ ok: false, error: message }, null, 2)}\n`);
+  const issues = error instanceof InputError ? error.issues : undefined;
+  if (asJson) process.stdout.write(`${JSON.stringify({ ok: false, error: message, code: issues?.[0].code ?? "command", issues }, null, 2)}\n`);
   else process.stderr.write(`${message}\n`);
 }

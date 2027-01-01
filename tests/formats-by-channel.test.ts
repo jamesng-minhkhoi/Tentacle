@@ -58,7 +58,7 @@ seed.close();
 
 process.env.TENTACLE_DATA_DIR = dataDir;
 const { all } = await import("@/server/db");
-const { getFormat, getRemix, listMemory } = await import("@/server/db/create");
+const { getFormat, listMemory } = await import("@/server/db/create");
 const { saveProduct } = await import("@/server/db/products");
 const { ensureStarterWriting } = await import("@/server/memory");
 const { addMemory, copyFromThreads, setMemoriesAndFormatsRemoved } = await import("@/features/memory/actions");
@@ -86,7 +86,8 @@ test("migration converts existing taste, pick, pass and context rows, including 
   const listed = await listMemory("p1");
   expect(listed.some((m) => m.id === "m7")).toBe(false);
   expect((await getFormat("f1"))?.channel).toBe("threads");
-  expect((await getRemix("r1"))?.learned.map((l) => l.part)).toEqual(["rule", "context"]);
+  const [session] = await all("SELECT learned FROM remix_session WHERE id='r1'");
+  expect(JSON.parse(String(session.learned))).toMatchObject([{ part: "taste" }, { part: "context" }]);
 });
 
 test("starters are added once, and edited or removed starters stay that way", async () => {

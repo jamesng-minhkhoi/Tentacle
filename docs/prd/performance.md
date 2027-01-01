@@ -42,7 +42,6 @@ Applies to every feature. Decided 2026-12-23.
 | Cloudflare and Vercel deploys | 1 hour | Changes when I deploy | The latest deploy | Built |
 | Website pages, `robots.txt`, `llms.txt` | 24 hours | Pages change slowly | Up to 60 pages from the sitemap | Built |
 | App Store pages by language | 24 hours (and when product languages change) | Store listings change only on release or metadata edits | One public App Store page per product language (plus English reference) | Built |
-| App Store search, for Four apps | Only while typing, and the same words once until the app restarts | One small public request | Up to 6 apps | Built |
 | Website is up | 15 minutes | One small request, and an outage is urgent | The home page's status | Built |
 
 Search intervals come from the official docs, read 2026-12-23. The Google and App Store Connect reads haven't been tried with a real account yet.
@@ -54,3 +53,5 @@ Search intervals come from the official docs, read 2026-12-23. The Google and Ap
 | A screen with saved numbers, on this Mac | Ready within 500 ms | Browser timing before a release |
 | Requests while the numbers are fresh | 0 | `tests/freshness.test.ts`, `tests/polar.test.ts`, `tests/search.test.ts` |
 | Requests after a failed read, for 10 minutes | 0 | `tests/freshness.test.ts` |
+
+Channel rules and imports use local data only. Asset import checks up to 200 files sequentially and hashes existing product media, including removed files. Draft manifests are limited to 1 MiB and 30 posts. Neither import refreshes accounts or invokes a model.

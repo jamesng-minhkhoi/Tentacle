@@ -46,4 +46,4 @@ export function fillBlanks(text: string, answers: Record<string, string>): strin
 }
 
 /** One short question for a blank, even when nobody wrote one. */
-export const questionFor = (blank: string, asks: Record<string, string> = {}) => (Object.hasOwn(asks, blank) ? asks[blank] : `What goes here: ${blank}?`);
+export const questionFor = (blank: string) => `What goes here: ${blank}?`;

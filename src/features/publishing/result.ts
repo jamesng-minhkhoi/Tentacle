@@ -21,7 +21,7 @@ export function nextStep(better: boolean, early: boolean, formatId: string | nul
   const other = { label: "Try a different format", href: `${home}/formats` };
   if (early) return { hint: "Trying a few formats now tells you more than repeating one.", next: other };
   if (!better) return { hint: "One post is a hint, not proof. Another format tells you more.", next: other };
-  const again = formatId ? { label: "Write another like this", href: `${home}/remix?format=${encodeURIComponent(formatId)}` } : { label: "Write another post", href: `${home}/queue?compose=new` };
+  const again = formatId ? { label: "Write another like this", href: `${home}/queue?compose=new&format=${encodeURIComponent(formatId)}` } : { label: "Write another post", href: `${home}/queue?compose=new` };
   return { hint: "One post is a hint, not proof. A second one tells you more.", next: again };
 }
 

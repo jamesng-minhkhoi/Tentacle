@@ -1,7 +1,7 @@
 # Ontology
 
 The shared model behind the UI, the docs and (later) the code. One concept gets one name and one visual treatment.
-Workflow, Run, Step and QualityCheck are **Later**. Now: Product, Asset, Format, Remix, Product memory, Draft, Post, Place, plus Channel (a Buffer-connected account assigned to one product).
+Workflow, Run, Step and QualityCheck are **Later**. Now: Product, Asset, Format, Product memory, Draft, Post, Place, plus Channel (a Buffer-connected account assigned to one product).
 Only covers what is in the PRD today. Add an object when a feature that needs it moves to Now.
 
 ## Objects
@@ -16,8 +16,7 @@ erDiagram
     Socials ||--o{ Asset : contains
     Socials ||--o{ Format : contains
     Socials ||--|| ProductMemory : has
-    Format ||--o{ Remix : "is used by"
-    Remix |o--o| Draft : produces
+    Format |o--o{ Draft : "guides"
     Growth ||--o{ Topic : contains
     Growth ||--o{ Workflow : contains
     Topic |o--o{ Draft : "inspires"
@@ -37,7 +36,6 @@ erDiagram
 | Revenue | A product's earnings and costs area | Product | Revenue |
 | Asset | Something real that posts are made from: logo, art, screenshot, photo or recording | Socials | Asset |
 | Format | A reusable shape for a post: layout, slots, why it works, and the channel it is for | Socials | Format |
-| Remix | One session of turning a format into a post by picking 1 of 3, in rounds | Socials | Remix |
 | Product memory | What Tentacle knows for writing this product's posts: facts by topic, limits and saved quotes across channels. Tone can apply to all channels or just one | Socials | Knowledge and Formats › Writing rules |
 | Hook | A first line that fits one channel | Socials | Hook |
 | Rule | How this product posts on one channel | Socials | Rule |

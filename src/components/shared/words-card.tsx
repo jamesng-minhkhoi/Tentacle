@@ -1,7 +1,7 @@
 import { BlankText } from "./blanks";
 
 const looks = {
-  /** One of three directions. */
+  /** A draft in the post grid. */
   variant: { gap: "gap-3.5", row: "gap-2.5", text: "text-[13.5px] leading-[1.42]", single: "text-[15.7px] leading-[1.4]" },
   /** An example on the Formats page. */
   example: { gap: "gap-2", row: "gap-2.5", text: "text-[15px] leading-[1.3]", single: "text-[18px] leading-[1.32]" },
@@ -22,9 +22,4 @@ export function PartList({ parts, size }: { parts: string[]; size: keyof typeof 
       ))}
     </span>
   );
-}
-
-/** One direction, written out in full. It grows with its words, so nothing is cut off. */
-export function WordsCard({ parts }: { parts: string[] }) {
-  return <span className="block h-full min-h-84 rounded-card bg-canvas px-3.5 py-4.5 text-left shadow-[inset_0_0_0_1px_var(--border-default)]"><PartList parts={parts} size="variant" /></span>;
 }

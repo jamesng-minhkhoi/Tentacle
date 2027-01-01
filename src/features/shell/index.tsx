@@ -16,7 +16,7 @@ async function toNav(product: Product): Promise<NavProduct> {
   const [posts, search] = [isOn(product, "posts"), isOn(product, "website", "mobile")];
   // Making a post and sending it share one flat list, in the order they happen.
   const pages: NavNode[] = [
-    { label: "Formats", icon: "formats", href: `${socials}/formats`, also: `${socials}/remix` },
+    { label: "Formats", icon: "formats", href: `${socials}/formats` },
     { label: "Drafts", icon: "draft", href: `${socials}/drafts`, count: drafts.length },
     { label: "Knowledge", icon: "book", href: `${socials}/knowledge` },
     { label: "Assets", icon: "image", href: `${socials}/assets` },

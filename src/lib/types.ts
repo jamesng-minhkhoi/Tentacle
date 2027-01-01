@@ -52,29 +52,11 @@ export type Format = {
   source: string; createdAt: number;
 };
 
-/** `more` holds the parts after the first. `asks` has the question behind each [blank]. */
-export type Variant = { id: string; name: string; why: string; text: string; more?: string[]; asks?: Record<string, string>; hook?: string | null; look?: string; media?: MediaItem[] };
-export type RemixRoundName = "direction" | "hook" | "look";
-export type RemixRound = { name: RemixRoundName; variants: Variant[]; pickedId: string | null; steering: string | null };
-export type Learned = { part: "context" | "rule"; text: string; evidence: string };
-/** What the owner told Tentacle for a maker story. `number` is null when they wrote it without one. */
-export type Story = { number: string | null; source: string | null; text: string };
-export type RemixBrief = {
-  story: Story | null; /** Filled blanks, by the words inside the brackets. */ answers: Record<string, string>;
-  /** Words in the options that state a saved fact, and where that fact came from. */ facts: { words: string; from: string }[];
-  /** What the draft looked like when Remix last wrote it, so a draft edited by hand is left alone. */ kept: string | null;
-  language?: string | null; hook?: string | null;
-};
-export type RemixSession = {
-  id: string; productId: string; formatId: string; assetId: string | null; rounds: RemixRound[]; learned: Learned[];
-  draftId: string | null; brief: RemixBrief; createdAt: number; updatedAt: number;
-};
-
 /** `caption` and `media` are the first part. `more` holds the rest of a thread. */
 export type Draft = {
   id: string; productId: string; title: string; caption: string; media: MediaItem[]; source: string | null; more: PostPart[]; channelIds: string[];
   /** Channels that get every part as one post, because they can't post a thread. */ joined: string[];
-  formatName: string | null; language?: string | null; hook?: string | null; remixId: string | null; createdAt: number; updatedAt: number;
+  formatName: string | null; language?: string | null; hook?: string | null; createdAt: number; updatedAt: number;
 };
 
 /** `sending`: handed to Buffer, answer not confirmed yet. Must be reconciled before any retry. */

@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { Button, Icon } from "@/components/ui";
 import { languageName } from "@/lib/languages";
 
-/** Amber non-blocking notice shown in Composer/Remix when a picture has no version for the post's language. */
+/** Amber non-blocking notice shown in Composer when a picture has no version for the post's language. */
 export function PictureLanguageNotice({ targetLanguage, usingLanguage, onAddVersion, onUseNoWords, busy }: {
   targetLanguage: string;
   usingLanguage: string | null;

@@ -81,7 +81,7 @@ export function Composer(props: ComposerProps) {
       actions={rare.length > 0 && <Menu trigger={<IconButton icon="more" label="More" variant="quiet" />} items={rare} />}>
       <ChannelField c={c} channels={channels} accountsHref={props.accountsHref} productName={props.productName} isPost={isPost} />
       {!locked && c.checks.hasContent && <ChannelFixes c={c} isPost={isPost} />}
-      <PartList c={c} data={data} channels={channels} link={props.link} locked={locked} isPost={isPost} />
+      <PartList c={c} channels={channels} link={props.link} locked={locked} isPost={isPost} />
       <Footer c={c} props={props} />
     </ComposeDialog>
   );

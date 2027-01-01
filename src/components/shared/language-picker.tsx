@@ -126,7 +126,7 @@ function OptionGroups({ query, productLanguages, productName, value, allowAll, a
   );
 }
 
-/** Searchable language picker reused across Formats, Writing rules, Assets, Composer and Remix. */
+/** Searchable language picker reused across Formats, Writing rules, Assets, Composer. */
 export function LanguagePicker(props: LanguagePickerProps) {
   const { value, onChange, variant = "pill", allowAll, label, ariaLabel, disabled, align = "start" } = props;
   const [open, setOpen] = useState(false);

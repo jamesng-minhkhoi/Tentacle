@@ -9,7 +9,7 @@ import type { ComposerProps, ComposerState } from "./use-composer";
 import type { KeyedPart } from "./use-parts";
 
 const accept = "image/png,image/jpeg,image/webp,video/mp4,video/quicktime";
-type Shared = { c: ComposerState; asks: Record<string, string>; /** Channels can't change on a post that is already in the queue. */ isPost: boolean; locked: boolean };
+type Shared = { c: ComposerState; /** Channels can't change on a post that is already in the queue. */ isPost: boolean; locked: boolean };
 
 /** "Takes JPG only. Remove the other ones." as a title and the rest. */
 const sentences = (text: string) => { const at = text.indexOf(". "); return at < 0 ? [text.replace(/\.$/, ""), ""] : [text.slice(0, at), text.slice(at + 2)]; };
@@ -71,7 +71,7 @@ function PictureNotes({ c, part, index }: { c: ComposerState; part: KeyedPart; i
   );
 }
 
-function PartBelow({ c, part, index, asks, isPost, canSplit }: Omit<Shared, "locked"> & { part: KeyedPart; index: number; canSplit: boolean }) {
+function PartBelow({ c, part, index, isPost, canSplit }: Omit<Shared, "locked"> & { part: KeyedPart; index: number; canSplit: boolean }) {
   const { post: { asking, stopAsking, fill }, checks: { issues, blanks } } = c;
   const mine = issues.filter((i) => i.part === index && i.kind !== "thread" && !c.joined.includes(i.channel.id));
   const tip = index === 0 && c.selected.some((x) => canThread(x.service)) ? firstPartTip(part.text) : null;
@@ -79,7 +79,7 @@ function PartBelow({ c, part, index, asks, isPost, canSplit }: Omit<Shared, "loc
   return (
     <>
       <PictureNotes c={c} part={part} index={index} />
-      {asked && <BlankQuestion key={asked} inset question={questionFor(asked, asks)} count={`Blank ${blanks.indexOf(asked) + 1} of ${blanks.length}`} quiet="Not now" onQuiet={stopAsking} onFill={(answer) => fill(asked, answer)} />}
+      {asked && <BlankQuestion key={asked} inset question={questionFor(asked)} count={`Blank ${blanks.indexOf(asked) + 1} of ${blanks.length}`} quiet="Not now" onQuiet={stopAsking} onFill={(answer) => fill(asked, answer)} />}
       {mine.map((i) => (i.kind === "over" ? <OverLimit key={i.channel.id} c={c} issue={i} canSplit={canSplit} isPost={isPost} />
         : <FixFirst key={i.channel.id + i.text} title={sentences(i.text)[0]}>{sentences(i.text)[1]}</FixFirst>))}
       {tip && <Tip firm={tip.firm}>{tip.text}</Tip>}
@@ -114,7 +114,7 @@ function Part({ part, index, person, pickFile, ...shared }: Shared & { part: Key
 }
 
 /** The post, written in the shape people will see it in. */
-export function PartList({ c, data, channels, link, locked, isPost }: Pick<ComposerProps, "data" | "channels" | "link"> & Omit<Shared, "asks">) {
+export function PartList({ c, channels, link, locked, isPost }: Pick<ComposerProps, "channels" | "link"> & Shared) {
   const { post } = c;
   const person = c.selected.find((x) => x.service === "threads") ?? c.selected[0] ?? channels[0] ?? { name: "you", avatarUrl: null };
   const grows = canGrow(c, isPost, locked);
@@ -124,7 +124,7 @@ export function PartList({ c, data, channels, link, locked, isPost }: Pick<Compo
       {(open) => (
         <Stack gap={0}>
           <ThreadEditor person={person} onAddPart={grows ? post.add : undefined} onAddLink={!locked && missing ? () => post.addLink(link) : undefined}>
-            {post.parts.map((part, i) => <Part key={part.key} c={c} part={part} index={i} person={person} asks={data.asks} isPost={isPost} locked={locked} pickFile={open} />)}
+            {post.parts.map((part, i) => <Part key={part.key} c={c} part={part} index={i} person={person} isPost={isPost} locked={locked} pickFile={open} />)}
           </ThreadEditor>
         </Stack>
       )}

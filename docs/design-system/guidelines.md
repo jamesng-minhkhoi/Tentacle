@@ -123,8 +123,8 @@ Decided 2026-12-17. Too many buttons on one screen is cognitive load; the defaul
 Decided 2026-12-17. Before adding a page, route or sidebar item, find the screen or object that can already carry the feature.
 
 1. **A new kind of thing we already list** goes in that list, or in a section at its top. A first sale is an asset under "Just happened", not a Moments page.
-2. **An insight** is an indicator, banner or card on a screen I already open, with one action. "This post got 4× your usual · Remix this", not a "Do more of this" screen.
-3. **A new way to start something** enters the flow that exists. Clicking an asset opens the same Remix.
+2. **An insight** is an indicator, banner or card on a screen I already open, with one action. "This post got 4× your usual · Write another like this", not a "Do more of this" screen.
+3. **A new way to start something** enters the flow that exists. Clicking an asset opens the same post composer.
 4. **One more part of something I already edit** is a field or section in that editor.
 
 A new page needs a reason none of these works, usually its own collection of things I come back to and manage.

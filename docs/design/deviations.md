@@ -7,7 +7,7 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | All | Below 1024px the sidebar folds into a top bar with a menu button | Half-screen windows; not drawn on the canvas |
 | New post | The time list also has "Post now", and "Another time" names the timezone | Post now existed before the new design and has no other place |
 | New post | A saved draft is titled "Draft" and a queued post "Edit post". "Split here" shows once you stop typing | The board shows a new post only; words must not jump while typing |
-| Remix | The picture step, and the box under your own number | Not drawn on the canvas |
+| Formats and post results | Open the queue composer with empty posts for the selected format. The old Remix address redirects to Formats. | CLI-first writing, approved 2027-01-02 |
 | Overview, Socials | Charts with no data keep their place and say "Not connected" | Owner's decision, 2026-12-23: never show an invented zero |
 | Socials | "Best posts" below the charts, only once there are views. Posts compare with last week instead of a goal | Asked for in v1; there is no posting goal |
 | Settings | A `⋯` menu on Buffer for refreshing accounts and disconnecting, and on Polar for disconnecting. Disconnect asks first, because the key can't be brought back with Undo | Not drawn on the canvas |
@@ -17,7 +17,7 @@ The [canvas](https://claude.ai/artifact/N7WQ6vfzyfnf3DG7V4FQNp) and, for writing
 | Formats, outside Threads | Cards don't open yet, and a line says so | Writing for those channels is the next step |
 | Assets | Add files opens a small menu, which also holds the product's own images | Not drawn on the canvas |
 | A sent post | In its first 3 days it opens as before, with views, likes and replies. After that the result opens, with those numbers in one small line and a link to the post | The board starts at day 3 |
-| Formats, Remix | Seven text formats for Threads. No slideshow or video | Owner's decision, 2026-12-23 |
+| Formats | Seven text formats for Threads. No slideshow or video | Owner's decision, 2026-12-23 |
 | Development | "New versions" instead of "Releases" when a repo has no GitHub releases, and a "Not labelled" row when PR titles don't say what they are | Real repos differ from the sample; nothing is guessed |
 | Revenue | Churn names the month it covers. Extra rows (Came back, Downgrades, Other changes) appear only when they aren't zero. App store best sellers use RevenueCat's product names | A running month looks better than it is; the steps must add up |
 | Search | A Compare button next to the `llms.txt` check | Comparing uses the Claude subscription, so it only runs when asked |

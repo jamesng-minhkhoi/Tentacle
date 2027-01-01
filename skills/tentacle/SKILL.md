@@ -1,6 +1,6 @@
 ---
 name: tentacle
-description: Run Tentacle, the owner's app for promoting their products, with its `tentacle` command. Use for its products' results, drafts, facts, places and Buffer queue, or to line up a week of posts for one yes, even when the owner says "in Buffer". Not for writing the words (→ social-copy, x-engagement), products Tentacle doesn't have (→ buffer), or changing Tentacle's code.
+description: Run Tentacle, the owner's app for promoting their products, with its `tentacle` command. Use for its products' results, assets, drafts, facts, places and Buffer queue, or to line up a week of posts for one yes, even when the owner says "in Buffer". Not for writing the words (→ social-copy, x-engagement), products Tentacle doesn't have (→ buffer), or changing Tentacle's code.
 ---
 
 # Tentacle
@@ -26,6 +26,17 @@ is not.
 Add `--json` to read an answer in code. Looking is free: Buffer is asked at
 most once an hour. Use `queue --refresh` only when the owner says it is out of
 date, because Buffer's Free plan allows few requests.
+
+## Reuse media and import drafts
+
+- Use `tentacle channels <product> --json` for account IDs, connection state, counting, links, media and thread support. Check unknown rules manually.
+- Start with `tentacle assets <product> [--kind screenshot] [--language vi] [--find words] --json`. Use `--asset 2:<id>` with `draft add` or `draft edit` for saved files. Use `--image` for a one-off local attachment. Without a part number both go on part 1.
+- Preview `tentacle assets import <product> <file|folder>... [--kind photo] [--language en|none] --dry-run --json`. Show new, duplicate, removed-before and skipped files. Import only approved files by repeating without `--dry-run`. Omit the language if unknown. Use `none` for no words. Only restore on request with `tentacle assets remove <product> <id>... --undo`. Without `--undo` this hides files.
+- Preview `tentacle drafts import <product> --file posts.json --dry-run --json`. Use `--file -` for stdin. Use stable unique keys and the exact version 1 structure below. Check alt text, warnings and all issues. Repeat without `--dry-run` to save. An import creates no batch. Keep the same key on retries. Use `draft edit` for conflicts and leave removed or already-sent entries alone.
+
+```json
+{"version":1,"posts":[{"key":"launch-01","channels":["threads"],"join":false,"language":"en","format":"One question","hook":"Question","parts":[{"text":"What would you change?","assets":[{"id":"3fa9c1d2","alt":"Weekly calendar with two open slots"}]}]}]}
+```
 
 ## Write and save posts
 
@@ -94,7 +105,7 @@ the owner asks, or offer it when something looks wrong.
 - `knowledge edit <product> <id> --text "…"` and `knowledge remove <product> <id>`
   change a line. Tell the owner what it says now first.
 - The owner posts to places. Give them the text from
-  `tentacle places draft <product> <place>` and the link. Never submit it
+  `tentacle places draft <product> <place> --file post.txt` and the link. Never submit it
   yourself, in a browser or any other way, because no list covers it. Run
   `places posted … --link <url>` only after they say it went up.
 - A place that already has a draft may hold the owner's own words. Show it and

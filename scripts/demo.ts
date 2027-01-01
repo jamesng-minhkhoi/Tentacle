@@ -75,10 +75,10 @@ await post("f1", "I stopped paying for 6 tools", "Short opinion", now - 30 * hou
 
 const drafts: [string, string, number][] = [["4 tabs I closed forever", "Build in public", 2], ["wait, you can do that?", "Screenshot", 20], ["it’s 2am and I have one (1) user", "Confession", 50], ["i shipped something boring today and it’s the best thing i’ve made", "Short opinion", 70]];
 for (const [i, [caption, formatName, ago]] of drafts.entries()) {
-  await saveDraft({ id: `d${i}`, productId: "p1", title: caption, caption, media: i < 2 ? media(i + 4) : [], source: null, more: [], joined: [], channelIds: ["ch-threads"], formatName, remixId: null, createdAt: now - ago * hour, updatedAt: now - ago * hour });
+  await saveDraft({ id: `d${i}`, productId: "p1", title: caption, caption, media: i < 2 ? media(i + 4) : [], source: null, more: [], joined: [], channelIds: ["ch-threads"], formatName, createdAt: now - ago * hour, updatedAt: now - ago * hour });
 }
 
-await saveDraft({ id: "d9", productId: "p1", title: "this week I stopped checking", caption: "this week I stopped checking [what you stopped checking]. here’s what I noticed:", media: [], source: null, more: list.map((text) => ({ text, media: [] })), joined: [], channelIds: ["ch-threads"], formatName: "Thread with a list", remixId: null, createdAt: now - hour, updatedAt: now - hour });
+await saveDraft({ id: "d9", productId: "p1", title: "this week I stopped checking", caption: "this week I stopped checking [what you stopped checking]. here’s what I noticed:", media: [], source: null, more: list.map((text) => ({ text, media: [] })), joined: [], channelIds: ["ch-threads"], formatName: "Thread with a list", createdAt: now - hour, updatedAt: now - hour });
 
 const asset = { productId: "p1", mime: null, file: null, width: null, height: null, text: null, usedCount: 0 };
 await saveAsset({ ...asset, id: "a1", kind: "quote", name: "A nice review", text: "this replaced four tabs for me", source: "You saved this", createdAt: now - 72 * hour });

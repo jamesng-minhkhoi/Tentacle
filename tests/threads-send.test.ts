@@ -28,7 +28,7 @@ const part = (text: string): PostPart => ({ text, media: [] });
 const three = [part("one"), part("two"), part("three")];
 let count = 0;
 async function draft([first, ...more]: PostPart[], change: Partial<Draft> = {}) {
-  const saved: Draft = { id: `d${++count}`, productId: "p", title: first.text, caption: first.text, media: [], source: null, more, joined: [], channelIds: ["ch-threads"], formatName: null, remixId: null, createdAt: 1, updatedAt: 1, ...change };
+  const saved: Draft = { id: `d${++count}`, productId: "p", title: first.text, caption: first.text, media: [], source: null, more, joined: [], channelIds: ["ch-threads"], formatName: null, createdAt: 1, updatedAt: 1, ...change };
   await saveDraft(saved);
   return saved;
 }

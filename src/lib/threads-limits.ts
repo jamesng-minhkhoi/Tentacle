@@ -6,7 +6,7 @@ export type PostProblem = { field: "caption" | "media"; text: string };
 type Limits = { label: string; text: number; links?: number; imageTypes?: string[]; imageBytes?: number; needsMedia?: boolean };
 
 const megabyte = 1024 * 1024;
-const limits: Record<string, Limits> = {
+export const limits: Record<string, Limits> = {
   threads: { label: "Threads", text: 500, links: 5, imageTypes: ["image/jpeg", "image/png"], imageBytes: 8 * megabyte },
   instagram: { label: "Instagram", text: 2200, needsMedia: true },
   tiktok: { label: "TikTok", text: 2200, needsMedia: true },

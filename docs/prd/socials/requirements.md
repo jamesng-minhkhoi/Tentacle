@@ -112,3 +112,9 @@ Socials overview:
 - The first views known for a post count on the day it went out; later ones on the day Buffer reported them
 - Best times use each channel's own timezone
 - Best posts sits below the charts
+
+### CLI-first drafting
+
+- Agents can inspect assigned channels and assets locally, preview imports and reuse attachments by product and ID.
+- Invalid input leaves no new drafts or assets. Repeating an import preserves edits, removals and sent posts.
+- Import saves drafts only. The owner still approves the exact prepared list before sending.

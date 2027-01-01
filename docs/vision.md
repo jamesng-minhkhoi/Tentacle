@@ -10,11 +10,11 @@ A solo builder running multiple products. v1 has exactly one user: me. **Threads
 
 ## What Tentacle is
 - **A central space organised by product.** I pick a product first, and everything about it is inside: its socials, growth, development and revenue.
-- **Content generation** inside Socials, the key feature: I'm not good at marketing, so I borrow visual formats that already work (slideshows, hook + demo videos, memes), remix them for a product by picking 1 of 3 variants at a time, and keep what I learn as hooks and rules for each channel. Knowledge groups product facts, limits and quotes by topic. Formats holds my tone, rules and hooks. I can keep a habit across channels or limit it to one. Posts are made from my product's real assets (icon, screenshots, art, photos) and written in my voice.
+- **Writing posts.** I can write by hand in Socials or ask my agent to use the CLI. It reads product Knowledge, tone, rules and hooks, checks channel limits and attaches saved assets. I review drafts before anything goes out.
 - **Places:** one list of where each product can be promoted, with what to post there and what I already did. I post myself (2026-12-28).
 - **A content scheduler** inside Socials: queue the post and Buffer publishes it.
 - **A `tentacle` command** so Claude can do the everyday work for me: look at numbers, save drafts and facts, and line up a week of posts. Nothing goes out until I say yes to that exact list (2026-12-29).
-- **Formats** are shared across products. I can build and preview a format for Threads, Reddit, X, YouTube or LinkedIn. Each product keeps its own hooks and rules for all or some formats on one channel. Remix writes only for Threads, grouping ordered parts into posts and the hooks and rules that fit (2026-12-28).
+- **Formats** are shared across products. I can build and preview a format for Threads, Reddit, X, YouTube or LinkedIn. Each product keeps its own hooks and rules for all or some formats on one channel. Starting a post from a format keeps its name and grouping and leaves the words to me or my agent.
 - **In v1, seven Threads formats:** thread with a list, four apps I use, maker story, one question, honest confession, screenshot with one line, unpopular opinion. Tentacle never makes up a fact, a number or a story: it leaves a blank for me to fill. Slideshows and video come later (decided 2026-12-23).
 - **Posts in any language.** Each product has its own languages, and every post has one. Formats work in every language; a tone line, rule or hook can be kept to some. One picture can have a version per language, times follow the reader's time zone, and results compare by language, format and hook (2026-12-29).
 - **An overview per product** that shows what's going on with it.

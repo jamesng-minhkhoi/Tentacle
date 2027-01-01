@@ -2,6 +2,7 @@ import { activeLanguage, languageOf } from "@/lib/languages";
 import { partsOf } from "@/lib/thread";
 import type { Channel, Draft, MediaItem, PostPart } from "@/lib/types";
 import { UserError } from "@/server/action";
+import { assetMedia } from "@/server/asset-import";
 import { topicList } from "@/server/db/knowledge";
 import { listProductChannels } from "@/server/db/products";
 import { hideDraft, openDraft, writeDraft } from "@/server/drafts";
@@ -14,7 +15,7 @@ import { draftText, draftView, shortId } from "./show";
 
 const words = { text: { type: "string" }, file: { type: "string" } } as const;
 const postOptions = {
-  ...words, channel: { type: "string", multiple: true }, image: { type: "string", multiple: true }, join: { type: "boolean" },
+  ...words, asset: { type: "string", multiple: true }, channel: { type: "string", multiple: true }, image: { type: "string", multiple: true }, join: { type: "boolean" },
   language: { type: "string" }, format: { type: "string" }, hook: { type: "string" },
 } as const;
 
@@ -22,19 +23,20 @@ const postOptions = {
 const cutParts = (text: string) => text.replace(/\r\n?/g, "\n").split(/^[ \t]*---[ \t]*$/m).map((t) => t.trim()).filter(Boolean);
 
 /** "photo.png" goes on the first part, "2:photo.png" on the second. */
-async function readImages(values: string[], parts: number) {
+async function readImages(values: string[], parts: number, product?: string) {
   const found = values.map((value) => {
     const [, part = "1", path] = /^(?:(\d+):)?(.+)$/.exec(value) ?? [];
     if (!path || Number(part) < 1 || Number(part) > parts) throw new UserError(`There is no part ${part} for ${path ?? value}. This post has ${parts}.`);
     return { part: Number(part) - 1, path };
   });
   const images: { part: number; media: MediaItem }[] = [];
-  for (const { part, path } of found) images.push({ part, media: await saveMedia(await readBytes(path)) });
+  for (const { part, path } of found) images.push({ part, media: product ? await assetMedia(product, path) : await saveMedia(await readBytes(path)) });
   return images;
 }
 
-async function withImages(parts: PostPart[], values: string[]) {
-  const images = await readImages(values, parts.length);
+async function withImages(parts: PostPart[], values: Values, product: string) {
+  const assets = await readImages(asList(values.asset), parts.length, product);
+  const images = [...assets, ...await readImages(asList(values.image), parts.length)];
   return parts.map((p, i) => ({ ...p, media: [...p.media, ...images.filter((m) => m.part === i).map((m) => m.media)] }));
 }
 
@@ -46,14 +48,14 @@ async function reply(draft: Draft, did: string) {
 }
 
 const draftAdd: Command = {
-  usage: "draft add <product> (--text <words> | --file <path or ->) [--channel threads] [--image [part:]<path>] [--join] [--language vi] [--format <name>] [--hook <words>]",
+  usage: "draft add <product> (--text <words> | --file <path or ->) [--channel threads] [--asset [part:]<id>] [--image [part:]<path>] [--join] [--language vi] [--format <name>] [--hook <words>]",
   about: "Save a draft. A line with only --- starts the next part of a thread", options: postOptions,
   async run([name], values) {
     const product = await findProduct(name);
     const texts = cutParts(need(await readWords(asText(values.text), asText(values.file)) ?? undefined, "the words, with --text or --file", draftAdd));
     if (!texts.length) throw new UserError("There are no words in this post.");
     const channels = pickChannels(await listProductChannels(product.id), asList(values.channel));
-    const parts = await withImages(texts.map((text) => ({ text, media: [] })), asList(values.image));
+    const parts = await withImages(texts.map((text) => ({ text, media: [] })), values, product.id);
     return reply(await writeDraft({
       id: null, productId: product.id, parts, channelIds: channels.map((c) => c.id), joined: joinedFor(channels, values.join === true),
       language: asText(values.language) ?? languageOf(texts.join("\n")) ?? activeLanguage(product), formatName: asText(values.format) ?? null, hook: asText(values.hook) ?? null,
@@ -77,7 +79,7 @@ function newChannels(draft: Draft, mine: Channel[], values: Values) {
 }
 
 const draftEdit: Command = {
-  usage: "draft edit <product> <id> [--text <words> | --file <path or ->] [--channel threads] [--image [part:]<path>] [--no-images] [--join] [--language vi] [--format <name>] [--hook <words>]",
+  usage: "draft edit <product> <id> [--text <words> | --file <path or ->] [--channel threads] [--asset [part:]<id>] [--image [part:]<path>] [--no-images] [--join] [--language vi] [--format <name>] [--hook <words>]",
   about: "Change a draft. What you leave out stays as it is", options: { ...postOptions, "no-images": { type: "boolean" } },
   async run([name, id], values) {
     const product = await findProduct(name);
@@ -86,7 +88,7 @@ const draftEdit: Command = {
     if (text === null && Object.keys(values).every((k) => k === "json")) throw new UserError(`Nothing to change.\nUse it like this: tentacle ${draftEdit.usage}`);
     const texts = text === null ? null : cutParts(text);
     if (texts?.length === 0) throw new UserError("There are no words in this post. To remove it: tentacle draft remove <product> <id>");
-    const parts = await withImages(newParts(draft, texts, values["no-images"] === true), asList(values.image));
+    const parts = await withImages(newParts(draft, texts, values["no-images"] === true), values, product.id);
     const meta = {
       ...(values.language !== undefined && { language: asText(values.language) ?? null }),
       ...(values.format !== undefined && { formatName: asText(values.format) ?? null }),

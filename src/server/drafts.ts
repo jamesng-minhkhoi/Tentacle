@@ -44,7 +44,7 @@ function draftMeta(input: DraftInput, before: Draft | null) {
   };
 }
 
-export async function writeDraft(input: DraftInput): Promise<Draft> {
+export async function buildDraft(input: DraftInput): Promise<Draft> {
   const before = input.id === null ? null : await openDraft(input.id);
   const productId = before?.productId ?? await readProductId(input.productId);
   const product = await getProduct(productId);
@@ -58,8 +58,13 @@ export async function writeDraft(input: DraftInput): Promise<Draft> {
   const draft: Draft = {
     id: before?.id ?? newId(), productId, ...words, title: retitle(before, words.caption),
     channelIds, joined: (await readChannels(input.joined, productId)).filter((c) => channelIds.includes(c)),
-    ...meta, remixId: before?.remixId ?? null, createdAt: before?.createdAt ?? now, updatedAt: now,
+    ...meta, createdAt: before?.createdAt ?? now, updatedAt: now,
   };
+  return draft;
+}
+
+export async function writeDraft(input: DraftInput): Promise<Draft> {
+  const draft = await buildDraft(input);
   await saveDraft(draft);
   return draft;
 }

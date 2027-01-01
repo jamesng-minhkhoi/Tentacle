@@ -2,10 +2,10 @@ import "server-only";
 import { mediaFromAsset, pickAssetVersion } from "@/lib/asset-versions";
 import { activeLanguage } from "@/lib/languages";
 import type { PostMedia } from "@/lib/threads-limits";
-import { asksOf } from "@/lib/remix-post";
+import { partsFor, postGroups } from "@/lib/composer";
 import { partsOf } from "@/lib/thread";
 import type { Asset, Channel, MediaItem, PostPart, PostState, Product } from "@/lib/types";
-import { getAsset, getRemix, listAssets, listMemory } from "@/server/db/create";
+import { getAsset, listFormats, listAssets, listMemory } from "@/server/db/create";
 import { listDrafts, listGroup } from "@/server/db/posts";
 import { channelLabel, failureText, groupPosts } from "./groups";
 import { withSizes } from "@/server/draft-input";
@@ -18,7 +18,7 @@ export type ComposerData = {
   mode: "new" | "draft" | "post"; /** Draft id, or group id for a post. */ id: string | null;
   parts: EditorPart[]; channelIds: string[]; /** Channels that get every part as one post. */ joined: string[];
   language: string; formatName: string | null; hook: string | null;
-  /** The question behind each blank, when Remix wrote the post. */ asks: Record<string, string>; when: ComposerWhen; state: PostState | null; failure: string | null; retryIds: string[];
+  when: ComposerWhen; state: PostState | null; failure: string | null; retryIds: string[];
 };
 export type Params = Record<string, string | string[] | undefined>;
 
@@ -34,7 +34,7 @@ function defaultChannels(channels: Channel[]) {
 const withFiles = (parts: PostPart[]): Promise<EditorPart[]> => Promise.all(parts.map(async (p) => ({ ...p, media: await withSizes(p.media) })));
 
 const blank = (channelIds: string[], language: string): ComposerData =>
-  ({ mode: "new", id: null, parts: [{ text: "", media: [] }], channelIds, joined: [], language, formatName: null, hook: null, asks: {}, when: { mode: "queue" }, state: null, failure: null, retryIds: [] });
+  ({ mode: "new", id: null, parts: [{ text: "", media: [] }], channelIds, joined: [], language, formatName: null, hook: null, when: { mode: "queue" }, state: null, failure: null, retryIds: [] });
 
 async function fromPost(groupId: string, product: Product, channels: Channel[]): Promise<ComposerData | null> {
   const posts = (await listGroup(groupId)).filter((p) => p.productId === product.id && ["scheduled", "sending", "failed"].includes(p.state));
@@ -42,7 +42,7 @@ async function fromPost(groupId: string, product: Product, channels: Channel[]):
   if (!group) return null;
   return {
     mode: "post", id: group.id, parts: await withFiles(partsOf(group.first)), channelIds: posts.map((p) => p.channelId), joined: posts.flatMap((p) => (p.joined ? [p.channelId] : [])),
-    language: group.first.language ?? activeLanguage(product), formatName: group.first.formatName ?? null, hook: group.first.hook ?? null, asks: {},
+    language: group.first.language ?? activeLanguage(product), formatName: group.first.formatName ?? null, hook: group.first.hook ?? null,
     when: { mode: "schedule", dueAt: group.at }, state: group.state, failure: group.state === "failed" ? failureText(group, channels) : null,
     retryIds: posts.filter((p) => p.state === "failed").map((p) => p.id),
   };
@@ -52,11 +52,10 @@ async function fromDraft(id: string, product: Product, channels: Channel[]): Pro
   const draft = (await listDrafts(product.id)).find((d) => d.id === id);
   if (!draft) return null;
   const kept = draft.channelIds.filter((c) => channels.some((x) => x.id === c));
-  const remix = draft.remixId ? await getRemix(draft.remixId) : null;
   return {
     ...blank(kept.length ? kept : defaultChannels(channels), draft.language ?? activeLanguage(product)), mode: "draft", id,
     parts: await withFiles(partsOf(draft)), joined: draft.joined.filter((c) => kept.includes(c)),
-    formatName: draft.formatName ?? null, hook: draft.hook ?? null, asks: remix ? asksOf(remix) : {},
+    formatName: draft.formatName ?? null, hook: draft.hook ?? null,
   };
 }
 
@@ -82,5 +81,14 @@ export async function loadComposer(params: Params, product: Product, channels: C
     return item ? { ...blank(defaultChannels(channels), activeLanguage(product)), parts: [{ text: item.text, media: [] }] } : null;
   }
   if (get("compose") !== "new") return null;
-  return { ...blank(defaultChannels(channels), activeLanguage(product)), when: at > Date.now() ? { mode: "schedule", dueAt: at } : { mode: "queue" } };
+  const data = blank(defaultChannels(channels), activeLanguage(product));
+  const formatId = get("format");
+  if (formatId) {
+    const format = (await listFormats()).find(f => f.id === formatId);
+    if (!format) return null;
+    data.formatName = format.name;
+    const groups = postGroups(partsFor(format));
+    if (groups.length) data.parts = groups.map(() => ({ text: "", media: [] }));
+  }
+  return { ...data, when: at > Date.now() ? { mode: "schedule", dueAt: at } : { mode: "queue" } };
 }

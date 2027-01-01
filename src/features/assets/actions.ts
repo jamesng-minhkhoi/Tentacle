@@ -3,12 +3,11 @@ import type { VersionPick } from "@/lib/asset-versions";
 import type { Asset, Result } from "@/lib/types";
 import { act, UserError } from "@/server/action";
 import { addAssetVersion, listVersions, pickVersionForLanguage, relabelAssetVersion, removeAssetVersion, setPictureRemoved, undoAddAssetVersion, undoRelabelAssetVersion, undoRemoveAssetVersion, type AddedVersion, type RemovedVersion } from "@/server/assets";
-import { newId } from "@/server/db";
+import { saveFile } from "@/server/asset-import";
 import { getAsset, saveAsset, setAssetRemoved } from "@/server/db/create";
 import { getProduct } from "@/server/db/products";
-import { saveMedia } from "@/server/media";
 import { readFolderImage, scanFolder } from "@/server/scan";
-import { guessKind, isKind, nameFromFile } from "./labels";
+import { isKind } from "./labels";
 
 const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 
@@ -16,16 +15,6 @@ async function productOf(id: unknown) {
   const product = typeof id === "string" ? await getProduct(id) : null;
   if (!product) throw new UserError("That product isn't here anymore.");
   return product;
-}
-
-async function saveFile(productId: string, fileName: string, bytes: Buffer, source: string): Promise<string> {
-  const media = await saveMedia(bytes);
-  const asset: Asset = {
-    id: newId(), productId, kind: guessKind(fileName, media.mime), name: nameFromFile(fileName), file: media.file, mime: media.mime,
-    width: media.width, height: media.height, text: null, source, usedCount: 0, createdAt: Date.now(),
-  };
-  await saveAsset(asset);
-  return asset.id;
 }
 
 /** One file per call, so one bad file never stops the others. */

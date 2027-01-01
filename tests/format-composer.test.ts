@@ -3,10 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { channelNames } from "@/lib/channels";
-import { firstLineOf } from "@/lib/remix-rules";
-import { replySchemas } from "@/lib/remix-reply";
 import { exampleText, ordered, partsFor, postAnchor, postExamples, postGroups, reinsert, togglePost } from "@/lib/composer";
-import { buildPrompt } from "@/lib/remix-prompt";
 import { starterFormats } from "@/lib/starter-formats";
 
 mock.module("server-only", () => ({}));
@@ -89,7 +86,7 @@ test("scopes reject empty, cross-channel, duplicate, missing, oversized and remo
   await setFormatRemoved(id, false);
 });
 
-test("prompt honors edited starter parts, applicable hooks and rules across reseeding", async () => {
+test("memory honors edited starter parts, applicable hooks and rules across reseeding", async () => {
   const id = "starter-thread";
   const [first, second, last] = partsFor(starterFormats[0]);
   const parts = [{ ...first, label: "Opening", hint: "Start gently", example: "quiet words" }, second, last];
@@ -99,22 +96,14 @@ test("prompt honors edited starter parts, applicable hooks and rules across rese
   expect(format).toMatchObject({ name: "My list", parts, edited: true });
   await addMemory("one", "hook", "Excluded opener", "threads", ["starter-question"]);
   const memory = await memoryPrompt("one", "threads", id);
-  const prompt = buildPrompt({ memory, format, product: { name: "Demo", siteUrl: null }, round: "direction", asset: null, pictures: [], steering: null,
-    session: { id: "r", productId: "one", formatId: id, assetId: null, rounds: [], learned: [], draftId: null, createdAt: 1, updatedAt: 1,
-      brief: { story: null, answers: {}, kept: null, facts: [] } } });
-  for (const word of ["exactly 2", "Opening", "Start gently", "quiet words", "short list", "store link", "No quote cards"]) expect(prompt).toContain(word);
-  expect(prompt).toContain("Never invent a person, story, quote or number");
-  expect(prompt).toContain("Never claim to be the only, first or best");
-  expect(prompt).toContain("one per post");
-  expect(prompt).toContain("Short list");
-  expect(prompt).not.toContain("Excluded opener");
+  expect(memory).not.toContain("Excluded opener");
   const other = await memoryPrompt("one", "threads", "starter-question");
   expect(other).not.toContain("short list");
   expect(other).not.toContain("store link");
   expect(other).toContain("No quote cards");
 });
 
-test("the starter groups three editable parts into two posts and keeps the list after a hook change", () => {
+test("the starter groups three editable parts into two posts", () => {
   const format = starterFormats[0];
   const parts = partsFor(format);
   expect(parts.map(p => p.place)).toEqual(["Part 1", "Part 1", "Part 2"]);
@@ -126,10 +115,6 @@ test("the starter groups three editable parts into two posts and keeps the list 
   expect(exampleText(empty)).toBe(parts[0].example);
   expect(examples.map(p => p.example)).toEqual(format.example.split("\n\n"));
   expect(exampleText(parts)).toBe(format.example);
-  expect(firstLineOf(examples[0].example, true).rest).toBe("\n" + parts[1].example);
-  expect(replySchemas.direction(postGroups(parts).length)).toMatchObject({
-    properties: { moment: { properties: { parts: { minItems: 2, maxItems: 2 } } } },
-  });
   expect(postGroups(partsFor({ ...format, id: "legacy" }))).toHaveLength(3);
 });
 

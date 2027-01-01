@@ -11,7 +11,7 @@ docs/prd/<feature>/
 ## What gets built
 Nothing gets built until I have a real use for it today.
 
-- **Now:** register a product and see its overview, connect Buffer, Socials (remix posts from formats using the product's assets and my voice, queue them, see what's going out) Growth (Search) and Places (where to promote each product). No autopilots/workflows yet.
+- **Now:** register a product and see its overview, connect Buffer, Socials (draft posts from formats using the product's assets and my voice, queue them, see what's going out) Growth (Search) and Places (where to promote each product). No autopilots/workflows yet.
 - **Later:** everything else. These folders are notes, not a backlog, and have no order or date.
 - **Moving something to Now:** I can name the last time I needed it and what I did instead. Even then, build only the requirements that case needs.
 
@@ -24,7 +24,7 @@ By product, not by domain.
 - **Inside Growth:** Search. Later, Workflows, with Approvals and Quality checks as parts of it. Not a separate module for now. Pending approvals from all products also surface on Home.
 
 ## Key feature
-- [Content generation](socials/content-generation/requirements.md): visual-first: format bank (20 starters), remix, hooks and rules per channel, knowledge, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
+- [Content generation](socials/content-generation/requirements.md): shared formats, CLI draft imports, hooks and rules per channel, knowledge, assets, voice. Based on [Fastlane research](../research/fastlane.md) (approved 2026-12-17)
 
 ## How we work
 1. Discuss and design first. The design canvas and these docs are updated in the same pass as any decision.
@@ -65,7 +65,7 @@ Rules for every feature that reads another service: [performance requirements](p
 - Quality checks layout: comparison table + promotion gate (2026-12-08)
 - Publishing goes through the Buffer API, behind a swappable publisher interface; posts carry images or video. UI adapts Buffer: queue with slots, calendar, one composer (2026-12-17)
 - Every overview page leads with charts: Home, product, Socials, Development, Revenue (2026-12-17)
-- Remix is pick 1 of 3, in rounds (direction, hook, look). Picks build each product's facts and its rules for the channel. No swiping, no big grids (2026-12-17)
+- Agents use the CLI to check channels, reuse assets and save drafts. Sending still requires approval of the exact list.
 - Few actions per screen: clickable cards, one primary action, the rest appears on demand. Rules in [guidelines](../design-system/guidelines.md#few-actions-per-screen) (2026-12-17)
 - Optimistic UI with Undo on every change; no "Are you sure?" where undo is possible. Rules in [guidelines](../design-system/guidelines.md#optimistic-with-undo) (2026-12-17)
 - The sidebar is a folder tree: lines and folder icons show what belongs where, everything is open until I close a folder, and Socials itself opens its overview, so there is no separate Overview row (2026-12-23)
@@ -73,7 +73,7 @@ Rules for every feature that reads another service: [performance requirements](p
 - No Sent page. The calendar is a month: sent posts show their views, and open to their numbers, words and link (2026-12-23)
 - Each product has Assets (the real media posts are made from) and a Voice (how it writes, in Formats › Writing rules since 2026-12-28) (2026-12-17)
 - What is true about a product is separate from how to write for a channel. Knowledge groups facts by topic. Formats has a channel switch and holds tone, rules and hooks. Taste is gone (2026-12-27)
-- What's working is a signal inside an existing screen with one action (Remix this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
+- What's working is a signal inside an existing screen with one action (Write another like this). "Do more of this" as its own feature or screen was rejected. Placement not picked yet (2026-12-17)
 - No Moments page. Things worth posting about (a sale, a release, a review) show in Knowledge and start a post from there (2026-12-17, moved from Assets 2026-12-27)
 
 Current plans: [Knowledge by topic](../plans/2026-12-28-knowledge-topics.md) (approved 2026-12-28), [format composer](../plans/2026-12-28-format-composer.md) (approved 2026-12-28), [formats by channel, and Knowledge](../plans/2026-12-27-formats-by-channel.md) (approved 2026-12-27) and [v1 architecture and implementation](../plans/2026-12-17-v1-architecture.md) (draft, awaiting approval)

@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Posts moved from Growth to Socials on 2026-12-23. Only Search stayed.
   redirects: async () => [
+    { source: "/p/:product/socials/remix", destination: "/p/:product/socials/formats", permanent: false },
     // Sent posts are in the calendar since 2026-12-23.
     { source: "/p/:product/socials/sent", destination: "/p/:product/socials/calendar", permanent: false },
     // Taste and Voice became Knowledge on 2026-12-27.

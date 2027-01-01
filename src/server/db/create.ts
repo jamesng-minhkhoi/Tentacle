@@ -1,9 +1,9 @@
 import "server-only";
 import { isChannelName, type ChannelName } from "@/lib/channels";
-import type { Asset, AssetKind, Format, FormatType, Learned, MemoryItem, MemoryPart, PostingHours, RemixSession } from "@/lib/types";
+import type { Asset, AssetKind, Format, FormatType, MemoryItem, MemoryPart, PostingHours } from "@/lib/types";
 import { all, json, num, one, run, text, type Row } from ".";
 
-const toAsset = (r: Row): Asset => ({
+export const toAsset = (r: Row): Asset => ({
   topic: text(r.topic), language: text(r.language), versionOf: text(r.version_of),
   id: String(r.id), productId: String(r.product_id), kind: String(r.kind) as AssetKind, name: String(r.name), file: text(r.file), mime: text(r.mime),
   width: num(r.width), height: num(r.height), text: text(r.text), source: String(r.source), usedCount: Number(r.used_count), createdAt: Number(r.created_at),
@@ -17,15 +17,17 @@ export async function getAsset(id: string) {
   return row && toAsset(row);
 }
 
-export const saveAsset = (a: Asset) =>
-  run(
-    `INSERT INTO asset (id, product_id, kind, name, file, mime, width, height, text, source, used_count, language, version_of, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, name=excluded.name, text=excluded.text, used_count=excluded.used_count,
+export const insertAsset = (a: Asset) => ({
+  sql: `INSERT INTO asset (id, product_id, kind, name, file, mime, width, height, text, source, used_count, language, version_of, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  args: [a.id, a.productId, a.kind, a.name, a.file, a.mime, a.width, a.height, a.text, a.source, a.usedCount, a.language ?? null, a.versionOf ?? null, a.createdAt],
+});
+
+export const saveAsset = (a: Asset) => {
+  const { sql, args } = insertAsset(a);
+  return run(sql + ` ON CONFLICT(id) DO UPDATE SET kind=excluded.kind, name=excluded.name, text=excluded.text, used_count=excluded.used_count,
      language=CASE WHEN ? THEN excluded.language ELSE asset.language END,
-     version_of=CASE WHEN ? THEN excluded.version_of ELSE asset.version_of END`,
-    [a.id, a.productId, a.kind, a.name, a.file, a.mime, a.width, a.height, a.text, a.source, a.usedCount, a.language ?? null, a.versionOf ?? null, a.createdAt,
-      Number(a.language !== undefined), Number(a.versionOf !== undefined)],
-  );
+     version_of=CASE WHEN ? THEN excluded.version_of ELSE asset.version_of END`, [...args, Number(a.language !== undefined), Number(a.versionOf !== undefined)]);
+};
 
 export const setAssetLanguage = (id: string, language: string | null) => run("UPDATE asset SET language = ? WHERE id = ?", [language, id]);
 export const setAssetVersionOf = (id: string, versionOf: string | null) => run("UPDATE asset SET version_of = ? WHERE id = ?", [versionOf, id]);
@@ -104,26 +106,3 @@ export const setFormatLanguages = (id: string, languages: string[] | null) =>
   run("UPDATE format SET languages = ? WHERE id = ?", [languages?.length ? JSON.stringify(languages) : null, id]);
 
 export const setFormatRemoved = (id: string, removed: boolean) => run("UPDATE format SET removed_at = ? WHERE id = ?", [removed ? Date.now() : null, id]);
-
-const readLessons = (value: unknown): Learned[] =>
-  json<Array<{ part: string; text: string; evidence: string }>>(value).map((l) => ({
-    ...l,
-    part: l.part === "context" ? "context" : "rule",
-  }));
-
-const toRemix = (r: Row): RemixSession => ({
-  id: String(r.id), productId: String(r.product_id), formatId: String(r.format_id), assetId: text(r.asset_id), rounds: json(r.rounds),
-  learned: readLessons(r.learned), draftId: text(r.draft_id), brief: json(r.brief), createdAt: Number(r.created_at), updatedAt: Number(r.updated_at),
-});
-
-export async function getRemix(id: string) {
-  const row = await one("SELECT * FROM remix_session WHERE id = ?", [id]);
-  return row && toRemix(row);
-}
-
-export const saveRemix = (s: RemixSession) =>
-  run(
-    `INSERT INTO remix_session (id, product_id, format_id, asset_id, rounds, learned, draft_id, created_at, updated_at, brief) VALUES (?,?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET rounds=excluded.rounds, learned=excluded.learned, draft_id=excluded.draft_id, brief=excluded.brief, updated_at=excluded.updated_at`,
-    [s.id, s.productId, s.formatId, s.assetId, JSON.stringify(s.rounds), JSON.stringify(s.learned), s.draftId, s.createdAt, s.updatedAt, JSON.stringify(s.brief)],
-  );

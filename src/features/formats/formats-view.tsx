@@ -96,8 +96,8 @@ function headerAction({ library, productId, channel, items, others, slug, curren
   library: boolean; productId: string; channel: ChannelName; items: MemoryItem[]; others: Named[]; slug: string; current?: Item;
 }) {
   if (library) return <CopyChannelMenu productId={productId} channel={channel} items={items} others={others} />;
-  if (channel !== "threads") return <Text variant="small" tone="secondary">Tentacle writes for Threads today. Writing for {channelLabels[channel]} comes next.</Text>;
-  return current && <Button variant="primary" href={`/p/${slug}/socials/remix?format=${encodeURIComponent(current.id)}`}>Write a post with this</Button>;
+  if (channel !== "threads") return <Text variant="small" tone="secondary">Use the CLI to draft for {channelLabels[channel]} with this format.</Text>;
+  return current && <Button variant="primary" href={`/p/${slug}/socials/queue?compose=new&format=${encodeURIComponent(current.id)}`}>Write a post with this</Button>;
 }
 
 export function FormatsView(props: Props) {

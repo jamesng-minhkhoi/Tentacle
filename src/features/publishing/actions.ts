@@ -61,7 +61,7 @@ export async function readTimesAction(channelIds: string[], except: string | nul
 export const syncAction = async (force = false): Promise<Result<{ syncedAt: number | null; error: string | null }>> =>
   act(() => syncPosts({ force: force === true }));
 
-/** Adds a version of an asset picture for the post's language from Composer or Remix. */
+/** Adds a version of an asset picture for the post's language from Composer. */
 export async function addLanguagePictureAction(rootId: string, form: FormData, language: string): Promise<Result<AddedVersion>> {
   return act(async () => {
     const file = form.get("file");
