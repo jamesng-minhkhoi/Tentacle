@@ -27,7 +27,7 @@ seed.close();
 
 process.env.TENTACLE_DATA_DIR = dir;
 process.env.TENTACLE_FAKE_BUFFER_URL = fake.url;
-const { all } = await import("@/server/db");
+const { all, run } = await import("@/server/db");
 const { getAsset, listAssets, listMemory, saveAsset, saveMemory } = await import("@/server/db/create");
 const { getDraft, getPost } = await import("@/server/db/posts");
 const { assignChannel, getProduct } = await import("@/server/db/products");
@@ -125,6 +125,8 @@ test("asset versions add, replace with undo, relabel, remove root promotes sibli
   expect((await getAsset(added.asset.id))?.versionOf).toBe("root-img");
   const relabeled = await relabelAssetVersion(added.asset.id, "ja");
   expect(relabeled.asset.language).toBe("ja");
+  // An earlier individually hidden version can have the same or newer clock value.
+  await run("UPDATE asset SET removed_at=? WHERE id=?", [Date.now() + 10_000, replaced.asset.id]);
   const hidden = await setPictureRemoved("root-img", true);
   expect(hidden.length).toBeGreaterThanOrEqual(2);
   expect((await listAssets("p1")).filter((a) => a.id === "root-img" || a.id === added.asset.id)).toHaveLength(0);

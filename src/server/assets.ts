@@ -181,9 +181,12 @@ export async function setPictureRemoved(id: string, removed: boolean): Promise<s
   const rootId = rootIdOf(asset);
   const rows = await all("SELECT id, removed_at FROM asset WHERE id = ? OR version_of = ?", [rootId, rootId]);
   // Versions hidden on their own before this stay hidden, so only what went with the picture comes back.
-  const hiddenAt = Number(rows.find((r) => String(r.id) === rootId)?.removed_at ?? 0);
-  const ids = rows.filter((r) => (removed ? r.removed_at === null : Number(r.removed_at ?? 0) >= hiddenAt)).map((r) => String(r.id));
-  // One time for all of them, so they come back together.
-  if (ids.length) await run(`UPDATE asset SET removed_at = ? WHERE id IN (${ids.map(() => "?").join(",")})`, [removed ? Date.now() : null, ...ids]);
+  const hiddenAt = rows.find((r) => String(r.id) === rootId)?.removed_at;
+  if (!removed && (hiddenAt === null || hiddenAt === undefined)) return [];
+  const ids = rows.filter((r) => (removed ? r.removed_at === null : r.removed_at === hiddenAt)).map((r) => String(r.id));
+  // Keep the group tombstone distinct from earlier individual removals, even in the
+  // same millisecond or after a clock adjustment. Restore only this exact group.
+  const stamp = removed ? Math.max(Date.now(), ...rows.map((r) => Number(r.removed_at ?? 0) + 1)) : null;
+  if (ids.length) await run(`UPDATE asset SET removed_at = ? WHERE id IN (${ids.map(() => "?").join(",")})`, [stamp, ...ids]);
   return ids;
 }
