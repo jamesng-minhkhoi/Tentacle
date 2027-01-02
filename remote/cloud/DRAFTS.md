@@ -23,7 +23,7 @@ tentacle cloud drafts petio --action import --file posts.json --request-key impo
 The cloud manifest omits channels or uses an empty array; joined/publishing channels are rejected. Each entry has a deterministic draft ID; one stable request key yields per-entry idempotency keys. Preview validates the whole manifest, exact catalog formats, placeholders and attachment scope, then verifies private media with HEAD. The Worker resolves IDs to actual existing schema basenames and MIME, requires a verified product-scoped D1/R2 mapping, validates R2 metadata, and fences mapping identity before insert. Callers cannot supply filenames, paths, new asset bytes or publish instructions. Existing multipart data is not overwritten. Since network batches may be interrupted, apply reports confirmed IDs on failure; retry the identical manifest and request key. A preview is not publication readiness. No hidden local fallback.
 
 ## Reproduce (Node 24 + pinned Bun, generated fixtures only)
-From repo root with existing locked packages and `cd remote/cloud/tests && npm ci`:
+The cloud proof package has its own committed npm lockfile and TypeScript project. Root Next.js type checking covers the application and excludes only this separate proof package. Run both gates from repo root: `bun run typecheck` and `(cd remote/cloud/tests && npm ci && npm run typecheck)`. Keep this cloud proof gate required when changing cloud functionality. Then, from repo root:
 ```sh
 bun build remote/cloud/tests/drafts-proof.ts --target=node --format=esm --external miniflare --external 'next/*' --external server-only --external sharp --conditions react-server --outfile remote/cloud/tests/.drafts-proof.generated.mjs
 # Node ESM requires the Next package's extension-bearing subpath.

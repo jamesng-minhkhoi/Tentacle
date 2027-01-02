@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "typecheck": "../../../node_modules/.bin/tsc -p tsconfig.json"
+  },
   "dependencies": {
     "miniflare": "5.20261207.1"
   }
