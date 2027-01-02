@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { installCommand } from "./deploy/command";
+import { seedDependencyCache } from "./deploy/dependency-cache";
 import { isServiceLoaded, resolveBinary, restartService, writePlistIfChanged } from "./deploy/launchd";
 import { buildPath, buildPlist } from "./deploy/plist";
 import { makeReleaseId, pruneReleases, readCurrentTarget, swapSymlinkAtomic, waitForHealth } from "./deploy/releases";
@@ -91,8 +92,12 @@ async function main() {
   mkdirSync(logsDir, { recursive: true, mode: 0o700 });
   mkdirSync(launchAgentsDir, { recursive: true });
 
+  const previous = readCurrentTarget(currentLink);
   try {
     await unpackHead(releaseDir);
+    if (await seedDependencyCache(releasesDir, previous, releaseDir)) {
+      process.stdout.write("Seeded dependencies from previous immutable release; verifying frozen lock.\n");
+    }
     await runChecked([bunPath, "install", "--frozen-lockfile"], releaseDir);
     await runChecked([bunPath, "run", "build"], releaseDir);
   } catch (error) {
@@ -109,7 +114,6 @@ async function main() {
     ? writePlistIfChanged(tunnelPlistPath, buildTunnelPlist(tokenPath, join(logsDir, "tunnel.log")))
     : false;
 
-  const previous = readCurrentTarget(currentLink);
   swapSymlinkAtomic(currentLink, releaseDir);
   await restartService(domain, APP_LABEL, appPlistPath);
 

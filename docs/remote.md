@@ -21,6 +21,8 @@ bun run password    # sets a new password and signs out every device
 
 `deploy` builds a separate copy in `~/Library/Application Support/Tentacle-app`, so `bun run dev` and `bun run check` never disturb the live app. If the new copy doesn't answer, the previous one comes back. Logs are in `~/Library/Logs/Tentacle`.
 
+If the current immutable release has identical package.json and bun.lock, deploy may seed its new isolated node_modules using a macOS copy-on-write clone, after checking installed direct package versions and refusing links outside that tree. The normal frozen dependency install and build still run; a mismatch or copy error falls back to the standard install. Neither release shares a writable dependency tree.
+
 ## First setup
 
 1. Create a tunnel and save its token in `~/Library/Application Support/Tentacle-app/tunnel-token`, readable only by you.
