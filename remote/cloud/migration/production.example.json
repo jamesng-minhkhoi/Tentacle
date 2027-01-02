@@ -1,0 +1,15 @@
+{
+  "mode": "disabled",
+  "frozen": false,
+  "cutover": false,
+  "owner": "",
+  "stage": "",
+  "archiveId": "",
+  "runtimeId": "",
+  "bucketId": "",
+  "snapshotPath": "",
+  "mediaRoot": "",
+  "snapshotSha256": "",
+  "mediaManifestSha256": "",
+  "excludedSettingKeys": []
+}

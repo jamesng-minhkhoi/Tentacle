@@ -29,10 +29,10 @@ function assertSource(db,expected){
 // Default deny before SELECT value. Even unknown key names are not printed or logged.
 // Explicit review required to extend this policy; no prefix wildcards or connection/cache/secret settings.
 const settingsPolicy=new Map([["synced-at",v=>typeof v==="string"&&/^\d{1,16}$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>=0]]);
-function approvedSettings(db){
+function approvedSettings(db,excluded=[]){
  const names=db.prepare("SELECT key FROM setting ORDER BY key").all();
- if(names.length>20||names.some(r=>!settingsPolicy.has(r.key)))throw Error("unclassified setting key: export blocked before reading values");
- const rows=names.map(({key})=>db.prepare("SELECT key,value FROM setting WHERE key=?").get(key));
+ if(names.length>1000||names.some(r=>!settingsPolicy.has(r.key)&&!excluded.includes(r.key))||excluded.some(k=>settingsPolicy.has(k)||!names.some(r=>r.key===k)))throw Error("unclassified setting key: export blocked before reading values");
+ const rows=names.filter(r=>settingsPolicy.has(r.key)).map(({key})=>db.prepare("SELECT key,value FROM setting WHERE key=?").get(key));
  if(rows.some(r=>!r||!settingsPolicy.get(r.key)(r.value)))throw Error("allowed setting failed value policy");
  return rows;
 }
@@ -43,10 +43,10 @@ function checkedCell(v,c){
  if(c.type==="REAL"&&typeof v==="number"&&Number.isFinite(v))return v;
  throw Error("unexpected source cell type");
 }
-function verifyRows(table,entry,columns){
+function verifyRows(table,entry,columns,rowLimit){
  if(JSON.stringify(entry.columns)!==JSON.stringify(columns.map(c=>c.name)))throw Error("column parity failed: "+table);
  const primary=columns.map((c,i)=>c.pk?i:-1).filter(i=>i>=0);
- if(!Array.isArray(entry.rows)||entry.rows.length>250)throw Error("fixture row ceiling exceeded");
+ if(!Array.isArray(entry.rows)||entry.rows.length>rowLimit)throw Error("fixture row ceiling exceeded");
  const seen=new Set();
  for(const r of entry.rows){
   if(!Array.isArray(r)||r.length!==columns.length)throw Error("row width mismatch");
@@ -56,11 +56,11 @@ function verifyRows(table,entry,columns){
   seen.add(key);
  }
 }
-export function assertSnapshot(snapshot,expected){
+export function assertSnapshot(snapshot,expected,rowLimit=250){
  if(snapshot.version!==expected.version||snapshot.migrationHash!==expected.migrationHash||snapshot.layoutHash!==expected.layoutHash)throw Error("snapshot schema identity mismatch");
  if(JSON.stringify(Object.keys(snapshot.data))!==JSON.stringify(tables))throw Error("snapshot table inventory mismatch");
- if(tables.reduce((n,name)=>n+snapshot.data[name].rows.length,0)>250)throw Error("fixture row ceiling exceeded");
- for(const name of tables)verifyRows(name,snapshot.data[name],expected.layout.columns[name]);
+ if(tables.reduce((n,name)=>n+snapshot.data[name].rows.length,0)>rowLimit)throw Error("fixture row ceiling exceeded");
+ for(const name of tables)verifyRows(name,snapshot.data[name],expected.layout.columns[name],rowLimit);
  // Importers must re-check the allowlist, even for a snapshot not created by this exporter.
  if(snapshot.data.setting.rows.some(([key,value])=>!settingsPolicy.has(key)||!settingsPolicy.get(key)(value)))throw Error("snapshot setting not approved");
 }
@@ -70,16 +70,16 @@ function selectTable(db,name,columns,settings){
 }
 // Caller supplies an already authorized readonly snapshot adapter; no filesystem path and no
 // production DB opener in this module. Synthetic runner below only supplies generated fixtures.
-export function exportSnapshot(db,expected){
+export function exportSnapshot(db,expected,{rowLimit=250,excluded=[]}={}){
  db.exec("BEGIN");
  try{
   assertSource(db,expected);
-  const settings=approvedSettings(db);
+  const settings=approvedSettings(db,excluded);
   const count=tables.reduce((n,name)=>n+db.prepare("SELECT count(*) n FROM "+ident(name)).get().n,0);
-  if(count>250)throw Error("fixture source row ceiling exceeded");
+  if(count>rowLimit)throw Error("fixture source row ceiling exceeded");
   const data=Object.fromEntries(tables.map(name=>[name,selectTable(db,name,expected.layout.columns[name],settings)]));
   const snapshot={version:expected.version,migrationHash:expected.migrationHash,layoutHash:expected.layoutHash,data};
-  assertSnapshot(snapshot,expected);
+  assertSnapshot(snapshot,expected,rowLimit);
   db.exec("COMMIT");
   return snapshot;
  }catch(error){db.exec("ROLLBACK");throw error;}
@@ -93,7 +93,7 @@ export function withRows(snapshot,name,rows){
  const columns=snapshot.data[name].columns;
  snapshot.data[name]={columns,rows:rows.map(r=>columns.map(c=>r[c]))};
 }
-export async function d1Snapshot(db,expected){
+export async function d1Snapshot(db,expected,rowLimit=250){
  const actual=normalized((await query(db,sourceObjects)).filter(r=>tables.includes(r.tbl_name)));
  if(hash(actual)!==hash(expected.layout.objects))throw Error("target schema object parity failed");
  const data={};
@@ -104,7 +104,7 @@ export async function d1Snapshot(db,expected){
   data[name]={columns:columns.map(c=>c.name),rows:rows.map(r=>columns.map(c=>r[c.name]))};
  }
  const snapshot={version:expected.version,migrationHash:expected.migrationHash,layoutHash:expected.layoutHash,data};
- assertSnapshot(snapshot,expected);
+ assertSnapshot(snapshot,expected,rowLimit);
  if((await query(db,"PRAGMA foreign_key_check")).length)throw Error("target foreign key check failed");
  return snapshot;
 }

@@ -61,7 +61,7 @@ export function localMediaRefs(snapshot){
  for(const r of objects(snapshot,"remix_session"))for(const field of ["rounds","learned","brief"])nestedLegacyMedia(refs,r.product_id,JSON.parse(r[field]));
  return [...refs.values()].sort((a,b)=>a.ref.localeCompare(b.ref));
 }
-function sniff(bytes,ext){
+export function sniff(bytes,ext){
  const b=Buffer.from(bytes);
  if(ext==="png")return b.length>=33&&b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
  if(ext==="jpg")return b.length>=4&&b[0]===255&&b[1]===216;
@@ -83,7 +83,7 @@ export async function inventory(snapshot,readSyntheticBytes){
  }
  return {items,blobs};
 }
-async function verifyObject(bucket,item){
+export async function verifyObject(bucket,item){
  const object=await bucket.get(item.objectKey);
  if(!object||object.size!==item.size||object.customMetadata?.sha256!==item.sha256||object.customMetadata?.product!==item.product||object.httpMetadata?.contentType!==item.mime)throw Error("R2 object metadata mismatch");
  if(sha(Buffer.from(await object.arrayBuffer()))!==item.sha256)throw Error("R2 object checksum mismatch");
