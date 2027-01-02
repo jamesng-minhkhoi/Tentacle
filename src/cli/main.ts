@@ -7,12 +7,13 @@ import { assetCommands } from "./assets";
 import { autopilotCommands } from "./autopilot";
 import { batchCommands } from "./batch";
 import { change } from "./change";
+import { cloudCommands } from "./cloud";
 import { readCommand, type Command } from "./command";
 import { imports } from "./import";
 import { look } from "./look";
 import { placeCommands } from "./places";
 
-const commands: Record<string, Command> = { ...autopilotCommands, ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
+const commands: Record<string, Command> = { ...cloudCommands, ...autopilotCommands, ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
 
 const help = () => [
   "tentacle: run Tentacle from the command line.", "",
@@ -34,7 +35,8 @@ async function answer(args: string[]) {
   if (!words.length || ["help", "--help", "-h"].includes(words[0]) || words.includes("--help")) return { data: { commands: Object.values(commands).map(({ usage, about }) => ({ usage, about })) }, text: help() };
   const name = [words.slice(0, 2).join(" "), words[0]].find((n) => Object.hasOwn(commands, n));
   if (!name) throw new UserError(`There is no command called “${words[0]}”. See them all with: tentacle help`);
-  assertDeployed();
+  // Explicit cloud read commands do not access local DB or local deployment state.
+  if (!Object.hasOwn(cloudCommands, name)) assertDeployed();
   const { values, words: rest } = readCommand(commands[name], words.slice(name.split(" ").length));
   return commands[name].run(rest, values);
 }

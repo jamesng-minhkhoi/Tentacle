@@ -27,6 +27,19 @@ Add `--json` to read an answer in code. Looking is free: Buffer is asked at
 most once an hour. Use `queue --refresh` only when the owner says it is out of
 date, because Buffer's Free plan allows few requests.
 
+## Explicit cloud reads (staged)
+
+The default `tentacle` command remains local. Only when the owner has separately
+configured the private Cloud endpoint and approved secure authentication, use
+`tentacle cloud products --json`, `cloud knowledge <product>`, `cloud formats
+<product> --channel threads --language vi`, `cloud assets <product>` or
+`cloud places <product> --find <words> --all`. All support `--json`.
+With verified media, `cloud assets <product> --download <exact-id> --out <new-file>`
+checks the size and checksum before saving; never overwrites. This read-only
+candidate rejects unconfigured or expired access and never falls back to local.
+No remote draft editing, scheduling, Buffer, provider or publication commands.
+Do not ask for or print the bearer; enrollment is a separate owner-authorized step.
+
 ## Reuse media and import drafts
 
 - Use `tentacle channels <product> --json` for account IDs, connection state, counting, links, media and thread support. Check unknown rules manually.
