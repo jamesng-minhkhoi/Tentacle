@@ -1,6 +1,7 @@
 import { UserError } from "@/server/action";
 import { createCloudClient, loadCloudConfig, type CloudClient } from "./cloud-client";
 import { assets, findCloudProduct, formats, knowledge, listProducts, places } from "./cloud-read";
+import { cloudDrafts, draftOptions } from "./cloud-drafts";
 import type { Command, Reply, Values } from "./command";
 
 type CloudRead = (client: CloudClient, name: string | undefined, values: Values) => Promise<Reply>;
@@ -15,6 +16,7 @@ export function makeCloudCommands(connect: () => Promise<CloudClient>): Record<s
     };
   }
   return {
+    "cloud drafts": command("drafts <product> [--id id] [--action create|update|delete|import --file posts.json --title text --caption text --request-key key --apply]", "Read or explicitly save cloud drafts; preview by default, never publish", draftOptions, async (c, n, v) => cloudDrafts(c, await findCloudProduct(c, n), v)),
     "cloud products": command("products", "List authorized cloud products (read-only)", {}, async (client, name) => {
       if (name !== undefined) throw new UserError("Expected no product.");
       const data = await listProducts(client);

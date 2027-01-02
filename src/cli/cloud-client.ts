@@ -6,7 +6,7 @@ import { UserError } from "@/server/action";
 export type Row = Record<string, unknown>;
 export type CloudConfig = { origin: string; token: string; expiresAt: number };
 export type Transport = (request: Request) => Promise<Response>;
-export type Resource = "knowledge" | "formats" | "assets" | "places" | "topics";
+export type Resource = "knowledge" | "formats" | "assets" | "places" | "topics" | "drafts";
 const idPattern = /^[a-zA-Z0-9_:-]{1,100}$/;
 const invalid = () => new UserError("Cloud returned an invalid or incomplete response.");
 const configError = () => new UserError("Cloud access is not configured. Use the owner-authorized cloud credential handoff.");
@@ -86,13 +86,13 @@ function validId(value: unknown): value is string {
 
 export function createCloudClient(config: CloudConfig, transport: Transport = request => fetch(request)) {
   const { origin, token, expiresAt } = verifyConfig(config, config.origin);
-  async function request(path: string, query?: URLSearchParams, accept = "application/json") {
+  async function request(path: string, query?: URLSearchParams, accept = "application/json", write?: { method: "POST" | "PATCH" | "DELETE"; key: string; body?: Record<string, unknown> }, head = false) {
     if (Date.now() >= expiresAt) throw configError();
     const url = new URL(path, origin);
     if (url.origin !== origin) throw configError();
     if (query) url.search = query.toString();
     try {
-      return await transport(new Request(url, { method: "GET", headers: { authorization: "Bearer " + token, accept }, redirect: "error", signal: AbortSignal.timeout(30_000) }));
+      return await transport(new Request(url, { method: write?.method ?? (head ? "HEAD" : "GET"), headers: { authorization: "Bearer " + token, accept, ...(write ? { "idempotency-key": write.key } : {}), ...(write?.body ? { "content-type": "application/json" } : {}) }, ...(write?.body ? { body: JSON.stringify(write.body) } : {}), redirect: "error", signal: AbortSignal.timeout(30_000) }));
     } catch { throw new UserError("Cloud request failed. No local fallback was used."); }
   }
   const get = async (path: string, query?: URLSearchParams) => responseJson(await request(path, query));
@@ -102,6 +102,27 @@ export function createCloudClient(config: CloudConfig, transport: Transport = re
       const ids = result.map(r => r.id);
       if (!ids.every(validId) || new Set(ids).size !== ids.length) throw invalid();
       return result;
+    },
+    async draft(productId: string, id: string) {
+      if (!validId(productId) || !validId(id)) throw invalid();
+      const data = row(await get("/v1/products/" + productId + "/drafts/" + id));
+      if (data.id !== id) throw invalid();
+      return data;
+    },
+    async writeDraft(productId: string, id: string, method: "POST" | "PATCH" | "DELETE", key: string, body?: Record<string, unknown>) {
+      if (!validId(productId) || !validId(id) || !validId(key)) throw new UserError("Use explicit product, draft ID and request key.");
+      const path = "/v1/products/" + productId + "/drafts" + (method === "POST" ? "" : "/" + id);
+      const response = await request(path, undefined, "application/json", { method, key, body: method === "POST" ? { ...body, id } : body });
+      const data = row(await responseJson(response));
+      if (data.id !== id) throw invalid();
+      return data;
+    },
+    async verifyMedia(productId: string, assetId: string, expected: { size: number; mime: string }) {
+      if (!validId(productId) || !validId(assetId) || !Number.isSafeInteger(expected.size) || expected.size < 1 || expected.size > 32 * 1024 * 1024 ||
+        !["image/png", "image/jpeg", "image/webp", "video/mp4", "video/quicktime"].includes(expected.mime)) throw invalid();
+      const res = await request("/v1/products/" + productId + "/assets/" + assetId, undefined, expected.mime, undefined, true);
+      checkStatus(res);
+      if (res.status !== 200 || res.headers.get("content-type") !== expected.mime || Number(res.headers.get("content-length")) !== expected.size) throw invalid();
     },
     async download(productId: string, assetId: string, expected: { sha256: string; size: number; mime: string }) {
       if (!validId(productId) || !validId(assetId) || !/^[a-f0-9]{64}$/.test(expected.sha256) ||

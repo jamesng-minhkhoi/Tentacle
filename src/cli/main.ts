@@ -35,7 +35,7 @@ async function answer(args: string[]) {
   if (!words.length || ["help", "--help", "-h"].includes(words[0]) || words.includes("--help")) return { data: { commands: Object.values(commands).map(({ usage, about }) => ({ usage, about })) }, text: help() };
   const name = [words.slice(0, 2).join(" "), words[0]].find((n) => Object.hasOwn(commands, n));
   if (!name) throw new UserError(`There is no command called “${words[0]}”. See them all with: tentacle help`);
-  // Explicit cloud read commands do not access local DB or local deployment state.
+  // Explicit cloud commands do not access local DB or local deployment state.
   if (!Object.hasOwn(cloudCommands, name)) assertDeployed();
   const { values, words: rest } = readCommand(commands[name], words.slice(name.split(" ").length));
   return commands[name].run(rest, values);

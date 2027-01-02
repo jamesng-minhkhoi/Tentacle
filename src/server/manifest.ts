@@ -62,7 +62,15 @@ function validKey(value: unknown) {
   return words(value, 200) && value === value.trim() ? value : "";
 }
 
-function post(raw: unknown, i: number, keys: Set<string>, issues: Problem[]) {
+function postChannels(p: Fields, at: string, issues: Problem[], draftOnly: boolean) {
+  const channels = list(draftOnly ? (p.channels ?? []) : p.channels, draftOnly ? 0 : 1, draftOnly ? 0 : 100, at + ".channels", issues);
+  if (draftOnly && p.join === true) issues.push({ path: at, code: "join", message: "Cloud drafts do not select or join publishing channels." });
+  if (!channels.every(c => words(c, 200)) || new Set(channels).size !== channels.length) issues.push({ path: at, code: "channels", message: "Use distinct channel names or IDs." });
+  if (p.join !== undefined && typeof p.join !== "boolean") issues.push({ path: at, code: "join", message: "Expected a boolean." });
+  return channels;
+}
+
+function post(raw: unknown, i: number, keys: Set<string>, issues: Problem[], draftOnly: boolean) {
   const path = `posts[${i}]`;
   const start = issues.length;
   const p = fields(raw, ["key","channels","join","language","format","hook","parts"], path, issues);
@@ -71,9 +79,7 @@ function post(raw: unknown, i: number, keys: Set<string>, issues: Problem[]) {
   for (const issue of issues.slice(start)) issue.path = issue.path.replace(path, () => at);
   if (!key || keys.has(key)) issues.push({ path: at, code: "key", message: "Use a unique key of 1 to 200 characters without surrounding spaces." });
   keys.add(key);
-  const channels = list(p.channels, 1, 100, at + ".channels", issues);
-  if (!channels.every(c => words(c, 200)) || new Set(channels).size !== channels.length) issues.push({ path: at, code: "channels", message: "Use distinct channel names or IDs." });
-  if (p.join !== undefined && typeof p.join !== "boolean") issues.push({ path: at, code: "join", message: "Expected a boolean." });
+  const channels = postChannels(p, at, issues, draftOnly);
   if (p.language !== undefined && (!words(p.language, 100) || !languageCode(p.language))) issues.push({ path: at, code: "language", message: "Invalid language." });
   for (const [name,max] of [["format",80],["hook",240]] as const) {
     if (p[name] !== undefined && !words(p[name],max)) issues.push({ path: at, code: name, message: `Use 1 to ${max} characters.` });
@@ -83,7 +89,7 @@ function post(raw: unknown, i: number, keys: Set<string>, issues: Problem[]) {
     formatName: p.format as string | undefined, hook: p.hook as string | undefined, parts };
 }
 
-export async function manifest(file: string) {
+export async function manifest(file: string, draftOnly = false) {
   const bytes = file === "-" ? await stdin() : await readInput(file);
   let raw: unknown;
   try {
@@ -100,7 +106,7 @@ export async function manifest(file: string) {
   const keys = new Set<string>();
   const posts = list(root.posts, 1, 30, "posts", issues).flatMap((v, i) => {
     const before = issues.length;
-    const entry = post(v, i, keys, issues);
+    const entry = post(v, i, keys, issues, draftOnly);
     return issues.length === before ? [entry] : [];
   });
   return { posts, issues };
