@@ -1,0 +1,18 @@
+{
+  "purpose": "disabled synthetic-only fixtures; not a Wrangler deployment configuration",
+  "mode": "synthetic-only",
+  "cloudApiEnabled": false,
+  "cloudWriteEnabled": false,
+  "cloudAuthEnabled": false,
+  "dispatchEnabled": false,
+  "archiveBinding": null,
+  "runtimeBinding": null,
+  "privateMediaBinding": null,
+  "realAuthBinding": null,
+  "source": "generated fixture only; no database path accepted",
+  "commands": {
+    "dependencySetup": "cd remote/cloud/tests && npm ci --ignore-scripts --no-audit --no-fund",
+    "test": "node runner-proof.mjs"
+  },
+  "approvalRequired": "owner-verified private provisioning, real authentication enrollment, classified export, source freeze, manifest parity and explicit single-writer cutover"
+}

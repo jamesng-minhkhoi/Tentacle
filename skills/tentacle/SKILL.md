@@ -27,6 +27,23 @@ Add `--json` to read an answer in code. Looking is free: Buffer is asked at
 most once an hour. Use `queue --refresh` only when the owner says it is out of
 date, because Buffer's Free plan allows few requests.
 
+## Explicit cloud content (staged)
+
+The default `tentacle` command remains local. Only when the owner has separately
+configured the private Cloud endpoint and approved secure authentication, use
+`tentacle cloud products --json`, `cloud knowledge <product>`, `cloud formats
+<product> --channel threads --language vi`, `cloud assets <product>` or
+`cloud places <product> --find <words> --all`. All support `--json`.
+Cloud drafts: list with `tentacle cloud drafts <product>` or read `--id <id>`.
+Use `--action create|update|delete --id <stable-id>`; create/update take
+`--title <text> --caption <text> [--format <saved-format-id>] [--language vi] [--hook <text>]`.
+Default is preview. Save only with explicit `--apply --request-key <stable-key>` and editor authorization. Retry unchanged requests using the same key. Never publish or schedule from these commands. Text edits preserve attachments and multipart data. For new multipart drafts, use `cloud drafts <product> --action import --file posts.json` with the version-1 manifest below, omitting channels or using an empty array. Include only exact verified cloud asset IDs; preview first, save with explicit `--apply --request-key <stable-key>`. No channel, schedule, posting or raw path support.
+With verified media, `cloud assets <product> --download <exact-id> --out <new-file>`
+checks the size and checksum before saving; never overwrites. This explicit cloud
+candidate rejects unconfigured or expired access and never falls back to local.
+No remote scheduling, Buffer, provider or publication commands.
+Do not ask for or print the bearer; enrollment is a separate owner-authorized step.
+
 ## Reuse media and import drafts
 
 - Use `tentacle channels <product> --json` for account IDs, connection state, counting, links, media and thread support. Check unknown rules manually.
