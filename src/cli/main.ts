@@ -12,8 +12,9 @@ import { readCommand, type Command } from "./command";
 import { imports } from "./import";
 import { look } from "./look";
 import { placeCommands } from "./places";
+import { researchCommands } from "./research";
 
-const commands: Record<string, Command> = { ...cloudCommands, ...autopilotCommands, ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
+const commands: Record<string, Command> = { ...cloudCommands, ...researchCommands, ...autopilotCommands, ...imports, ...assetCommands, ...look, ...change, ...placeCommands, ...batchCommands };
 
 const help = () => [
   "tentacle: run Tentacle from the command line.", "",

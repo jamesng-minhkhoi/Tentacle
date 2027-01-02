@@ -13,6 +13,8 @@ Social posts for each product are scattered, written by hand and easy to drop fo
 ## Channels
 **Threads is the primary channel** (`attributed`: founder, 2026-12-17). Composer, previews, queue and overview are designed for Threads first. TikTok, Instagram, X and LinkedIn stay available when connected in Buffer. Reddit is not in Buffer: Tentacle will write the post and I copy it over (2026-12-27).
 
+Facebook Groups research: support explicit preview/apply import of evidence-backed format/rule candidates by language. No connected account, scheduler or publisher added. Recheck group permission before distribution (2027-01-02).
+
 ## Requirements
 
 ### R1: Write a post (Now)

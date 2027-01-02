@@ -256,7 +256,7 @@ async function resolveFormatId(channel: ChannelName | null, options?: ReadTimesO
 async function matchingHours(channels: Channel[], options?: ReadTimesOptions) {
   const first = channels[0];
   if (!first?.productId) return null;
-  const channel: ChannelName | null = isChannelName(first.service) ? first.service : null;
+  const channel: ChannelName | null = isChannelName(first.service) && first.service !== "facebook" ? first.service : null;
   const [items, formatId] = await Promise.all([listMemory(first.productId), resolveFormatId(channel, options)]);
   const rule = pickHoursRule(items, channel, formatId, options?.language ?? undefined);
   if (!rule?.hours) return null;

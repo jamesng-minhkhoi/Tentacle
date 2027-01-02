@@ -43,6 +43,10 @@ From [Buffer's docs](https://developers.buffer.com), read 2026-12-17 (`attribute
 - Languages support ([plan](../../plans/2026-12-29-languages.md)): `languages <product> [--add] [--remove] [--use]`, `--by language|format|hook` on `results`, `--language` on `formats`, `times`, `draft add` and `draft edit`, `--format` and `--hook` on `draft add` and `draft edit`, language shown in `drafts`, `queue` and `batch show`, picture-language mismatch warnings on lists, and language/format/hook included in the list fingerprint.
 - Tested with a stand-in Buffer. No real list has been sent yet.
 
+## Facebook Groups research (2027-01-02)
+- Content-only channel with global language-specific formats and per-product rules, reusing existing schema. `research import` validates clean source permalinks and observation metadata, previews by default, and applies atomically with immutable IDs.
+- `formats --channel facebook --language vi --json` returns matching source evidence and rules; no starter formats, scheduler or publisher integration. Attribution is not verification. [Import contract](../../facebook-research.md).
+
 ## Languages on screens (2026-12-29)
 - **Formats**: searchable language pill beside the channels (`LanguagePicker`), product's languages first, `"Find or add a language"`. Choosing one is remembered for the product and filters formats, rules and preview example words. Limited formats show `"Only Vietnamese"`. Missing non-English examples say `"Preview, in English for now"` with `"Write one in <language>"`. The `⋯` menu holds `"Use this format in: Every language / Only these"` with chips and `"+ Language"`, above `"Remove format"`.
 - **Writing rules**: filter pill defaults to `"Every language"`; rules, hooks and tone rows show a language column (`Vietnamese` or amber `"4 languages"`) that opens the `"Use it in"` popover. The New rule dialog adds `"Use it in"` and optional posting hours (`from`, `to`, whose time). Posting time rules show an editable chip such as `"6 to 9 pm, reader’s time"`.

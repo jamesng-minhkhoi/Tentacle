@@ -39,18 +39,19 @@ export async function knowledge(client: CloudClient, p: CloudProduct) {
 
 export async function formats(client: CloudClient, p: CloudProduct, values: Values) {
   const channel = asText(values.channel)?.toLowerCase() ?? "threads";
-  if (!isChannelName(channel)) throw new UserError("Choose threads, reddit, x, youtube or linkedin.");
+  if (!isChannelName(channel)) throw new UserError("Choose threads, reddit, x, youtube, linkedin or facebook.");
   const raw = asText(values.language);
   const language = raw ? languageCode(raw) : activeLanguage(p);
   if (!language) throw new UserError("Choose a valid language code.");
   const [rawFormats, { items, assets, topics }] = await Promise.all([client.all(p.id, "formats"), material(client, p)]);
   const list = rawFormats.map(format).sort(byTime).filter(f => f.channel === channel && inLanguage(f.languages, language)).map(f => ({
     id: f.id, name: f.name, why: f.why, example: f.examples?.[language] ? exampleText(partsFor(f, language)) : f.example,
-    parts: partsFor(f, language), hasImage: f.hasImage, languages: f.languages ?? null,
+    parts: partsFor(f, language), hasImage: f.hasImage, languages: f.languages ?? null, ...(channel === "facebook" ? { source: f.source } : {}),
   }));
   const facts = knowledgeLines(items, assets, topics).map(f => ({ ...f, languages: null }));
   const writing = formatMemory([...facts, ...items.filter(m => m.part !== "context" && m.part !== "never")], channel, undefined, topics, language);
-  return { data: { channel, language, formats: list, writing }, text: [...list.map(f => f.name + "\n" + f.example), "Write with this\n" + writing].join("\n\n") };
+  const researchRules = channel === "facebook" ? items.filter(m => m.channel === channel && m.part === "rule" && inLanguage(m.languages, language)).map(({ id, text, evidence, languages }) => ({ id, text, evidence, languages })) : undefined;
+  return { data: { channel, language, formats: list, writing, ...(researchRules ? { researchRules } : {}) }, text: [...list.map(f => f.name + "\n" + f.example), "Write with this\n" + writing].join("\n\n") };
 }
 
 async function saveVerifiedMedia(client: CloudClient, p: CloudProduct, id: string, out: string) {

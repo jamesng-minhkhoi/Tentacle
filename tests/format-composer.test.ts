@@ -36,7 +36,7 @@ afterAll(() => {
 });
 
 test("new channels have three unstudied starters, and title channels have named positions", () => {
-  expect(channelNames).toEqual(["threads", "reddit", "x", "youtube", "linkedin"]);
+  expect(channelNames).toEqual(["threads", "reddit", "x", "youtube", "linkedin", "facebook"]);
   for (const channel of ["x", "youtube"]) {
     const rows = starterFormats.filter(f => f.channel === channel);
     expect(rows).toHaveLength(3);

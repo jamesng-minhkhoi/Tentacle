@@ -1,4 +1,4 @@
-export const channelNames = ["threads", "reddit", "x", "youtube", "linkedin"] as const;
+export const channelNames = ["threads", "reddit", "x", "youtube", "linkedin", "facebook"] as const;
 export type ChannelName = (typeof channelNames)[number];
 
 export const channelLabels: Record<ChannelName, string> = {
@@ -6,6 +6,7 @@ export const channelLabels: Record<ChannelName, string> = {
   reddit: "Reddit",
   linkedin: "LinkedIn",
   youtube: "YouTube",
+  facebook: "Facebook Groups",
   x: "X",
 };
 

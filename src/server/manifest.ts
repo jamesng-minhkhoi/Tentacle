@@ -16,7 +16,7 @@ async function stdin() {
 }
 
 // JSON.parse keeps the last duplicate field. Check decoded member names before using the result.
-function uniqueFields(text: string) {
+export function uniqueFields(text: string) {
   const stack: Set<string>[] = [];
   for (const [token] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]/g)) {
     if (token === "{") stack.push(new Set());

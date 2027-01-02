@@ -22,7 +22,7 @@ export async function ensureStarterWriting(productId: string, productName: strin
 /** Everything saved about a product for `channel` (and `language` when given), ready to paste into a writing prompt. */
 export async function memoryPrompt(productId: string, channel: ChannelName | null, formatId?: string, language?: string | null): Promise<string> {
   const product = await getProduct(productId);
-  if (product) await ensureStarterWriting(product.id, product.name);
+  if (product && channel !== "facebook") await ensureStarterWriting(product.id, product.name);
   const [items, assets, { topics }] = await Promise.all([listMemory(productId), listAssets(productId), topicList(productId, product?.name ?? "")]);
   const other = items.filter(m => m.part !== "context" && m.part !== "never");
   const facts = knowledgeLines(items, assets, topics).map((f) => ({ ...f, languages: null }));

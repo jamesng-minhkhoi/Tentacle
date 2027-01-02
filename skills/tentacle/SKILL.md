@@ -27,6 +27,12 @@ Add `--json` to read an answer in code. Looking is free: Buffer is asked at
 most once an hour. Use `queue --refresh` only when the owner says it is out of
 date, because Buffer's Free plan allows few requests.
 
+## Facebook group research (content only)
+
+- Read saved language-specific formats and evidence with `tentacle formats <product> --channel facebook --language vi --json` (or `en`). Follow product knowledge, actual media and verified group rules; no synthetic proof, fictional reviews or invented metrics.
+- Use `tentacle research import <product> --file research.json --json` to preview evidence-backed formats and rules; save explicitly using `--apply`. Keep existing IDs/content immutable and use unique new IDs for revised observations. See [manifest contract](../../docs/facebook-research.md).
+- Muse-attributed group rules and post observations are research candidates, not publishing permission. Recheck live group rules before distribution. Facebook Groups are content research only; do not select or send through Buffer, queue or autopilot.
+
 ## Explicit cloud content (staged)
 
 The default `tentacle` command remains local. Only when the owner has separately

@@ -10,7 +10,7 @@ import { UserError } from "@/server/action";
 import { channelLabelOf, listLasts } from "@/server/batches";
 import { getConnection } from "@/server/connections";
 import { listWaitingBatches } from "@/server/db/batches";
-import { listAssets, listMemory } from "@/server/db/create";
+import { listAssets, listFormats, listMemory } from "@/server/db/create";
 import { topicList } from "@/server/db/knowledge";
 import { listDrafts, listPosts } from "@/server/db/posts";
 import { getProduct, listProductChannels, listProducts } from "@/server/db/products";
@@ -133,13 +133,14 @@ const formats: Command = {
   async run([name], values) {
     const product = await findProduct(name);
     const channel = asText(values.channel)?.toLowerCase() ?? "threads";
-    if (!isChannelName(channel)) throw new UserError("Choose threads, reddit, x, youtube or linkedin.");
+    if (!isChannelName(channel)) throw new UserError("Choose threads, reddit, x, youtube, linkedin or facebook.");
     const language = languageFor(product, asText(values.language));
-    const list = (await loadFormats()).filter((f) => f.channel === channel && inLanguage(f.languages, language)).map((f) => ({
-      id: f.id, name: f.name, why: f.why, example: f.examples?.[language] ? exampleText(partsFor(f, language)) : f.example, parts: partsFor(f, language), hasImage: f.hasImage, languages: f.languages ?? null,
+    const list = (channel === "facebook" ? await listFormats() : await loadFormats()).filter((f) => f.channel === channel && inLanguage(f.languages, language)).map((f) => ({
+      id: f.id, name: f.name, why: f.why, example: f.examples?.[language] ? exampleText(partsFor(f, language)) : f.example, parts: partsFor(f, language), hasImage: f.hasImage, languages: f.languages ?? null, ...(channel === "facebook" ? { source: f.source } : {}),
     }));
     const writing = await memoryPrompt(product.id, channel, undefined, language);
-    return { data: { channel, language, formats: list, writing }, text: lines(...list.map((f) => lines(`${f.name}${f.hasImage ? " (with a picture)" : ""}: ${f.why}`, `${f.example}\n`)), "Write with this", writing) };
+    const researchRules = channel === "facebook" ? (await listMemory(product.id)).filter(m => m.channel === channel && m.part === "rule" && inLanguage(m.languages, language)).map(({ id, text, evidence, languages }) => ({ id, text, evidence, languages })) : undefined;
+    return { data: { channel, language, formats: list, writing, ...(researchRules ? { researchRules } : {}) }, text: lines(...list.map((f) => lines(`${f.name}${f.hasImage ? " (with a picture)" : ""}: ${f.why}`, `${f.example}\n`)), "Write with this", writing) };
   },
 };
 
